@@ -17,7 +17,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          "Bare atomic input and selection primitives used across the cashier: CurrencyAmountField, FloatingInput, 6-digit CodeInput, QuickAmounts pills, Switch, and SelectionIndicator.",
+          "Bare atomic input and selection primitives used across the cashier: CurrencyAmountField, FloatingInput, single formatted CodeInput, QuickAmounts pills, Switch, and SelectionIndicator.",
       },
     },
   },
@@ -74,7 +74,7 @@ function BareInputsSpecimen() {
           <StorySpecimen>
             <CodeInput
               id="atom-blik-code"
-              label="6-digit BLIK code"
+              label="BLIK code"
               surface="card"
               value={code}
               onChange={setCode}

@@ -835,6 +835,7 @@ export function AmountKeypad({
 export function CurrencyAmountField({
   id,
   label,
+  labelTrailing,
   value,
   currency,
   locale = "pl-PL",
@@ -846,6 +847,8 @@ export function CurrencyAmountField({
 }: {
   id: string
   label: string
+  /** Right-aligned helper on the label row (e.g. the amount range). Plain variant only. */
+  labelTrailing?: ReactNode
   value: string
   currency: string
   locale?: string
@@ -875,20 +878,21 @@ export function CurrencyAmountField({
 
   if (variant === "plain") {
     return (
-      <div className="group grid gap-1.5">
+      <div className="group grid gap-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <label
+            htmlFor={id}
+            className={cn("type-field-label", error && "text-danger")}
+          >
+            {label}
+          </label>
+          {labelTrailing ? (
+            <span className="type-helper-copy min-w-0 shrink-0 text-right tabular-nums">{labelTrailing}</span>
+          ) : null}
+        </div>
         <label
-          htmlFor={id}
           className={cn(
-            "type-section-label text-center transition-colors",
-            "group-focus-within:text-primary",
-            error && "group-focus-within:text-danger",
-          )}
-        >
-          {label}
-        </label>
-        <label
-          className={cn(
-            "flex w-full cursor-text items-baseline justify-center gap-2 rounded-control border border-hairline bg-surface-1 px-4 py-2.5 transition-[border-color,box-shadow,background-color] focus-within:border-primary focus-within:ring-[3px] focus-within:ring-ring/20 dark:border-hairline-strong dark:focus-within:border-primary dark:focus-within:ring-ring/25",
+            "flex h-[52px] w-full cursor-text items-center justify-center gap-2 rounded-control border border-hairline bg-surface-1 px-4 transition-[border-color,box-shadow,background-color] focus-within:border-primary focus-within:ring-[3px] focus-within:ring-ring/20 dark:border-hairline-strong dark:focus-within:border-primary dark:focus-within:ring-ring/25",
             error && "border-danger/70 focus-within:border-danger focus-within:ring-danger/15 dark:border-danger/60 dark:focus-within:border-danger dark:focus-within:ring-danger/20",
           )}
         >
@@ -1388,12 +1392,12 @@ export function ToggleCard({
           id={labelId}
           htmlFor={id}
           className={cn(
-            "grid min-w-0 flex-1 select-none gap-0.5",
+            "grid min-w-0 flex-1 select-none gap-1",
             disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
           )}
         >
-          <span className="type-body-medium text-foreground">{label}</span>
-          {description ? <span className="type-caption">{description}</span> : null}
+          <span className="type-field-label">{label}</span>
+          {description ? <span className="type-helper-copy">{description}</span> : null}
         </label>
         <Switch
           id={id}
@@ -1707,6 +1711,10 @@ export function SummaryList({
     <SummaryVariantContext.Provider value={variant}>
       {collapsible ? (
         <div className={cn("grid gap-1.5", className)}>
+          {/* Expanded rows sit above the trigger so the footer CTA below stays
+              anchored under the thumb; the chevron points up while collapsed
+              (tap to expand upward) and flips down once open. */}
+          {open ? <div id={regionId}>{list}</div> : null}
           <button
             type="button"
             aria-expanded={open}
@@ -1715,9 +1723,8 @@ export function SummaryList({
             className="flex w-full items-center justify-between gap-3 rounded px-1 py-1 text-left text-[13px] leading-4 text-muted-foreground tabular-nums transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="flex min-w-0 flex-1 items-center gap-3">{collapsedLabel}</span>
-            <ChevronDown className={cn("size-4 shrink-0 transition-transform duration-150", open && "rotate-180")} aria-hidden="true" />
+            <ChevronDown className={cn("size-4 shrink-0 transition-transform duration-150", !open && "rotate-180")} aria-hidden="true" />
           </button>
-          {open ? <div id={regionId}>{list}</div> : null}
         </div>
       ) : (
         list

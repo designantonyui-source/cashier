@@ -347,6 +347,36 @@
   color: var(--muted-foreground);
 }
 
+/* Semantic text roles for deposit form fields (D1 / D1b / D7). One role per
+   job, identical across every brand skin and theme:
+   - field label: names the control, left-aligned, full foreground ink;
+   - helper copy: constraints and secondary explanation, muted, never black;
+   - positive status: short confirmation feedback in the success token. */
+@utility type-field-label {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0em;
+  font-weight: 600;
+  color: var(--foreground);
+  text-align: left;
+}
+
+@utility type-helper-copy {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0em;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+@utility type-positive-status {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0em;
+  font-weight: 500;
+  color: var(--success);
+}
+
 @utility type-micro {
   font-size: 11px;
   line-height: 14px;

@@ -556,7 +556,7 @@ export function HistoryRow({ item, expanded, onToggle, onViewStatus, onContactSu
           title={`${rawAmount} ${isWithdrawal ? "withdrawal" : "deposit"}`}
           subtitle={
             <>
-              <span>{historyWhen(pendingFiat.createdAt)} · </span>
+              <span>{historyWhen(pendingFiat?.createdAt ?? item.createdAt)} · </span>
               {isWithdrawal && pendingFiat?.destination ? (
                 <span>To {pendingFiat.destination} · </span>
               ) : pendingFiat?.method ? (
@@ -1483,6 +1483,12 @@ export function AmountPicker({
   const label = direction === "withdrawal" ? "Withdrawal amount" : "Deposit amount"
   const effectiveMax = direction === "withdrawal" && feeAwareMax !== undefined ? Math.min(maxAmount, feeAwareMax) : maxAmount
   const presets = getValidAmountPresets(minAmount, effectiveMax)
+  const isDeposit = direction !== "withdrawal"
+  /* Deposit limits live on the label row (right-aligned helper) instead of a
+     centred line under the field; withdrawals keep their hint under the field. */
+  const headerTrailing = isDeposit
+    ? (subline ?? `${formatNumber(minAmount, CASHIER_LOCALE)}–${formatNumber(effectiveMax, CASHIER_LOCALE)} ${currency}`)
+    : undefined
   const hintText =
     subline ??
     (direction === "withdrawal"
@@ -1492,11 +1498,18 @@ export function AmountPicker({
       : `Min ${formatMoney(minAmount, currency, CASHIER_LOCALE)}, max ${formatMoney(maxAmount, currency, CASHIER_LOCALE)}`)
 
   return (
-    <div className="grid gap-3">
-      <div className="grid gap-1.5">
+    <div className="grid">
+      <div className="grid">
         <CurrencyAmountField
           id={amountId}
           label={label}
+          labelTrailing={
+            headerTrailing !== undefined ? (
+              <span id={`${amountId}-hint`} className="inline-flex items-center gap-1">
+                {headerTrailing}
+              </span>
+            ) : undefined
+          }
           value={amount}
           currency={currency}
           error={Boolean(error)}
@@ -1505,24 +1518,26 @@ export function AmountPicker({
           onChange={onChange}
         />
         {error ? (
-          <p id={`${amountId}-error`} className="type-caption px-0.5 text-center text-danger" role="alert">
+          <p id={`${amountId}-error`} className="type-caption mt-2 px-0.5 text-left text-danger" role="alert">
             {error}
           </p>
-        ) : (
-          <div id={`${amountId}-hint`} className="type-caption px-0.5 text-center tabular-nums">
+        ) : !isDeposit ? (
+          <div id={`${amountId}-hint`} className="type-caption mt-2 px-0.5 text-left tabular-nums">
             {hintText}
           </div>
-        )}
+        ) : null}
       </div>
-      {direction === "withdrawal" && feeAwareMax !== undefined && (feeAwareMax >= minAmount ? <button type="button" onClick={() => onChange(String(Number(feeAwareMax.toFixed(currencyExponent(currency)))))} className="justify-self-start rounded text-[12px] font-medium leading-4 text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Use maximum {formatMoney(feeAwareMax, currency, CASHIER_LOCALE)}</button> : <p className="text-[12px] leading-4 text-muted-foreground">Your balance does not cover the minimum withdrawal and fee. Add funds to continue.</p>)}
+      {direction === "withdrawal" && feeAwareMax !== undefined && (feeAwareMax >= minAmount ? <button type="button" onClick={() => onChange(String(Number(feeAwareMax.toFixed(currencyExponent(currency)))))} className="mt-3 justify-self-start rounded text-[12px] font-medium leading-4 text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Use maximum {formatMoney(feeAwareMax, currency, CASHIER_LOCALE)}</button> : <p className="mt-3 text-[12px] leading-4 text-muted-foreground">Your balance does not cover the minimum withdrawal and fee. Add funds to continue.</p>)}
       {presets.length > 0 && (
-        <QuickAmounts
-          amounts={presets}
-          format={(value) => formatNumber(value, CASHIER_LOCALE)}
-          value={presets.includes(numeric) ? numeric : null}
-          surface="card"
-          onSelect={(value) => onChange(String(value))}
-        />
+        <div className="mt-2.5">
+          <QuickAmounts
+            amounts={presets}
+            format={(value) => formatNumber(value, CASHIER_LOCALE)}
+            value={presets.includes(numeric) ? numeric : null}
+            surface="card"
+            onSelect={(value) => onChange(String(value))}
+          />
+        </div>
       )}
     </div>
   )
@@ -1561,7 +1576,7 @@ export function PayDisclosureLine({
         </span>
       ) : null}
       {hasBonus ? (
-        <span className="font-semibold text-[var(--primary-text)]">
+        <span className="font-semibold text-[var(--fee-free,var(--success))]">
           +{formatCurrency(bonus, currency)} {bonusKind === "freebet" ? "Freebet" : "Bonus"}
         </span>
       ) : null}
@@ -1898,19 +1913,22 @@ export function ReceiptSummary({
 }) {
   const total = fee === null ? null : depositAmount + fee
   const hasBonus = !isWithdrawal && bonusAmount !== undefined && bonusAmount > 0
+  /* No fee and no bonus: the summary adds nothing over the CTA label, so the
+     row hides itself instead of rendering a bare total. */
+  if (!isWithdrawal && fee === 0 && !hasBonus) return null
   return (
     <SummaryList
       variant="receipt"
       collapsible
       collapsedLabel={
         <>
-          <span className="shrink-0">Payment summary</span>
+          <span className="shrink-0 text-[12px] font-medium leading-4 text-muted-foreground">Payment summary</span>
           {hasBonus ? (
             <span className="truncate font-semibold text-[var(--fee-free,var(--success))]">
               +{formatCurrency(bonusAmount, currency)} {bonusLabel === "Freebet" ? "Freebet" : "bonus"}
             </span>
           ) : null}
-          <span className="ml-auto shrink-0 font-medium text-foreground">
+          <span className="ml-auto shrink-0 font-bold text-foreground">
             {total === null ? "Calculated by provider" : formatCurrency(total, currency)}
           </span>
         </>
@@ -2022,7 +2040,7 @@ export function MethodDetails({
     !isWithdrawal && dailyDepositLimit !== undefined && remainingDailyLimit !== undefined ? (
       <span className="inline-flex flex-wrap items-center gap-x-1">
         <span>
-          Min {formatMoney(minAmount, currency, CASHIER_LOCALE)} · Max {formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)}
+          {formatNumber(minAmount, CASHIER_LOCALE)}–{formatNumber(effectiveDepositMax, CASHIER_LOCALE)} {currency}
         </span>
         <Popover>
           <PopoverTrigger
@@ -2045,7 +2063,7 @@ export function MethodDetails({
         </Popover>
       </span>
     ) : effectiveDepositMax >= minAmount ? (
-      `Min ${formatMoney(minAmount, currency, CASHIER_LOCALE)} · Max ${formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)}`
+      `${formatNumber(minAmount, CASHIER_LOCALE)}–${formatNumber(effectiveDepositMax, CASHIER_LOCALE)} ${currency}`
     ) : (
       `Daily limit reached (${formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)} left today)`
     )
@@ -2084,27 +2102,17 @@ export function MethodDetails({
     </>
   )
 
+  /* Validity/ready status lives on the CodeInput label row ("Valid 2 min" →
+     "✓ Code ready"); no helper line repeats it below the field, and the
+     approval reminder stays solely under the CTA. */
   const blikCodeSection = (
-    <div className="grid gap-1.5">
-      <CodeInput
-        id="blik-code"
-        label="6-digit BLIK code"
-        placeholder="6-digit BLIK code"
-        aria-describedby="blik-code-hint"
-        value={blikCode}
-        onChange={setBlikCode}
-        surface="card"
-      />
-      {blikCode.length === 6 ? (
-        <p id="blik-code-hint" className="type-caption px-0.5 font-medium text-foreground">
-          Code added. Tap Deposit, then approve in your bank app.
-        </p>
-      ) : (
-        <p id="blik-code-hint" className="type-caption px-0.5 text-muted-foreground">
-          Code from your bank app · Expires in 2 min
-        </p>
-      )}
-    </div>
+    <CodeInput
+      id="blik-code"
+      label="BLIK code"
+      value={blikCode}
+      onChange={setBlikCode}
+      surface="card"
+    />
   )
 
   // BLIK amount + code entry form one joined card (hairline split) unless a
@@ -2118,7 +2126,7 @@ export function MethodDetails({
       {joinedBlikEntry ? (
         <FormCard className="gap-0 overflow-hidden p-0">
           <div className="p-4">{amountSection}</div>
-          <div className="border-t border-hairline px-4 pb-4 pt-2">{blikCodeSection}</div>
+          <div className="border-t border-hairline p-4">{blikCodeSection}</div>
         </FormCard>
       ) : (
         <>
@@ -3118,7 +3126,7 @@ export function PaymentStatusPanel({
   )
 }
 
-export default function App({ initialMethod = null, initialStatus = "idle", initialDelayed = false, initialChargeState, initialDeclineReason, initialTransactions, initialBalance, initialView = "deposit", initialHistoryState = "ready", initialDetailTransaction = null, initialMode = "deposit", initialSavedCards = DEFAULT_SAVED_CARDS, initialHistoryFilter, initialRedirecting = false, bonusOffer, initialBonusOptedIn = false, activeBonus, licenseMode, platform, kycStatus = "verified", initialKycStep, dailyDepositLimit, onBonusOptInChange, onBonusTerms, onReturnToGame, onContactSupport, onCancelDeposit, onCheckCancelDeposit, hideComplianceFooter = false }: { initialMethod?: string | null; initialStatus?: PaymentStatus; initialDelayed?: boolean; initialChargeState?: Transaction["chargeState"]; initialDeclineReason?: Transaction["declineReason"]; initialTransactions?: Transaction[]; initialBalance?: number; initialView?: "deposit" | "transactions"; initialHistoryState?: "ready" | "loading" | "error"; initialDetailTransaction?: number | null; initialMode?: Mode; initialSavedCards?: SavedCard[]; initialHistoryFilter?: HistoryFilter; initialRedirecting?: boolean; bonusOffer?: BonusOffer | null; initialBonusOptedIn?: boolean; activeBonus?: ActiveBonus; licenseMode?: LicenseMode; platform?: "ios" | "android"; kycStatus?: KycStatus; initialKycStep?: KycStep; dailyDepositLimit?: number; onBonusOptInChange?: (optedIn: boolean) => void; onBonusTerms?: () => void; onReturnToGame?: () => void; onContactSupport?: (context: SupportContext) => void; onCancelDeposit?: (transaction: Transaction) => Promise<boolean>; onCheckCancelDeposit?: (transaction: Transaction) => Promise<Transaction>; hideComplianceFooter?: boolean } = {}) {
+export default function App({ initialMethod = null, initialStatus = "idle", initialDelayed = false, initialChargeState, initialDeclineReason, initialTransactions, initialBalance, initialBlikCode = "", initialView = "deposit", initialHistoryState = "ready", initialDetailTransaction = null, initialMode = "deposit", initialSavedCards = DEFAULT_SAVED_CARDS, initialHistoryFilter, initialRedirecting = false, bonusOffer, initialBonusOptedIn = false, activeBonus, licenseMode, platform, kycStatus = "verified", initialKycStep, dailyDepositLimit, onBonusOptInChange, onBonusTerms, onReturnToGame, onContactSupport, onCancelDeposit, onCheckCancelDeposit, hideComplianceFooter = false }: { initialMethod?: string | null; initialStatus?: PaymentStatus; initialDelayed?: boolean; initialChargeState?: Transaction["chargeState"]; initialDeclineReason?: Transaction["declineReason"]; initialTransactions?: Transaction[]; initialBalance?: number; initialBlikCode?: string; initialView?: "deposit" | "transactions"; initialHistoryState?: "ready" | "loading" | "error"; initialDetailTransaction?: number | null; initialMode?: Mode; initialSavedCards?: SavedCard[]; initialHistoryFilter?: HistoryFilter; initialRedirecting?: boolean; bonusOffer?: BonusOffer | null; initialBonusOptedIn?: boolean; activeBonus?: ActiveBonus; licenseMode?: LicenseMode; platform?: "ios" | "android"; kycStatus?: KycStatus; initialKycStep?: KycStep; dailyDepositLimit?: number; onBonusOptInChange?: (optedIn: boolean) => void; onBonusTerms?: () => void; onReturnToGame?: () => void; onContactSupport?: (context: SupportContext) => void; onCancelDeposit?: (transaction: Transaction) => Promise<boolean>; onCheckCancelDeposit?: (transaction: Transaction) => Promise<Transaction>; hideComplianceFooter?: boolean } = {}) {
   const effectivePlatform: "ios" | "android" = platform ?? (initialMethod === "googlepay" ? "android" : "ios")
   const effectiveLicenseMode: LicenseMode = licenseMode ?? (
     initialMethod === "paysafecard" ||
@@ -3188,7 +3196,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
   const [failingCard, setFailingCard] = useState(false)
   const region: Region = "PL"
   const [currency, setCurrency] = useState<Currency>("PLN")
-  const [blikCode, setBlikCode] = useState("")
+  const [blikCode, setBlikCode] = useState(initialBlikCode)
   const [bank, setBank] = useState("")
   const [selected, setSelected] = useState<string | null>(initialMethod)
   const [isOpen, setIsOpen] = useState(true)
@@ -4084,6 +4092,17 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
       ? calculateBonusReward(bonusOffer, parsedAmount)
       : 0
 
+  /* Summary breakdown label: a first deposit (welcome offer, or a zero balance
+     with no reload offer in play) reads "100% first deposit bonus" — never the
+     reload title. Reload offers keep their own title for returning players. */
+  const step2BonusLabel = !bonusOffer
+    ? "Bonus"
+    : bonusOffer.kind === "freebet"
+      ? "Freebet"
+      : bonusOffer.kind === "welcome" || (balance === 0 && bonusOffer.kind !== "reload")
+        ? `${bonusOffer.matchPercent}% first deposit bonus`
+        : bonusOffer.title ?? "Bonus"
+
   const inProgressSection = pendingWithdrawals.length > 0 ? (
     <section aria-label="Pending withdrawals" className="grid gap-2">
       <h2 className="type-section-label">Pending withdrawals</h2>
@@ -4430,7 +4449,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                       ) : undefined
                     }
                     bonusRewardAmount={step2BonusReward}
-                    bonusRewardLabel={bonusOffer?.title ?? (bonusOffer?.kind === "freebet" ? "Freebet" : "Bonus")}
+                    bonusRewardLabel={step2BonusLabel}
                     summaryInFooter
                     bonusPlacement="before-auth"
                   />
@@ -4733,15 +4752,17 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
             (statusScreen && Boolean(activeTxn) && paymentStatus === "pending")) &&
           (selected !== null || paymentStatus !== "idle") && (
           <div className={cn("relative z-10 shrink-0 border-t border-hairline bg-background/85 px-5 pt-3 backdrop-blur-xl", paymentStatus === "idle" && selectedMethod ? "pb-5" : "pb-6")}>
-            <div className="mx-auto grid w-full max-w-[440px] gap-2.5">
-              {paymentStatus === "idle" && mode === "deposit" && selectedMethod && amountValid && (
-                <ReceiptSummary
-                  depositAmount={parsedAmount}
-                  fee={feeRate === undefined ? null : estimatedFee}
-                  currency={currency}
-                  bonusAmount={step2BonusReward}
-                  bonusLabel={bonusOffer?.title ?? (bonusOffer?.kind === "freebet" ? "Freebet" : "Bonus")}
-                />
+            <div className={cn("mx-auto grid w-full max-w-[440px]", paymentStatus === "idle" && mode === "deposit" ? "gap-0" : "gap-2.5")}>
+              {paymentStatus === "idle" && mode === "deposit" && selectedMethod && amountValid && (feeRate === undefined || estimatedFee > 0 || step2BonusReward > 0) && (
+                <div className="mb-3">
+                  <ReceiptSummary
+                    depositAmount={parsedAmount}
+                    fee={feeRate === undefined ? null : estimatedFee}
+                    currency={currency}
+                    bonusAmount={step2BonusReward}
+                    bonusLabel={step2BonusLabel}
+                  />
+                </div>
               )}
               {paymentStatus !== "idle" && resolveAction?.support ? (
                 <SupportButton variant="primary" label={resolveAction.label} onClick={resolveAction.run} />
@@ -4767,6 +4788,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                 <SecureTransactionNote
                   methodName={selectedMethod.id === "card" ? "card" : selectedMethod.name}
                   label={selectedMethod.flow === "blik" ? "You’ll approve this in your bank app" : undefined}
+                  className={mode === "deposit" ? "mt-2.5" : undefined}
                 />
               )}
               {statusScreen && mode === "withdrawal" && paymentStatus === "pending" && activeTxn ? (
@@ -4927,58 +4949,59 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
           {openRepeatTransaction && openRepeatMethod && repeatForm ? (
             <div className="overflow-hidden rounded-card bg-surface-2">
               {/* Zone 1: Amount — always editable, same pattern as the main flow */}
-              <div className="grid gap-3 p-4">
-                <div className="grid gap-1.5">
+              <div className="grid gap-2.5 p-4">
+                <div className="grid">
                     <CurrencyAmountField
                       id={`repeat-amount-${openRepeatTransaction.id}`}
                       label="Deposit amount"
+                      labelTrailing={
+                        <span id={`repeat-amount-hint-${openRepeatTransaction.id}`} className="inline-flex items-center gap-1">
+                          {dailyDepositLimit !== undefined && remainingDailyLimit !== undefined ? (
+                            <>
+                              <span>
+                                {formatNumber(openRepeatLimits.min, CASHIER_LOCALE)}–{formatNumber(openRepeatEffectiveMax, CASHIER_LOCALE)} {openRepeatTransaction.currency}
+                              </span>
+                              <Popover>
+                                <PopoverTrigger
+                                  render={
+                                    <button
+                                      type="button"
+                                      aria-label="Daily deposit limit details"
+                                      className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    />
+                                  }
+                                >
+                                  <Info className="size-3" aria-hidden="true" />
+                                </PopoverTrigger>
+                                <PopoverContent side="bottom" className="w-60">
+                                  <PopoverTitle>Daily deposit limit</PopoverTitle>
+                                  <PopoverDescription>
+                                    Your daily responsible play limit resets at midnight. You have {formatMoney(remainingDailyLimit, openRepeatTransaction.currency, CASHIER_LOCALE)} remaining out of {formatMoney(dailyDepositLimit, openRepeatTransaction.currency, CASHIER_LOCALE)} today.
+                                  </PopoverDescription>
+                                </PopoverContent>
+                              </Popover>
+                            </>
+                          ) : openRepeatEffectiveMax >= openRepeatLimits.min ? (
+                            `${formatNumber(openRepeatLimits.min, CASHIER_LOCALE)}–${formatNumber(openRepeatEffectiveMax, CASHIER_LOCALE)} ${openRepeatTransaction.currency}`
+                          ) : (
+                            `Daily limit reached (${formatMoney(openRepeatEffectiveMax, openRepeatTransaction.currency, CASHIER_LOCALE)} left today)`
+                          )}
+                        </span>
+                      }
                       value={repeatForm.amount}
                       currency={openRepeatTransaction.currency}
                       error={openRepeatOutOfRange || (repeatForm.attempted && !openRepeatAmountValid)}
                       variant="plain"
-                      describedBy={`repeat-amount-hint-${openRepeatTransaction.id}`}
+                      describedBy={openRepeatOutOfRange ? `repeat-amount-error-${openRepeatTransaction.id}` : `repeat-amount-hint-${openRepeatTransaction.id}`}
                       onChange={(nextAmount) => setRepeatForm({ ...repeatForm, amount: nextAmount })}
                     />
                     {openRepeatOutOfRange ? (
-                      <p id={`repeat-amount-hint-${openRepeatTransaction.id}`} className="type-caption px-0.5 text-center text-danger" role="alert">
+                      <p id={`repeat-amount-error-${openRepeatTransaction.id}`} className="type-caption mt-2 px-0.5 text-left text-danger" role="alert">
                         {openRepeatExceedsDailyLimit
                           ? `Exceeds your daily deposit limit (${formatMoney(remainingDailyLimit!, openRepeatTransaction.currency, CASHIER_LOCALE)} remaining today).`
                           : `Enter an amount between ${formatMoney(openRepeatLimits.min, openRepeatTransaction.currency, CASHIER_LOCALE)} and ${formatMoney(openRepeatEffectiveMax, openRepeatTransaction.currency, CASHIER_LOCALE)}.`}
                       </p>
-                    ) : (
-                      <p id={`repeat-amount-hint-${openRepeatTransaction.id}`} className="type-caption px-0.5 text-center tabular-nums">
-                        {dailyDepositLimit !== undefined && remainingDailyLimit !== undefined ? (
-                          <span className="inline-flex flex-wrap items-center gap-x-1">
-                            <span>
-                              Min {formatMoney(openRepeatLimits.min, openRepeatTransaction.currency, CASHIER_LOCALE)} · Max {formatMoney(openRepeatEffectiveMax, openRepeatTransaction.currency, CASHIER_LOCALE)}
-                            </span>
-                            <Popover>
-                              <PopoverTrigger
-                                render={
-                                  <button
-                                    type="button"
-                                    aria-label="Daily deposit limit details"
-                                    className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                  />
-                                }
-                              >
-                                <Info className="size-3" aria-hidden="true" />
-                              </PopoverTrigger>
-                              <PopoverContent side="bottom" className="w-60">
-                                <PopoverTitle>Daily deposit limit</PopoverTitle>
-                                <PopoverDescription>
-                                  Your daily responsible play limit resets at midnight. You have {formatMoney(remainingDailyLimit, openRepeatTransaction.currency, CASHIER_LOCALE)} remaining out of {formatMoney(dailyDepositLimit, openRepeatTransaction.currency, CASHIER_LOCALE)} today.
-                                </PopoverDescription>
-                              </PopoverContent>
-                            </Popover>
-                          </span>
-                        ) : openRepeatEffectiveMax >= openRepeatLimits.min ? (
-                          `Min ${formatMoney(openRepeatLimits.min, openRepeatTransaction.currency, CASHIER_LOCALE)} · Max ${formatMoney(openRepeatEffectiveMax, openRepeatTransaction.currency, CASHIER_LOCALE)}`
-                        ) : (
-                          `Daily limit reached (${formatMoney(openRepeatEffectiveMax, openRepeatTransaction.currency, CASHIER_LOCALE)} left today)`
-                        )}
-                      </p>
-                    )}
+                    ) : null}
                   </div>
                 {openRepeatPresets.length > 0 && (
                   <QuickAmounts
@@ -5006,14 +5029,13 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                     }}
                   />
                 ) : (
-                  <div className="grid gap-1.5">
+                  <div className="grid gap-2">
                     <CodeInput
                       id={`repeat-code-${openRepeatTransaction.id}`}
-                      label="6-digit BLIK code"
-                      placeholder="6-digit BLIK code"
+                      label="BLIK code"
                       autoFocus
                       error={repeatForm.attempted && repeatForm.code.length !== 6}
-                      aria-describedby={`repeat-code-hint-${openRepeatTransaction.id}`}
+                      aria-describedby={repeatForm.attempted && repeatForm.code.length !== 6 ? `repeat-code-hint-${openRepeatTransaction.id}` : undefined}
                       value={repeatForm.code}
                       surface="card"
                       onChange={(code) => setRepeatForm({ ...repeatForm, code })}
@@ -5022,15 +5044,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                       <p id={`repeat-code-hint-${openRepeatTransaction.id}`} className="type-caption px-0.5 text-danger" role="alert">
                         Enter the 6-digit code.
                       </p>
-                    ) : repeatForm.code.length === 6 ? (
-                      <p id={`repeat-code-hint-${openRepeatTransaction.id}`} className="type-caption px-0.5 font-medium text-foreground">
-                        Code added. Tap Deposit, then approve in your bank app.
-                      </p>
-                    ) : (
-                      <p id={`repeat-code-hint-${openRepeatTransaction.id}`} className="type-caption px-0.5 text-muted-foreground">
-                        Code from your bank app · Expires in 2 min
-                      </p>
-                    )}
+                    ) : null}
                   </div>
                 )
               )}

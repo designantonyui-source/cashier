@@ -66,6 +66,23 @@ export const AllElementsHome: Story = {
   },
 }
 export const BlikDeposit: Story = { args: { initialMethod: "blik", initialBalance: 850 } }
+export const BlikDepositCodeFilledFtd: Story = {
+  name: "BLIK Deposit — Code Filled (FTD)",
+  args: {
+    initialMethod: "blik",
+    initialBlikCode: "428913",
+    bonusOffer: welcomeOffer,
+    initialBonusOptedIn: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "First deposit with a complete BLIK code: single formatted field shows “Code ready”, the Deposit CTA is in its active solid state, and the summary breakdown reads “100% first deposit bonus”.",
+      },
+    },
+  },
+}
 export const CardDeposit: Story = { args: { initialMethod: "card" } }
 export const P24Deposit: Story = { args: { initialMethod: "p24" } }
 export const TrustlyDeposit: Story = { args: { initialMethod: "trustly" } }
