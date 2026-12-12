@@ -1,5 +1,4 @@
 import { useRef, useState } from "react"
-import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -95,9 +94,9 @@ export function CodeInput({
               type="button"
               aria-label="Clear code"
               onClick={handleClear}
-              className="-mr-1 flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="-mr-1 rounded px-1.5 py-1 text-[13px] font-[var(--weight-medium)] leading-4 text-primary transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <X className="size-4" aria-hidden="true" />
+              Clear
             </button>
           ) : (
             <button
