@@ -2002,33 +2002,74 @@ export function MethodDetails({
   const showNewCardSaveToggle = method.flow === "card" && !showSavedCardForm
   const saveCardDisabled = savedCardsCount >= MAX_SAVED_CARDS
 
+  const amountSection = (
+    <>
+      <AmountPicker
+        amount={amount}
+        currency={currency}
+        error={amountError}
+        onChange={onAmountChange}
+        direction={direction}
+        minAmount={minAmount}
+        maxAmount={effectiveDepositMax}
+        feeAwareMax={feeAwareMax}
+        subline={isWithdrawal ? totalLine : limitLine}
+      />
+      {method.flow === "blik" && amounts && amounts.deposit > 3000 && (
+        <InlineNotice tone="neutral" title="Your bank may limit this payment">
+          BLIK limits are set by your bank. If the payment is declined, check your BLIK limit in your bank app or pay with Przelewy24.
+        </InlineNotice>
+      )}
+    </>
+  )
+
+  const blikCodeSection = (
+    <div className="grid gap-1.5">
+      <CodeInput
+        id="blik-code"
+        label="6-digit BLIK code"
+        placeholder="6-digit BLIK code"
+        aria-describedby="blik-code-hint"
+        value={blikCode}
+        onChange={setBlikCode}
+        surface="card"
+      />
+      {blikCode.length === 6 ? (
+        <p id="blik-code-hint" className="type-caption px-0.5 font-medium text-foreground">
+          Code added. Tap Deposit, then approve in your bank app.
+        </p>
+      ) : (
+        <p id="blik-code-hint" className="type-caption px-0.5 text-muted-foreground">
+          Code from your bank app · Expires in 2 min
+        </p>
+      )}
+    </div>
+  )
+
+  // BLIK amount + code entry form one joined card (hairline split) unless a
+  // before-auth bonus card sits between them or 1-Click active replaces the code field.
+  const joinedBlikEntry =
+    method.flow === "blik" && !isWithdrawal && !blikOneClickActive && !(bonusSlot && bonusPlacement === "before-auth")
+
   return (
     <div className="grid gap-3">
-      {/* 1. Amount card */}
-      <FormCard>
-        <AmountPicker
-          amount={amount}
-          currency={currency}
-          error={amountError}
-          onChange={onAmountChange}
-          direction={direction}
-          minAmount={minAmount}
-          maxAmount={effectiveDepositMax}
-          feeAwareMax={feeAwareMax}
-          subline={isWithdrawal ? totalLine : limitLine}
-        />
-        {method.flow === "blik" && amounts && amounts.deposit > 3000 && (
-          <InlineNotice tone="neutral" title="Your bank may limit this payment">
-            BLIK limits are set by your bank. If the payment is declined, check your BLIK limit in your bank app or pay with Przelewy24.
-          </InlineNotice>
-        )}
-      </FormCard>
+      {/* 1. Amount card — joined with the BLIK code entry into one split card when applicable */}
+      {joinedBlikEntry ? (
+        <FormCard className="gap-0 overflow-hidden p-0">
+          <div className="p-4">{amountSection}</div>
+          <div className="border-t border-hairline px-4 pb-4 pt-2">{blikCodeSection}</div>
+        </FormCard>
+      ) : (
+        <>
+          <FormCard>{amountSection}</FormCard>
 
-      {/* 2. Bonus card — right below Amount so reward & min-deposit rules sit with amount selection. */}
-      {bonusSlot && bonusPlacement === "before-auth" ? bonusSlot : null}
+          {/* 2. Bonus card — right below Amount so reward & min-deposit rules sit with amount selection. */}
+          {bonusSlot && bonusPlacement === "before-auth" ? bonusSlot : null}
+        </>
+      )}
 
-      {/* 3. Authorization card */}
-      {hasAuthSection ? (
+      {/* 3. Authorization card (skipped when the BLIK entry card already rendered the code section) */}
+      {hasAuthSection && !joinedBlikEntry ? (
         <FormCard>
           {method.flow === "card" && (
             showSavedCardForm && activeSavedCard && onSavedCardCvcChange && onOpenSavedCards ? (
@@ -2075,32 +2116,12 @@ export function MethodDetails({
               </p>
             </div>
           )}
-          {method.flow === "blik" && (
-            blikOneClickActive ? (
+          {method.flow === "blik" &&
+            (blikOneClickActive ? (
               <BlikOneClickActiveCard surface="bg-surface-1 dark:bg-surface-3" onUseCodeInstead={onUseBlikCodeInstead} />
             ) : (
-              <div className="grid gap-1.5">
-                <CodeInput
-                  id="blik-code"
-                  label="6-digit BLIK code"
-                  placeholder="6-digit BLIK code"
-                  aria-describedby="blik-code-hint"
-                  value={blikCode}
-                  onChange={setBlikCode}
-                  surface="card"
-                />
-                {blikCode.length === 6 ? (
-                  <p id="blik-code-hint" className="type-caption px-0.5 font-medium text-foreground">
-                    Code added. Tap Deposit, then approve in your bank app.
-                  </p>
-                ) : (
-                  <p id="blik-code-hint" className="type-caption px-0.5 text-muted-foreground">
-                    Code from your bank app · Expires in 2 min
-                  </p>
-                )}
-              </div>
-            )
-          )}
+              blikCodeSection
+            ))}
         </FormCard>
       ) : null}
 
