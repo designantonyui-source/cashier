@@ -2095,7 +2095,7 @@ export function MethodDetails({
                   </p>
                 ) : (
                   <p id="blik-code-hint" className="type-caption px-0.5 text-muted-foreground">
-                    Enter the code from your bank app. Codes expire after 2 minutes.
+                    Code from your bank app · Expires in 2 min
                   </p>
                 )}
               </div>
@@ -4968,7 +4968,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                       </p>
                     ) : (
                       <p id={`repeat-code-hint-${openRepeatTransaction.id}`} className="type-caption px-0.5 text-muted-foreground">
-                        Enter the code from your bank app.
+                        Code from your bank app · Expires in 2 min
                       </p>
                     )}
                   </div>
