@@ -1873,6 +1873,64 @@ export function BlikOneClickActiveCard({
   )
 }
 
+/**
+ * Collapsed-by-default payment summary (Option A copy): the trigger line
+ * shows Payment summary, an optional green bonus segment and the total;
+ * tapping expands Deposit / Fee / Bonus / Total rows. Rendered either at
+ * the end of the form flow or pinned in the sheet footer above the CTA.
+ */
+export function ReceiptSummary({
+  depositAmount,
+  fee,
+  currency,
+  bonusAmount,
+  bonusLabel,
+  destinationLabel,
+  isWithdrawal = false,
+}: {
+  depositAmount: number
+  fee: number | null
+  currency: Currency
+  bonusAmount?: number
+  bonusLabel?: string
+  destinationLabel?: string
+  isWithdrawal?: boolean
+}) {
+  const total = fee === null ? null : depositAmount + fee
+  const hasBonus = !isWithdrawal && bonusAmount !== undefined && bonusAmount > 0
+  return (
+    <SummaryList
+      variant="receipt"
+      collapsible
+      collapsedLabel={
+        <>
+          <span className="shrink-0">Payment summary</span>
+          {hasBonus ? (
+            <span className="truncate font-semibold text-[var(--fee-free,var(--success))]">
+              +{formatCurrency(bonusAmount, currency)} {bonusLabel === "Freebet" ? "Freebet" : "bonus"}
+            </span>
+          ) : null}
+          <span className="ml-auto shrink-0 font-medium text-foreground">
+            {total === null ? "Calculated by provider" : formatCurrency(total, currency)}
+          </span>
+        </>
+      }
+    >
+      <SummaryRow label={isWithdrawal ? "Withdrawal" : "Deposit"} value={formatCurrency(depositAmount, currency)} />
+      {hasBonus ? (
+        <SummaryRow label={bonusLabel ?? "Bonus"} value={`+${formatCurrency(bonusAmount, currency)}`} positive />
+      ) : null}
+      {isWithdrawal && destinationLabel ? <SummaryRow label="Destination" value={destinationLabel} /> : null}
+      <SummaryRow label="Fee" value={fee === null ? "Determined by provider" : fee === 0 ? "Free" : formatCurrency(fee, currency)} />
+      <SummaryRow
+        label={isWithdrawal ? "Total deducted" : "Total to pay"}
+        value={total === null ? "Determined by provider" : formatCurrency(total, currency)}
+        emphasis
+      />
+    </SummaryList>
+  )
+}
+
 export function MethodDetails({
   method,
   amount,
@@ -1909,6 +1967,7 @@ export function MethodDetails({
   bonusSlot,
   bonusRewardAmount,
   bonusRewardLabel,
+  summaryInFooter = false,
 }: {
   method: Method
   amount: string
@@ -1949,6 +2008,8 @@ export function MethodDetails({
   bonusSlot?: ReactNode
   bonusRewardAmount?: number
   bonusRewardLabel?: string
+  /** Render the payment summary in the sheet footer (above the CTA) instead of at the end of the form flow. */
+  summaryInFooter?: boolean
 }) {
   void dailyLimitInfo
   const amounts = demoAmounts(amount, method, currency, minAmount, methodMaxAmount, feeRate)
@@ -1994,7 +2055,7 @@ export function MethodDetails({
     method.flow === "card" ||
     method.flow === "bank" ||
     method.flow === "wallet"
-  const showReceiptSummary = Boolean(amounts)
+  const showReceiptSummary = Boolean(amounts) && !summaryInFooter
 
   const showSavedCardForm =
     method.flow === "card" &&
@@ -2152,40 +2213,17 @@ export function MethodDetails({
 
       {bonusSlot && bonusPlacement === "after-auth" ? bonusSlot : null}
 
-      {/* 4. Payment summary — collapsed by default; summary label, bonus hint and total stay visible, rows expand on tap */}
+      {/* 4. Payment summary — in the sheet footer when summaryInFooter, otherwise at the end of the form flow */}
       {showReceiptSummary && amounts && (
-        <SummaryList
-          variant="receipt"
-          collapsible
-          collapsedLabel={
-            <>
-              <span className="shrink-0">Payment summary</span>
-              {!isWithdrawal && bonusRewardAmount && bonusRewardAmount > 0 ? (
-                <span className="truncate font-semibold text-[var(--fee-free,var(--success))]">
-                  +{formatCurrency(bonusRewardAmount, currency)} {bonusRewardLabel === "Freebet" ? "Freebet" : "bonus"}
-                </span>
-              ) : null}
-              <span className="ml-auto shrink-0 font-medium text-foreground">
-                {amounts.fee === null ? "Calculated by provider" : formatCurrency(amounts.deposit + amounts.fee, currency)}
-              </span>
-            </>
-          }
-        >
-          <SummaryRow label={isWithdrawal ? "Withdrawal" : "Deposit"} value={formatCurrency(amounts.deposit, currency)} />
-          {!isWithdrawal && bonusRewardAmount && bonusRewardAmount > 0 ? (
-            <SummaryRow
-              label={bonusRewardLabel ?? "Bonus"}
-              value={`+${formatCurrency(bonusRewardAmount, currency)}`}
-              positive
-            />
-          ) : null}
-          {isWithdrawal && <SummaryRow label="Destination" value={method.name} />}
-          <SummaryRow
-            label="Fee"
-            value={amounts.fee === null ? "Determined by provider" : amounts.fee === 0 ? "Free" : formatCurrency(amounts.fee, currency)}
-          />
-          <SummaryRow label={isWithdrawal ? "Total deducted" : "Total to pay"} value={amounts.fee === null ? "Determined by provider" : formatCurrency(amounts.deposit + amounts.fee, currency)} emphasis />
-        </SummaryList>
+        <ReceiptSummary
+          depositAmount={amounts.deposit}
+          fee={amounts.fee}
+          currency={currency}
+          bonusAmount={bonusRewardAmount}
+          bonusLabel={bonusRewardLabel}
+          destinationLabel={method.name}
+          isWithdrawal={isWithdrawal}
+        />
       )}
     </div>
   )
@@ -4393,6 +4431,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                     }
                     bonusRewardAmount={step2BonusReward}
                     bonusRewardLabel={bonusOffer?.title ?? (bonusOffer?.kind === "freebet" ? "Freebet" : "Bonus")}
+                    summaryInFooter
                     bonusPlacement="before-auth"
                   />
                 </div>
@@ -4696,12 +4735,12 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
           <div className={cn("relative z-10 shrink-0 border-t border-hairline bg-background/85 px-5 pt-3 backdrop-blur-xl", paymentStatus === "idle" && selectedMethod ? "pb-5" : "pb-6")}>
             <div className="mx-auto grid w-full max-w-[440px] gap-2.5">
               {paymentStatus === "idle" && mode === "deposit" && selectedMethod && amountValid && (
-                <PayDisclosureLine
-                  amountValue={parsedAmount}
-                  feeAmount={estimatedFee}
+                <ReceiptSummary
+                  depositAmount={parsedAmount}
+                  fee={feeRate === undefined ? null : estimatedFee}
                   currency={currency}
-                  bonusReward={step2BonusReward}
-                  bonusKind={bonusOffer?.kind}
+                  bonusAmount={step2BonusReward}
+                  bonusLabel={bonusOffer?.title ?? (bonusOffer?.kind === "freebet" ? "Freebet" : "Bonus")}
                 />
               )}
               {paymentStatus !== "idle" && resolveAction?.support ? (
