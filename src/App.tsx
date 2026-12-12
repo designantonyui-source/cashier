@@ -1962,7 +1962,6 @@ export function MethodDetails({
       <span className="inline-flex flex-wrap items-center gap-x-1">
         <span>
           Min {formatMoney(minAmount, currency, CASHIER_LOCALE)} · Max {formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)}
-          {method.flow === "blik" && !isWithdrawal ? " · Instant · Free" : null}
         </span>
         <Popover>
           <PopoverTrigger
@@ -1985,7 +1984,7 @@ export function MethodDetails({
         </Popover>
       </span>
     ) : effectiveDepositMax >= minAmount ? (
-      `Min ${formatMoney(minAmount, currency, CASHIER_LOCALE)} · Max ${formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)}${method.flow === "blik" && !isWithdrawal ? " · Instant · Free" : ""}`
+      `Min ${formatMoney(minAmount, currency, CASHIER_LOCALE)} · Max ${formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)}`
     ) : (
       `Daily limit reached (${formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)} left today)`
     )
