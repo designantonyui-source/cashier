@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react"
+import { useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from "react"
 import {
   PaymentApplepay,
   PaymentBlik,
@@ -1952,6 +1952,8 @@ export function MethodDetails({
 }) {
   void dailyLimitInfo
   const amounts = demoAmounts(amount, method, currency, minAmount, methodMaxAmount, feeRate)
+  const [summaryOpen, setSummaryOpen] = useState(false)
+  const summaryRegionId = useId()
   const isWithdrawal = direction === "withdrawal"
   const effectiveDepositMax = isWithdrawal ? maxAmount : Math.min(methodMaxAmount, maxAmount)
   const totalLine = amounts && amounts.fee !== null
@@ -2132,23 +2134,42 @@ export function MethodDetails({
 
       {bonusSlot && bonusPlacement === "after-auth" ? bonusSlot : null}
 
-      {/* 4. Receipt summary — always shown for valid amounts so fee/total stay explicit even at 0% */}
+      {/* 4. Receipt summary — collapsed by default; fee/total line stays visible, rows expand on tap */}
       {showReceiptSummary && amounts && (
-        <SummaryList variant="receipt">
-          <SummaryRow label={isWithdrawal ? "You withdraw" : "You receive"} value={formatCurrency(amounts.deposit, currency)} />
-          {!isWithdrawal && bonusRewardAmount && bonusRewardAmount > 0 ? (
-            <SummaryRow
-              label={bonusRewardLabel ?? "Bonus"}
-              value={`+${formatCurrency(bonusRewardAmount, currency)}`}
-            />
-          ) : null}
-          {isWithdrawal && <SummaryRow label="Destination" value={method.name} />}
-          <SummaryRow
-            label="Fee"
-            value={amounts.fee === null ? "Determined by provider" : amounts.fee === 0 ? "No fee" : formatCurrency(amounts.fee, currency)}
-          />
-          <SummaryRow label={isWithdrawal ? "Total deducted" : "Total to pay"} value={amounts.fee === null ? "Determined by provider" : formatCurrency(amounts.deposit + amounts.fee, currency)} emphasis />
-        </SummaryList>
+        <div className="grid gap-1.5">
+          <button
+            type="button"
+            aria-expanded={summaryOpen}
+            aria-controls={summaryRegionId}
+            onClick={() => setSummaryOpen((open) => !open)}
+            className="flex w-full items-center justify-between gap-3 rounded px-1 py-1 text-left text-[13px] leading-4 text-muted-foreground tabular-nums transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span>
+              Fee {amounts.fee === null ? "calculated by provider" : amounts.fee === 0 ? "No fee" : formatCurrency(amounts.fee, currency)} · {isWithdrawal ? "Total deducted" : "Total to pay"}{" "}
+              {amounts.fee === null ? "calculated by provider" : formatCurrency(amounts.deposit + amounts.fee, currency)}
+            </span>
+            <ChevronDown className={cn("size-4 shrink-0 transition-transform duration-150", summaryOpen && "rotate-180")} aria-hidden="true" />
+          </button>
+          {summaryOpen && (
+            <div id={summaryRegionId}>
+              <SummaryList variant="receipt">
+                <SummaryRow label={isWithdrawal ? "You withdraw" : "You receive"} value={formatCurrency(amounts.deposit, currency)} />
+                {!isWithdrawal && bonusRewardAmount && bonusRewardAmount > 0 ? (
+                  <SummaryRow
+                    label={bonusRewardLabel ?? "Bonus"}
+                    value={`+${formatCurrency(bonusRewardAmount, currency)}`}
+                  />
+                ) : null}
+                {isWithdrawal && <SummaryRow label="Destination" value={method.name} />}
+                <SummaryRow
+                  label="Fee"
+                  value={amounts.fee === null ? "Determined by provider" : amounts.fee === 0 ? "No fee" : formatCurrency(amounts.fee, currency)}
+                />
+                <SummaryRow label={isWithdrawal ? "Total deducted" : "Total to pay"} value={amounts.fee === null ? "Determined by provider" : formatCurrency(amounts.deposit + amounts.fee, currency)} emphasis />
+              </SummaryList>
+            </div>
+          )}
+        </div>
       )}
     </div>
   )
