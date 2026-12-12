@@ -14,6 +14,21 @@ const welcomeOffer = {
   expiryDays: 30,
 }
 
+const reloadOffer = {
+  id: "reload-100",
+  title: "100% reload bonus",
+  kind: "reload" as const,
+  matchPercent: 100,
+  cap: 100,
+  currency: "PLN" as const,
+  wageringMultiplier: 35,
+  wageringBasis: "bonus" as const,
+  minDeposit: 100,
+  maxBet: 5,
+  maxCashout: 500,
+  expiryDays: 30,
+}
+
 const meta = {
   title: "Templates/Deposit",
   component: App,
@@ -27,7 +42,7 @@ export const HomeHub: Story = { name: "Home Hub" }
 export const AllElementsHome: Story = {
   name: "Home Hub (All Elements)",
   args: {
-    bonusOffer: welcomeOffer,
+    bonusOffer: reloadOffer,
     initialBonusOptedIn: true,
     dailyDepositLimit: 1000,
     initialTransactions: [
@@ -50,7 +65,7 @@ export const AllElementsHome: Story = {
     ],
   },
 }
-export const BlikDeposit: Story = { args: { initialMethod: "blik" } }
+export const BlikDeposit: Story = { args: { initialMethod: "blik", initialBalance: 850 } }
 export const CardDeposit: Story = { args: { initialMethod: "card" } }
 export const P24Deposit: Story = { args: { initialMethod: "p24" } }
 export const TrustlyDeposit: Story = { args: { initialMethod: "trustly" } }

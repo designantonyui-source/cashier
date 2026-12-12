@@ -23,6 +23,7 @@ import {
   CreditCard,
   Eye,
   EyeOff,
+  Gift,
   History,
   Info,
   Landmark,
@@ -555,6 +556,7 @@ export function HistoryRow({ item, expanded, onToggle, onViewStatus, onContactSu
           title={`${rawAmount} ${isWithdrawal ? "withdrawal" : "deposit"}`}
           subtitle={
             <>
+              <span>{historyWhen(pendingFiat.createdAt)} · </span>
               {isWithdrawal && pendingFiat?.destination ? (
                 <span>To {pendingFiat.destination} · </span>
               ) : pendingFiat?.method ? (
@@ -1807,7 +1809,7 @@ export function QuickDepositSection({
   )
 }
 
-export function MethodList({ methods: options, label, onSelect }: { methods: Method[]; label: string; onSelect: (id: string) => void }) {  return (
+export function MethodList({ methods: options, label, onSelect, bonusGiftIds }: { methods: Method[]; label: string; onSelect: (id: string) => void; bonusGiftIds?: string[] }) {  return (
     <MethodGroup label={label}>
       {options.map((method) => (
         <MethodRow
@@ -1819,6 +1821,10 @@ export function MethodList({ methods: options, label, onSelect }: { methods: Met
             method.badge ? (
               <span className="inline-flex items-center whitespace-nowrap rounded-full bg-primary/14 px-2.5 py-1 text-[12px] font-semibold leading-3.5 text-primary tabular-nums dark:bg-primary/20">
                 {method.badge}
+              </span>
+            ) : bonusGiftIds?.includes(method.id) ? (
+              <span aria-hidden="true" title="Bonus available" className="inline-flex size-5 items-center justify-center rounded-full bg-success-solid text-white">
+                <Gift className="size-3 stroke-[2.25]" aria-hidden="true" />
               </span>
             ) : undefined
           }
@@ -1956,6 +1962,7 @@ export function MethodDetails({
       <span className="inline-flex flex-wrap items-center gap-x-1">
         <span>
           Min {formatMoney(minAmount, currency, CASHIER_LOCALE)} · Max {formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)}
+          {method.flow === "blik" && !isWithdrawal ? " · Instant, no fee" : null}
         </span>
         <Popover>
           <PopoverTrigger
@@ -1978,7 +1985,7 @@ export function MethodDetails({
         </Popover>
       </span>
     ) : effectiveDepositMax >= minAmount ? (
-      `Min ${formatMoney(minAmount, currency, CASHIER_LOCALE)} · Max ${formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)}`
+      `Min ${formatMoney(minAmount, currency, CASHIER_LOCALE)} · Max ${formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)}${method.flow === "blik" && !isWithdrawal ? " · Instant, no fee" : ""}`
     ) : (
       `Daily limit reached (${formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)} left today)`
     )
@@ -2117,7 +2124,7 @@ export function MethodDetails({
         <ToggleCard
           id="blik-one-click-toggle"
           label="Save BLIK 1-Click"
-          description="One tap next time. Your bank confirms."
+          description="Pay without a 6-digit code next time. Confirm once in your bank app."
           checked={blikOneClick}
           onCheckedChange={onBlikOneClickChange}
         />
@@ -2930,6 +2937,11 @@ export function PaymentStatusPanel({
             ) : (
               <DepositTimeline kind="fiat" status={status} method={method?.name} flow={method?.flow as "card" | "wallet" | "bank" | "blik" | undefined} declineReason={transaction?.declineReason} chargeState={transaction?.chargeState} locale={locale} delayed={delayed} />
             )}
+            {!isWithdrawal && status === "pending" && !delayed && isBlikMethod ? (
+              <p className="type-subtitle mt-4 text-center text-pretty">
+                Didn’t get a notification? Open your bank app to approve.
+              </p>
+            ) : null}
             {!isWithdrawal && status === "pending" && notCharged ? (
               <p className="type-subtitle mt-4 text-center text-pretty">
                 {delayed
@@ -3017,7 +3029,9 @@ export function PaymentStatusPanel({
             onContactSupport && (
               <SupportButton
                 label={copy.contactSupport}
-                variant="secondary"
+                variant="ghost"
+                size="sm"
+                className="justify-self-center"
                 onClick={onContactSupport}
               />
             )
@@ -3030,7 +3044,7 @@ export function PaymentStatusPanel({
       {showActions && (status === "success" || status === "unknown") && transaction && onViewTransactions && <ActionButton variant="secondary" onClick={onViewTransactions}>{copy.viewTransaction}</ActionButton>}
       {showActions && status === "success" && <ActionButton variant="secondary" onClick={onChooseAnother}>{isWithdrawal ? "Make another withdrawal" : copy.anotherDeposit}</ActionButton>}
       {showActions && isFailedOrCanceled && <ActionButton variant="secondary" onClick={onChooseAnother}>{copy.chooseMethod}</ActionButton>}
-      {showActions && (status === "failed" || status === "expired") && onContactSupport && <SupportButton label={copy.contactSupport} variant="secondary" onClick={onContactSupport} />}
+      {showActions && (status === "failed" || status === "expired") && onContactSupport && <SupportButton label={copy.contactSupport} variant="ghost" size="sm" className="justify-self-center" onClick={onContactSupport} />}
     </div>
   )
 }
@@ -3115,7 +3129,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
   const [view, setView] = useState<"deposit" | "transactions">(initialView)
   const [historyState, setHistoryState] = useState<"ready" | "loading" | "error">(initialHistoryState)
   const hasInitialTransaction = initialStatus !== "idle"
-  const [transactions, setTransactions] = useState<Transaction[]>(() => initialTransactions ?? (hasInitialTransaction ? [{ id: 1, reference: "TXN-4F82B1C9", createdAt: new Date().toISOString(), method: initialMethod === "card" ? "Card" : "BLIK", amount: 50, fee: 0, currency: "PLN", status: initialStatus as Exclude<PaymentStatus, "idle">, delayed: initialDelayed, chargeState: initialStatus === "success" ? "charged" : initialChargeState, declineReason: initialDeclineReason, cancelable: initialStatus === "pending" && Boolean(onCancelDeposit && onCheckCancelDeposit), expiresAt: initialMethod === "blik" && initialStatus === "pending" ? new Date(Date.now() + BLIK_APPROVAL_WINDOW_MS).toISOString() : undefined }] : []))
+  const [transactions, setTransactions] = useState<Transaction[]>(() => initialTransactions ?? (hasInitialTransaction ? [{ id: 1, reference: "TXN-4F82B1C9", createdAt: new Date().toISOString(), method: initialMethod === "card" ? "Card" : "BLIK", amount: initialMethod === "card" ? 50 : 100, fee: 0, currency: "PLN", status: initialStatus as Exclude<PaymentStatus, "idle">, delayed: initialDelayed, chargeState: initialStatus === "success" ? "charged" : initialChargeState, declineReason: initialDeclineReason, cancelable: initialStatus === "pending" && Boolean(onCancelDeposit && onCheckCancelDeposit), expiresAt: initialMethod === "blik" && initialStatus === "pending" ? new Date(Date.now() + BLIK_APPROVAL_WINDOW_MS).toISOString() : undefined }] : []))
   const transactionsRef = useRef(transactions)
   useEffect(() => { transactionsRef.current = transactions }, [transactions])
   // `initialBalance` is the player's balance when the widget opened. The
@@ -3885,8 +3899,9 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
       if (activeTxn?.chargeState === "charged" && activeTxn) {
         return { label: copy.contactSupport, support: true, run: () => triggerSupport({ kind: "fiat", transaction: activeTxn }) }
       }
-      // iGaming: after a failed deposit, route to another method first rather than looping on the failing rail.
-      return { label: copy.chooseMethod, run: resetSelection }
+      // Primary action on a failed deposit is retrying the same rail (amount
+      // preserved, code cleared); choosing another method sits secondary below.
+      return { label: retryMethodLabel, run: retryPayment }
     }
     return null
   })()
@@ -3939,11 +3954,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
         if (activeTxn?.declineReason === "provider") return { label: copy.chooseMethod, run: resetSelection }
         return activeTxn ? { label: copy.contactSupport, support: true, run: () => triggerSupport({ kind: "fiat", transaction: activeTxn }) } : null
       }
-      if (activeTxn?.chargeState === "charged") return { label: copy.chooseMethod, run: resetSelection }
-      if (activeTxn?.declineReason === "bank") {
-        return activeTxn ? { label: copy.contactSupport, support: true, run: () => triggerSupport({ kind: "fiat", transaction: activeTxn }) } : null
-      }
-      return { label: retryMethodLabel, run: retryPayment }
+      return { label: copy.chooseMethod, run: resetSelection }
     }
     return null
   })()
@@ -3954,7 +3965,6 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
       (paymentStatus === "failed" || paymentStatus === "expired") &&
       mode === "deposit" &&
       activeTxn?.chargeState !== "charged" &&
-      activeTxn?.declineReason !== "bank" &&
       activeTxn
     ) {
       return { label: copy.contactSupport, support: true, run: () => triggerSupport({ kind: "fiat", transaction: activeTxn }) }
@@ -4156,7 +4166,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
             />
           }
           subtitleHidden={isHomeHub && !heroBalanceScrolled}
-          onBack={view === "transactions" ? () => { resetScrollFlags(); setView("deposit") } : selectedMethod && paymentStatus !== "success" ? resetSelection : undefined}
+          onBack={view === "transactions" ? () => { resetScrollFlags(); setView("deposit") } : selectedMethod && paymentStatus === "idle" ? resetSelection : undefined}
           onClose={returnToGame}
           className={headerScrolled ? "shadow-[var(--shadow-scrim)]" : undefined}
           leading={
@@ -4601,6 +4611,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                                   methods={popularGroup.methods}
                                   label={`${popularGroup.title} · ${regionNames[region]}`}
                                   onSelect={selectMethod}
+                                  bonusGiftIds={bonusOffer && !activeBonus && bonusOptedIn && !bonusOffer.lockedReason ? ["blik", "applepay", "p24"] : undefined}
                                 />
                               </section>
                             ) : null}
@@ -4731,11 +4742,13 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                     />
                   </div>
                 ) : (
-                  <SupportButton
-                    label={copy.contactSupport}
-                    variant="secondary"
+                  <button
+                    type="button"
                     onClick={() => triggerSupport({ kind: "fiat", transaction: activeTxn })}
-                  />
+                    className="inline-flex min-h-6 items-center justify-center justify-self-center rounded px-1.5 py-1 text-[13px] font-[var(--weight-medium)] leading-4 text-primary-text transition-opacity hover:opacity-80 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {copy.contactSupport}
+                  </button>
                 )
               ) : (
                 statusScreen && (statusSecondary || statusTertiary) && (
@@ -4751,7 +4764,13 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                     )}
                     {statusTertiary && (
                       statusTertiary.support ? (
-                        <SupportButton variant="secondary" label={statusTertiary.label} onClick={statusTertiary.run} />
+                        <button
+                          type="button"
+                          onClick={statusTertiary.run}
+                          className="inline-flex min-h-6 items-center justify-center justify-self-center rounded px-1.5 py-1 text-[13px] font-[var(--weight-medium)] leading-4 text-primary-text transition-opacity hover:opacity-80 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          {statusTertiary.label}
+                        </button>
                       ) : (
                         <ActionButton variant="secondary" onClick={statusTertiary.run}>
                           {statusTertiary.label}

@@ -34,7 +34,7 @@ const meta = {
   title: "Templates/Deposit Outcomes",
   component: App,
   render: (args) => <App key={JSON.stringify(args)} {...args} />,
-  args: { initialBalance: 700 },
+  args: { initialBalance: 850 },
   parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof App>
 export default meta
@@ -146,10 +146,16 @@ export const BlikConfirmedDuringCancellationCheck: Story = {
   ),
 }
 export const BlikSuccessful: Story = {
-  args: { initialMethod: "blik", initialStatus: "success" },
+  args: {
+    initialMethod: "blik",
+    initialStatus: "success",
+    initialTransactions: [
+      { id: 1, reference: "TXN-4F82B1C9", createdAt: new Date().toISOString(), method: "BLIK", amount: 100, fee: 0, currency: "PLN", status: "success", chargeState: "charged", bonusAwarded: 100, bonusLabel: "Bonus", oneClickSaved: true },
+    ],
+  },
 }
 export const BlikFailed: Story = {
-  args: { initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "failed" },
+  args: { initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "failed", initialDeclineReason: "bank" },
 }
 export const BlikFailedBank: Story = {
   args: {

@@ -143,7 +143,7 @@ function ToggleCardsExample() {
           <ToggleCard
             id="mol-save-blik"
             label="Save BLIK 1-Click"
-            description="One tap next time. Your bank confirms."
+            description="Pay without a 6-digit code next time. Confirm once in your bank app."
             checked={saveBlik}
             onCheckedChange={setSaveBlik}
           />

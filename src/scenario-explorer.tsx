@@ -31,7 +31,7 @@ const fundedDeposit = {
   reference: "TXN-FUNDED-1",
   createdAt: "2026-11-04T15:00:00Z",
   method: "BLIK",
-  amount: 700,
+  amount: 850,
   fee: 0,
   currency: "PLN" as const,
   status: "success" as const,
