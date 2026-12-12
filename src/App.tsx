@@ -2297,13 +2297,17 @@ function CancelDepositAction({
     : copy.cancelCheckingBody
   const title = checking
     ? checkingTitle
-    : canCancel
+    : error
       ? isWithdrawal
-        ? "Cancel this withdrawal?"
-        : copy.cancelTitle
-      : isWithdrawal
-        ? "Already sent for payout"
-        : copy.cancelBlocked
+        ? "Couldn't cancel this withdrawal"
+        : copy.cancelErrorTitle
+      : canCancel
+        ? isWithdrawal
+          ? "Cancel this withdrawal?"
+          : copy.cancelTitle
+        : isWithdrawal
+          ? "Already sent for payout"
+          : copy.cancelBlocked
   const body = checking
     ? checkingBody
     : canCancel
@@ -2316,7 +2320,7 @@ function CancelDepositAction({
   const confirmLabel = isWithdrawal ? "Cancel & return funds" : copy.cancelOpen
   const keepLabel = isWithdrawal ? "Keep waiting" : copy.cancelKeep
   const errorLabel = isWithdrawal
-    ? "Couldn't cancel this withdrawal. Refresh its status or contact support."
+    ? "Something went wrong on our side. Your withdrawal is still active, and we'll keep checking its status automatically."
     : copy.cancelError
 
   return <>
@@ -2339,20 +2343,24 @@ function CancelDepositAction({
       footer={
         <div className="grid gap-2">
           {isWithdrawal && canCancel ? (
-            <>
-              <ActionButton variant="primary" loading={canceling} loadingLabel={copy.cancelProgress} disabled={checking || canceling} onClick={confirm}>{confirmLabel}</ActionButton>
-              <ActionButton variant="secondary" disabled={checking || canceling} onClick={close}>{keepLabel}</ActionButton>
-            </>
+            error ? (
+              <ActionButton variant="primary" disabled={checking || canceling} onClick={close}>{keepLabel}</ActionButton>
+            ) : (
+              <>
+                <ActionButton variant="primary" loading={canceling} loadingLabel={copy.cancelProgress} disabled={checking || canceling} onClick={confirm}>{confirmLabel}</ActionButton>
+                <ActionButton variant="secondary" disabled={checking || canceling} onClick={close}>{keepLabel}</ActionButton>
+              </>
+            )
           ) : (
             <>
               <ActionButton loading={checking} loadingLabel={checkingTitle} disabled={checking || canceling} onClick={close}>{checking || canCancel ? keepLabel : copy.cancelGotIt}</ActionButton>
-              {canCancel && <ActionButton variant="danger" loading={canceling} loadingLabel={copy.cancelProgress} disabled={checking || canceling} onClick={confirm}>{confirmLabel}</ActionButton>}
+              {canCancel && !error && <ActionButton variant="danger" loading={canceling} loadingLabel={copy.cancelProgress} disabled={checking || canceling} onClick={confirm}>{confirmLabel}</ActionButton>}
             </>
           )}
         </div>
       }
     >
-      <p className="type-subhead text-muted-foreground">{body}</p>
+      {!error && <p className="type-subhead text-muted-foreground">{body}</p>}
       {error && <InlineNotice tone="danger" title={errorLabel} className="mt-3" />}
     </CashierSheet>
   </>
