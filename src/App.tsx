@@ -1962,7 +1962,7 @@ export function MethodDetails({
       <span className="inline-flex flex-wrap items-center gap-x-1">
         <span>
           Min {formatMoney(minAmount, currency, CASHIER_LOCALE)} · Max {formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)}
-          {method.flow === "blik" && !isWithdrawal ? " · Instant, no fee" : null}
+          {method.flow === "blik" && !isWithdrawal ? " · Instant · Free" : null}
         </span>
         <Popover>
           <PopoverTrigger
@@ -1985,7 +1985,7 @@ export function MethodDetails({
         </Popover>
       </span>
     ) : effectiveDepositMax >= minAmount ? (
-      `Min ${formatMoney(minAmount, currency, CASHIER_LOCALE)} · Max ${formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)}${method.flow === "blik" && !isWithdrawal ? " · Instant, no fee" : ""}`
+      `Min ${formatMoney(minAmount, currency, CASHIER_LOCALE)} · Max ${formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)}${method.flow === "blik" && !isWithdrawal ? " · Instant · Free" : ""}`
     ) : (
       `Daily limit reached (${formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)} left today)`
     )
@@ -2132,29 +2132,37 @@ export function MethodDetails({
 
       {bonusSlot && bonusPlacement === "after-auth" ? bonusSlot : null}
 
-      {/* 4. Receipt summary — collapsed by default; fee/total line stays visible, rows expand on tap */}
+      {/* 4. Payment summary — collapsed by default; summary label, bonus hint and total stay visible, rows expand on tap */}
       {showReceiptSummary && amounts && (
         <SummaryList
           variant="receipt"
           collapsible
           collapsedLabel={
             <>
-              Fee {amounts.fee === null ? "calculated by provider" : amounts.fee === 0 ? "No fee" : formatCurrency(amounts.fee, currency)} · {isWithdrawal ? "Total deducted" : "Total to pay"}{" "}
-              {amounts.fee === null ? "calculated by provider" : formatCurrency(amounts.deposit + amounts.fee, currency)}
+              <span className="shrink-0">Payment summary</span>
+              {!isWithdrawal && bonusRewardAmount && bonusRewardAmount > 0 ? (
+                <span className="truncate font-semibold text-[var(--fee-free,var(--success))]">
+                  +{formatCurrency(bonusRewardAmount, currency)} {bonusRewardLabel === "Freebet" ? "Freebet" : "bonus"}
+                </span>
+              ) : null}
+              <span className="ml-auto shrink-0 font-medium text-foreground">
+                {amounts.fee === null ? "Calculated by provider" : formatCurrency(amounts.deposit + amounts.fee, currency)}
+              </span>
             </>
           }
         >
-          <SummaryRow label={isWithdrawal ? "You withdraw" : "You receive"} value={formatCurrency(amounts.deposit, currency)} />
+          <SummaryRow label={isWithdrawal ? "Withdrawal" : "Deposit"} value={formatCurrency(amounts.deposit, currency)} />
           {!isWithdrawal && bonusRewardAmount && bonusRewardAmount > 0 ? (
             <SummaryRow
               label={bonusRewardLabel ?? "Bonus"}
               value={`+${formatCurrency(bonusRewardAmount, currency)}`}
+              positive
             />
           ) : null}
           {isWithdrawal && <SummaryRow label="Destination" value={method.name} />}
           <SummaryRow
             label="Fee"
-            value={amounts.fee === null ? "Determined by provider" : amounts.fee === 0 ? "No fee" : formatCurrency(amounts.fee, currency)}
+            value={amounts.fee === null ? "Determined by provider" : amounts.fee === 0 ? "Free" : formatCurrency(amounts.fee, currency)}
           />
           <SummaryRow label={isWithdrawal ? "Total deducted" : "Total to pay"} value={amounts.fee === null ? "Determined by provider" : formatCurrency(amounts.deposit + amounts.fee, currency)} emphasis />
         </SummaryList>
@@ -2914,7 +2922,7 @@ export function PaymentStatusPanel({
         >
           {heroTitle}
         </h2>
-        <div className="mt-1.5 flex min-h-[40px] items-start justify-center">
+        <div className="mt-1.5 flex min-h-[40px] flex-col items-center justify-start">
           {isBlikCountdown ? (
             <p id="blik-approval-countdown" className="max-w-[32ch] text-[15px] leading-5 text-muted-foreground">
               Approve in your bank app ·{" "}
@@ -2923,6 +2931,11 @@ export function PaymentStatusPanel({
           ) : heroDescription ? (
             <p className="max-w-[32ch] text-[15px] leading-5 text-pretty text-muted-foreground">
               {heroDescription}
+            </p>
+          ) : null}
+          {!isWithdrawal && status === "pending" && notCharged ? (
+            <p className="type-caption mt-1 text-muted-foreground">
+              {delayed ? "No charge confirmed yet — still checking." : "Not charged yet — updates automatically."}
             </p>
           ) : null}
         </div>
@@ -2946,18 +2959,7 @@ export function PaymentStatusPanel({
             ) : (
               <DepositTimeline kind="fiat" status={status} method={method?.name} flow={method?.flow as "card" | "wallet" | "bank" | "blik" | undefined} declineReason={transaction?.declineReason} chargeState={transaction?.chargeState} locale={locale} delayed={delayed} />
             )}
-            {!isWithdrawal && status === "pending" && !delayed && isBlikMethod ? (
-              <p className="type-subtitle mt-4 text-center text-pretty">
-                Didn’t get a notification? Open your bank app to approve.
-              </p>
-            ) : null}
-            {!isWithdrawal && status === "pending" && notCharged ? (
-              <p className="type-subtitle mt-4 text-center text-pretty">
-                {delayed
-                  ? "No charge confirmed yet — we'll keep checking automatically."
-                  : "You haven't been charged yet — we'll update this automatically."}
-              </p>
-            ) : null}
+
           </>
         }
         detailsTab={
@@ -4370,7 +4372,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                       ) : undefined
                     }
                     bonusRewardAmount={step2BonusReward}
-                    bonusRewardLabel={bonusOffer?.kind === "freebet" ? "Freebet" : "Bonus"}
+                    bonusRewardLabel={bonusOffer?.title ?? (bonusOffer?.kind === "freebet" ? "Freebet" : "Bonus")}
                     bonusPlacement="before-auth"
                   />
                 </div>

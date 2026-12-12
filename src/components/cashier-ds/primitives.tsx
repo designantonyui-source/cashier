@@ -1681,7 +1681,7 @@ export function SummaryList({
   /** Collapse the rows behind a disclosure line by default (Figma: Variant=Receipt Collapsed).
    *  The trigger line always stays visible; tapping it expands the full summary. */
   collapsible?: boolean
-  /** Trigger line shown while collapsed, e.g. the fee/total line above the CTA. */
+  /** Trigger line shown while collapsed, e.g. the payment summary line above the CTA. */
   collapsedLabel?: ReactNode
   defaultExpanded?: boolean
 }) {
@@ -1714,7 +1714,7 @@ export function SummaryList({
             onClick={() => setOpen((value) => !value)}
             className="flex w-full items-center justify-between gap-3 rounded px-1 py-1 text-left text-[13px] leading-4 text-muted-foreground tabular-nums transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span>{collapsedLabel}</span>
+            <span className="flex min-w-0 flex-1 items-center gap-3">{collapsedLabel}</span>
             <ChevronDown className={cn("size-4 shrink-0 transition-transform duration-150", open && "rotate-180")} aria-hidden="true" />
           </button>
           {open ? <div id={regionId}>{list}</div> : null}
