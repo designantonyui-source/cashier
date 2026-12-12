@@ -1995,7 +1995,7 @@ export function MethodDetails({
     method.flow === "card" ||
     method.flow === "bank" ||
     method.flow === "wallet"
-  const showReceiptSummary = Boolean(amounts && (isWithdrawal || amounts.fee === null || amounts.fee > 0))
+  const showReceiptSummary = Boolean(amounts)
 
   const showSavedCardForm =
     method.flow === "card" &&
@@ -2132,7 +2132,7 @@ export function MethodDetails({
 
       {bonusSlot && bonusPlacement === "after-auth" ? bonusSlot : null}
 
-      {/* 4. Receipt summary (shown only when fee applies or on withdrawals) */}
+      {/* 4. Receipt summary — always shown for valid amounts so fee/total stay explicit even at 0% */}
       {showReceiptSummary && amounts && (
         <SummaryList variant="receipt">
           <SummaryRow label={isWithdrawal ? "You withdraw" : "You receive"} value={formatCurrency(amounts.deposit, currency)} />
@@ -2145,7 +2145,7 @@ export function MethodDetails({
           {isWithdrawal && <SummaryRow label="Destination" value={method.name} />}
           <SummaryRow
             label="Fee"
-            value={amounts.fee === null ? "Determined by provider" : formatCurrency(amounts.fee, currency)}
+            value={amounts.fee === null ? "Determined by provider" : amounts.fee === 0 ? "No fee" : formatCurrency(amounts.fee, currency)}
           />
           <SummaryRow label={isWithdrawal ? "Total deducted" : "Total to pay"} value={amounts.fee === null ? "Determined by provider" : formatCurrency(amounts.deposit + amounts.fee, currency)} emphasis />
         </SummaryList>
