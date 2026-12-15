@@ -17,7 +17,12 @@ function WithdrawalSupportStory(props: ComponentProps<typeof App>) {
   return (
     <>
       <div className={reference ? "hidden" : undefined}>
-        <App {...props} onContactSupport={(context) => setReference(context.transaction.reference)} />
+        <App
+          {...props}
+          onContactSupport={(context) =>
+            setReference(context.kind === "fiat" ? context.transaction.reference : "Identity verification")
+          }
+        />
       </div>
       {reference && (
         <main className="flex min-h-svh flex-col items-center justify-center gap-4 bg-background p-4 text-foreground">
