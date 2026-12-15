@@ -20,6 +20,7 @@ import {
 import { cn } from "@/lib/utils"
 import {
   ActionButton,
+  BonusIconCircle,
   CashierComplianceFooter,
   CashierHeader,
   CashierSheet,
@@ -33,7 +34,7 @@ import {
   SelectionIndicator,
   Switch,
 } from "@/components/cashier-ds/primitives"
-import { BonusGiftMark, CvcHintMark } from "@/components/cashier-ds/payment-icons"
+import { CvcHintMark } from "@/components/cashier-ds/payment-icons"
 import { FloatingInput } from "@/components/ui/floating-input"
 import { formatReceipt, parseAmount } from "@/components/cashier-ds/money"
 
@@ -261,7 +262,7 @@ function MethodLogoPill({
     size === "lg"
       ? "size-[72px] rounded-full p-2.5"
       : size === "md"
-        ? "h-10 w-12 rounded-chip"
+        ? "h-7 w-[46px] rounded-full"
         : "h-7 min-w-10 rounded-chip"
 
   if (dualBank && size !== "lg") {
@@ -607,7 +608,7 @@ export function ExpressCashierCopy({
         <div className="shrink-0 space-y-3 px-4 pb-5 pt-2">
           {isSuccess && lastBonus > 0 ? (
             <div className="flex items-center gap-3 rounded-card bg-surface-2 p-4 ring-1 ring-primary/15 dark:ring-primary/25">
-              <BonusGiftMark active className="size-11" />
+              <BonusIconCircle tone="active" size="lg" />
               <div className="min-w-0 flex-1">
                 <p className="type-callout text-foreground font-medium">
                   {formatPln(lastBonus)} {isFirstTime ? "welcome bonus" : "reload bonus"} active
@@ -776,7 +777,7 @@ export function ExpressCashierCopy({
               bonusLocked && "opacity-80",
             )}
           >
-            <BonusGiftMark active={!bonusLocked && bonusEnabled} className="size-9" />
+            <BonusIconCircle tone={!bonusLocked && bonusEnabled ? "active" : "muted"} icon={bonusLocked ? "lock" : "gift"} size="md" />
             <div className="min-w-0 flex-1">
               <p className="type-callout truncate text-foreground font-medium">
                 {!bonusLocked
@@ -950,7 +951,7 @@ export function ExpressCashierCopy({
                         : "bg-surface-2",
                     )}
                   >
-                    <BonusGiftMark active={bonusEnabled} className="size-9" />
+                    <BonusIconCircle tone={bonusEnabled ? "active" : "muted"} size="md" />
                     <div className="min-w-0 flex-1">
                       <p className="type-callout truncate text-foreground font-medium">
                         {isFirstTime

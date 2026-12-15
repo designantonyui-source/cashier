@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { ChevronLeft, History, Info, X } from "lucide-react"
+import { ChevronLeft, History, Info, Plus, X } from "lucide-react"
 import {
   ActionButton,
   ExpressPayButton,
   IconButton,
+  LinkButton,
   SupportButton,
 } from "@/components/cashier-ds/primitives"
 import { StoryPage, StorySection, StorySpecimen } from "./story-layout"
@@ -33,47 +34,78 @@ export const ButtonVariants: Story = {
       >
         <div className="grid gap-5 sm:grid-cols-2">
           <StorySpecimen className="grid gap-3">
-            <ActionButton>Confirm</ActionButton>
-            <ActionButton variant="secondary">Back</ActionButton>
-            <ActionButton variant="ghost">Cancel</ActionButton>
-            <ActionButton variant="danger">Try again</ActionButton>
+            <ActionButton>Deposit 250 PLN</ActionButton>
+            <ActionButton variant="secondary">Choose another method</ActionButton>
+            <ActionButton variant="ghost" size="sm" fullWidth={false} className="justify-self-start">
+              Edit
+            </ActionButton>
+            <ActionButton variant="danger">Cancel deposit</ActionButton>
           </StorySpecimen>
           <StorySpecimen className="grid gap-3">
             <ActionButton loading loadingLabel="Processing…">
               Confirm
             </ActionButton>
             <ActionButton disabled>Review</ActionButton>
-            <ActionButton variant="secondary" size="md">
-              Medium action (15px)
-            </ActionButton>
-            <ActionButton
-              variant="secondary"
-              size="sm"
-              fullWidth={false}
-              className="justify-self-start"
-            >
-              Small action (13px)
-            </ActionButton>
           </StorySpecimen>
         </div>
+        <StorySpecimen className="grid gap-3">
+          <p className="type-footnote font-medium text-muted-foreground">Variant × size matrix</p>
+          {(
+            [
+              ["primary", "Primary"],
+              ["secondary", "Secondary"],
+              ["support", "Support"],
+              ["ghost", "Ghost"],
+              ["danger", "Danger"],
+            ] as const
+          ).map(([variant, label]) => (
+            <div key={variant} className="flex flex-wrap items-center gap-2">
+              <ActionButton variant={variant} fullWidth={false}>
+                Lg
+              </ActionButton>
+              <ActionButton variant={variant} size="md" fullWidth={false}>
+                Md
+              </ActionButton>
+              <ActionButton variant={variant} size="sm" fullWidth={false}>
+                Sm
+              </ActionButton>
+              <ActionButton variant={variant} size="sm" disabled fullWidth={false}>
+                Disabled
+              </ActionButton>
+              <span className="type-caption-1 text-muted-foreground">{label}</span>
+            </div>
+          ))}
+          <ActionButton variant="secondary" leadingIcon={<Plus className="size-5" aria-hidden="true" />}>
+            Pay with a new card
+          </ActionButton>
+        </StorySpecimen>
+        <StorySpecimen className="grid gap-3">
+          <p className="type-footnote font-medium text-muted-foreground">SupportButton — Figma Button Variant=Support (leading help icon; lg/md/sm) + ghost sm for inline status actions</p>
+          <SupportButton variant="secondary" size="lg" />
+          <SupportButton size="md" />
+          <SupportButton size="sm" />
+          <SupportButton variant="ghost" size="sm" />
+        </StorySpecimen>
       </StorySection>
     </StoryPage>
   ),
 }
 
-export const SupportAndExpress: Story = {
-  name: "Support & Express Pay",
+export const ExpressPayButtons: Story = {
+  name: "Express Pay Buttons",
   render: () => (
     <StoryPage>
       <StorySection
-        title="Support & Wallet Buttons"
-        description="Secondary/ghost support triggers and official Apple Pay / Google Pay express checkout buttons."
+        title="Express Pay Buttons"
+        description="Official Apple Pay / Google Pay express checkout buttons (Figma Express Pay Button: Provider × State, Callout Semibold label, 320px specimen — fluid w-full in the app)."
       >
-        <StorySpecimen className="grid max-w-md gap-3">
-          <SupportButton variant="secondary" size="lg" />
-          <SupportButton variant="ghost" size="sm" />
-          <ExpressPayButton provider="applepay" />
-          <ExpressPayButton provider="googlepay" />
+        <StorySpecimen className="grid w-fit max-w-full gap-3">
+          <div className="grid w-[320px] max-w-full gap-3">
+            <ExpressPayButton provider="applepay" />
+            <ExpressPayButton provider="googlepay" />
+            <ExpressPayButton provider="applepay" disabled />
+            <ExpressPayButton provider="googlepay" disabled />
+          </div>
         </StorySpecimen>
       </StorySection>
     </StoryPage>
@@ -101,6 +133,44 @@ export const IconButtons: Story = {
           <IconButton label="Info">
             <Info className="size-4" aria-hidden="true" />
           </IconButton>
+          <IconButton label="Back (disabled)" disabled>
+            <ChevronLeft className="size-5" aria-hidden="true" />
+          </IconButton>
+          <IconButton label="Close (disabled)" disabled>
+            <X className="size-[15px]" aria-hidden="true" />
+          </IconButton>
+        </StorySpecimen>
+      </StorySection>
+    </StoryPage>
+  ),
+}
+
+export const LinkButtons: Story = {
+  name: "Link Buttons",
+  render: () => (
+    <StoryPage>
+      <StorySection
+        title="Link Buttons"
+        description="Inline text links with a trailing chevron (Figma Link Button): Accent/Ink tones × Sm/Md sizes × Right/Down directions, plus disabled."
+      >
+        <StorySpecimen className="flex flex-wrap items-center gap-5">
+          <LinkButton tone="accent" size="sm">
+            Change
+          </LinkButton>
+          <LinkButton tone="accent" size="md">Change</LinkButton>
+          <LinkButton tone="ink" size="sm">Terms</LinkButton>
+          <LinkButton tone="ink" size="md" direction="down">
+            Terms
+          </LinkButton>
+          <LinkButton tone="ink" size="sm" direction="down" rotated>
+            Terms
+          </LinkButton>
+          <LinkButton tone="accent" size="sm" disabled>
+            Change
+          </LinkButton>
+          <LinkButton tone="ink" size="md" direction="down" disabled>
+            Terms
+          </LinkButton>
         </StorySpecimen>
       </StorySection>
     </StoryPage>

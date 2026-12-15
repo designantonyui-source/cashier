@@ -252,7 +252,7 @@
   --bonus-terms-text: color-mix(in srgb, var(--foreground) 80%, transparent);
   --bonus-card-bg: color-mix(in srgb, var(--primary) 14%, transparent);
   --bonus-badge-bg: color-mix(in srgb, var(--primary) 14%, transparent);
-  --bonus-footer-border: color-mix(in srgb, var(--foreground) 12%, transparent);
+  --bonus-footer-border: color-mix(in srgb, rgb(180 180 255) 12%, transparent);
   --bonus-terms-bg: color-mix(in srgb, var(--surface-2) 50%, transparent);
   --bonus-progress-track: rgb(255 255 255 / 0.15);
   --neutral-solid: #6b7280;

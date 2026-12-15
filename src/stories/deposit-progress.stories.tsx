@@ -2,7 +2,17 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
 import { DepositTimeline, DepositTimelineStep } from '@/components/deposit-timeline'
 
-const meta: Meta = { title: 'Organisms/Deposit Timeline' }
+const meta: Meta = {
+  title: 'Organisms/Deposit Timeline',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'DepositTimeline step anatomy and status variants (pending, success, failed, canceled, expired) framed as in the live status card.',
+      },
+    },
+  },
+}
 export default meta
 type Story = StoryObj
 
@@ -14,7 +24,7 @@ function Card({ children }: { children: ReactNode }) {
 }
 
 export const StepAnatomy: Story = {
-  name: 'Step anatomy',
+  name: 'Step Anatomy',
   render: () => (
     <Card>
       <ol className="grid" aria-label="Timeline step states">
@@ -38,7 +48,7 @@ export const Pending: Story = {
 }
 
 export const PendingCard: Story = {
-  name: 'Pending (card)',
+  name: 'Pending (Card)',
   render: () => (
     <Card>
       <DepositTimeline kind="fiat" status="pending" method="Card" flow="card" />

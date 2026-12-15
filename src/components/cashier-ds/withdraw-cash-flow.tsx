@@ -27,12 +27,14 @@ import {
 } from "./money"
 import {
   ActionButton,
+  AddDestinationRow,
   AmountDisplay,
   BalanceCard,
   CashierHeader,
   CashierSheet,
   CurrencyAmountField,
   EmptyState,
+  FormCard,
   HeaderBalanceSubtitle,
   InlineNotice,
   MethodGroup,
@@ -413,7 +415,6 @@ export function WithdrawCashFlow({
   // The method cap only matters when it is below the player's balance; otherwise
   // the balance is the real maximum and the provider ceiling is noise.
   const methodCapBinds = maximum < balance - 0.005
-  const canWithdrawAll = maxWithdrawable >= minimum && !methodCapBinds
 
   const amountError =
     amount > maximum
@@ -505,11 +506,16 @@ export function WithdrawCashFlow({
 
   const canContinueFromDestination = Boolean(destination)
 
+  // Card destinations title the header with the masked number itself
+  // ("Withdraw to •••• 4242", as in Figma) once a card is selected.
+  const maskedDestination = destination?.title.includes("•")
+    ? destination.title.slice(destination.title.indexOf("•"))
+    : null
   const destinationLabel =
     method?.flow === "bank"
       ? "your bank"
       : method?.flow === "card"
-        ? "your card"
+        ? (maskedDestination ?? "your card")
         : method?.name
 
   return (
@@ -595,17 +601,17 @@ export function WithdrawCashFlow({
                 ) : null}
                 {method?.flow === "card" ? (
                   destination ? (
-                    selectableDestinations.length > 1 || disabledDestinations.length > 0 ? (
-                      <button
-                        type="button"
-                        onClick={() => setDestinationSheetOpen(true)}
-                        className="grid w-full gap-1 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] dark:bg-surface-2 dark:hover:bg-surface-3/70"
-                      >
-                        <span data-section-label className="type-footnote font-medium text-muted-foreground">Payout card</span>
-                        <span className="flex items-center gap-3">
+                    <div className="grid gap-1">
+                      <span data-section-label className="type-footnote font-medium text-muted-foreground">Payout card</span>
+                      {selectableDestinations.length > 1 || disabledDestinations.length > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => setDestinationSheetOpen(true)}
+                          className="flex w-full items-center gap-3 rounded-card bg-surface-1 px-3 py-2 text-left transition-[background-color,transform] duration-150 hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
+                        >
                           <DestinationIcon item={destination} flow="card" />
                           <span className="min-w-0 flex-1">
-                            <span className="type-callout block truncate text-foreground tabular-nums font-medium">
+                            <span className="type-subheadline block truncate text-foreground tabular-nums font-semibold">
                               {destination.title}
                             </span>
                             {destination.subtitle ? (
@@ -614,19 +620,16 @@ export function WithdrawCashFlow({
                               </span>
                             ) : null}
                           </span>
-                          <span className="inline-flex shrink-0 items-center gap-0.5 type-footnote font-medium text-primary">
+                          <span className="inline-flex shrink-0 items-center gap-1 type-footnote font-semibold text-primary">
                             <span>Change</span>
-                            <ChevronRight className="size-4" aria-hidden="true" />
+                            <ChevronRight className="size-3.5" aria-hidden="true" />
                           </span>
-                        </span>
-                      </button>
-                    ) : (
-                      <div className="grid w-full gap-1 rounded-card bg-surface-2 px-4 py-3">
-                        <span data-section-label className="type-footnote font-medium text-muted-foreground">Payout card</span>
-                        <span className="flex items-center gap-3">
+                        </button>
+                      ) : (
+                        <div className="flex w-full items-center gap-3 rounded-card bg-surface-1 px-3 py-2">
                           <DestinationIcon item={destination} flow="card" />
                           <span className="min-w-0 flex-1">
-                            <span className="type-callout block truncate text-foreground tabular-nums font-medium">
+                            <span className="type-subheadline block truncate text-foreground tabular-nums font-semibold">
                               {destination.title}
                             </span>
                             {destination.subtitle ? (
@@ -635,13 +638,13 @@ export function WithdrawCashFlow({
                               </span>
                             ) : null}
                           </span>
-                        </span>
-                      </div>
-                    )
+                        </div>
+                      )}
+                    </div>
                   ) : (
                     <div className="my-auto w-full py-2">
                       <EmptyState
-                        icon={<CreditCard className="size-6" aria-hidden="true" />}
+                        icon={<CreditCard className="size-14 text-primary" aria-hidden="true" />}
                         title="No eligible cards yet"
                         description="Withdrawals can only return to a card you’ve used for a deposit. Make a card deposit first, or withdraw to your bank account."
                         action={onCancel ? "Choose another method" : undefined}
@@ -689,19 +692,11 @@ export function WithdrawCashFlow({
                     ) : null}
 
                     {onAddDestination && method ? (
-                      <button
-                        type="button"
+                      <AddDestinationRow
+                        title={addDestinationLabel}
+                        hint={addDestinationHint}
                         onClick={() => onAddDestination(method.id)}
-                        className="flex w-full items-center gap-3 rounded-card border border-dashed border-hairline bg-surface-1/40 px-4 py-3 text-left transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-3">
-                          <Plus className="size-5" aria-hidden="true" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="type-callout block text-foreground font-medium">{addDestinationLabel}</span>
-                          <span className="type-footnote mt-0.5 block text-muted-foreground font-normal">{addDestinationHint}</span>
-                        </span>
-                      </button>
+                      />
                     ) : null}
                   </>
                 )}
@@ -743,7 +738,7 @@ export function WithdrawCashFlow({
           <CashierHeader title="Amount" titleRef={headingRef} subtitle={headerBalance} onBack={() => setScreen("destination")} onClose={closeButton} />
           <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4">
             <div className="grid gap-4">
-              <div className="grid gap-3">
+              <FormCard>
                 <div className="grid gap-2">
                   <CurrencyAmountField
                     id={amountInputId}
@@ -752,6 +747,7 @@ export function WithdrawCashFlow({
                     currency={currency}
                     locale={locale}
                     error={Boolean(amountError)}
+                    flat
                     describedBy={amountError ? `${amountInputId}-error` : `${amountInputId}-hint`}
                     onChange={(nextValue) =>
                       setRawAmount(normalizeAmountInput(nextValue, locale, exponent))
@@ -774,20 +770,14 @@ export function WithdrawCashFlow({
                     <div className="flex items-start justify-between gap-3">
                       <p id={`${amountInputId}-hint`} className="min-w-0 type-caption-1 text-muted-foreground tabular-nums">
                         Up to <span className="font-medium text-foreground">{formatReceipt(maxWithdrawable, currency, locale)}</span>
-                        <span className="px-1 text-text-tertiary" aria-hidden="true">·</span>
-                        min {formatReceipt(minimum, currency, locale)}
                       </p>
                       <button
                         type="button"
                         onClick={() => setRawAmount(String(Number(maxWithdrawable.toFixed(exponent))))}
-                        aria-label={
-                          canWithdrawAll
-                            ? `Withdraw all ${formatReceipt(maxWithdrawable, currency, locale)}`
-                            : `Withdraw maximum ${formatReceipt(maxWithdrawable, currency, locale)}`
-                        }
-                        className="shrink-0 rounded type-caption-1 font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        aria-label={`Withdraw all ${formatReceipt(maxWithdrawable, currency, locale)}`}
+                        className="shrink-0 rounded type-caption-1 font-semibold text-primary-text transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        {canWithdrawAll ? "Withdraw all" : "Withdraw max"}
+                        Withdraw all
                       </button>
                     </div>
                   )}
@@ -805,11 +795,11 @@ export function WithdrawCashFlow({
                     amounts={availableQuickAmounts}
                     format={(value) => formatNumber(value, locale)}
                     value={quickValue}
-                    surface="default"
+                    surface="card"
                     onSelect={(value) => setRawAmount(String(value))}
                   />
                 ) : null}
-              </div>
+              </FormCard>
 
               <SummaryList variant="receipt">
                 <SummaryRow label="Destination" value={destination?.title ?? "—"} />

@@ -21,7 +21,7 @@ export default meta
 type Story = StoryObj
 
 export const StatusAndDetailsTabs: Story = {
-  name: "Status & Details Tabs",
+  name: "Transaction Status Card",
   render: () => (
     <StoryPage>
       <StorySection

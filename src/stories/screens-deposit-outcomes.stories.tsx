@@ -14,7 +14,9 @@ function SupportDestinationStory(props: ComponentProps<typeof App>) {
           <div className="grid w-full max-w-sm gap-3 rounded-xl border border-border bg-card p-5">
             <h1 className="type-headline font-semibold">Support destination</h1>
             <p className="type-footnote text-muted-foreground">
-              {context.transaction.method} · {context.transaction.reference}
+              {context.kind === "fiat"
+                ? `${context.transaction.method} · ${context.transaction.reference}`
+                : "Identity verification"}
             </p>
             <button
               type="button"
@@ -31,7 +33,7 @@ function SupportDestinationStory(props: ComponentProps<typeof App>) {
 }
 
 const meta = {
-  title: "Templates/Deposit Outcomes",
+  title: "Templates/Deposit/BLIK Outcomes",
   component: App,
   render: (args) => <App key={JSON.stringify(args)} {...args} />,
   args: { initialBalance: 850 },
@@ -41,6 +43,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const BlikAwaitingConfirmation: Story = {
+  name: "Awaiting Confirmation",
   args: { initialMethod: "blik", initialStatus: "pending", initialChargeState: "not_charged" },
   parameters: {
     docs: {
@@ -50,7 +53,9 @@ export const BlikAwaitingConfirmation: Story = {
     },
   },
 }
+
 export const BlikDelayed: Story = {
+  name: "Delayed",
   args: {
     initialMethod: "blik",
     initialStatus: "pending",
@@ -76,7 +81,9 @@ export const BlikDelayed: Story = {
     },
   },
 }
+
 export const BlikDelayedWithSupport: Story = {
+  name: "Delayed (With Support)",
   args: { initialMethod: "blik", initialStatus: "pending", initialDelayed: true },
   render: (args) => <SupportDestinationStory {...args} />,
   parameters: {
@@ -87,7 +94,9 @@ export const BlikDelayedWithSupport: Story = {
     },
   },
 }
+
 export const BlikCancellation: Story = {
+  name: "Cancellation",
   args: { initialMethod: "blik", initialStatus: "pending", initialChargeState: "not_charged" },
   render: (args) => (
     <App
@@ -107,7 +116,9 @@ export const BlikCancellation: Story = {
     },
   },
 }
+
 export const BlikCancellationRejected: Story = {
+  name: "Cancellation Rejected",
   args: { initialMethod: "blik", initialStatus: "pending", initialChargeState: "not_charged" },
   render: (args) => (
     <App
@@ -120,7 +131,9 @@ export const BlikCancellationRejected: Story = {
     />
   ),
 }
+
 export const BlikCancellationUnavailable: Story = {
+  name: "Cancellation Unavailable",
   args: { initialMethod: "blik", initialStatus: "pending", initialChargeState: "not_charged" },
   render: (args) => (
     <App
@@ -130,7 +143,9 @@ export const BlikCancellationUnavailable: Story = {
     />
   ),
 }
+
 export const BlikConfirmedDuringCancellationCheck: Story = {
+  name: "Confirmed During Cancellation Check",
   args: { initialMethod: "blik", initialStatus: "pending", initialChargeState: "not_charged" },
   render: (args) => (
     <App
@@ -145,7 +160,9 @@ export const BlikConfirmedDuringCancellationCheck: Story = {
     />
   ),
 }
+
 export const BlikSuccessful: Story = {
+  name: "Successful",
   args: {
     initialMethod: "blik",
     initialStatus: "success",
@@ -154,10 +171,14 @@ export const BlikSuccessful: Story = {
     ],
   },
 }
+
 export const BlikFailed: Story = {
+  name: "Failed",
   args: { initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "failed", initialDeclineReason: "bank" },
 }
+
 export const BlikFailedBank: Story = {
+  name: "Failed (Bank)",
   args: {
     initialMethod: "blik",
     initialChargeState: "not_charged",
@@ -165,7 +186,9 @@ export const BlikFailedBank: Story = {
     initialDeclineReason: "bank",
   },
 }
+
 export const BlikFailedFunds: Story = {
+  name: "Failed (Funds)",
   args: {
     initialMethod: "blik",
     initialChargeState: "not_charged",
@@ -173,55 +196,22 @@ export const BlikFailedFunds: Story = {
     initialDeclineReason: "funds",
   },
 }
+
 export const BlikExpired: Story = {
+  name: "Expired",
   args: { initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "expired" },
 }
+
 export const BlikCanceled: Story = {
+  name: "Canceled",
   args: {
     initialMethod: "blik",
     initialChargeState: "not_charged",
     initialStatus: "canceled",
   },
 }
-export const BlikUnknown: Story = {
-  args: { initialMethod: "blik", initialStatus: "unknown" },
-}
-export const CardAwaitingConfirmation: Story = {
-  args: { initialMethod: "card", initialStatus: "pending" },
-}
-const returningReloadOffer = {
-  id: "returning-reload-100",
-  title: "100% reload bonus",
-  kind: "reload" as const,
-  matchPercent: 100,
-  cap: 100,
-  currency: "PLN" as const,
-  wageringMultiplier: 35,
-  wageringBasis: "bonus" as const,
-  minDeposit: 100,
-  maxBet: 5,
-  maxCashout: 500,
-  expiryDays: 30,
-}
 
-export const CardSuccessful: Story = {
-  name: "Card Success (Returning)",
-  args: {
-    initialMethod: "card",
-    initialStatus: "success",
-    initialBalance: 850,
-    bonusOffer: returningReloadOffer,
-    initialBonusOptedIn: true,
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Returning D7: the 100 PLN deposit lands on the 850 PLN Home Hub balance, so the header reads 950 PLN — and the +100 PLN reload bonus shows in the details tab (bonus funds, not cash balance).",
-      },
-    },
-  },
-}
-export const CardFailed: Story = {
-  args: { initialMethod: "card", initialStatus: "failed" },
+export const BlikUnknown: Story = {
+  name: "Unknown",
+  args: { initialMethod: "blik", initialStatus: "unknown" },
 }

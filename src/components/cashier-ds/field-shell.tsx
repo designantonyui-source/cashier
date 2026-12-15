@@ -11,7 +11,9 @@ import { cn } from "@/lib/utils"
  * - Money  (`CurrencyAmountField`): the Text kind with a currency suffix —
  *   floating label, left-aligned value (Money Field).
  * - Code   (`CodeInput`): grouped digits (`428 913`) with Paste/Clear inside.
- * - Picker (`SheetPickerField`): a button trigger styled as the same box.
+ * - Picker (`SheetPickerField`): a button trigger styled as the same box,
+ *   with its label above the box only — no inside floating label (that
+ *   anatomy is reserved for the typed Text/Money fields).
  *
  * Heights are named tokens, not per-component literals: `text` 56px is the
  * primary-control rung every standalone field uses (Text, Money, Code,
@@ -66,9 +68,10 @@ const FOCUS_RING_ERROR_GROUPED: Record<FieldFocusPseudo, string> = {
  * focus ring, and the one error treatment. `tone="well"` is the recessed
  * ground CodeInput uses outside cards; `tone="grouped"` is borderless (the
  * parent card owns surface/hairlines) with an inset focus ring instead;
- * `tone="flat"` keeps the white surface ground but drops the border (parent
- * tinted card owns the chrome, e.g. the amount field in the Amount Card),
- * with a ring-only focus and the inset danger ring on error.
+ * `tone="flat"` keeps the white surface ground and the control radius but
+ * drops the border (parent tinted card owns the separation, e.g. the amount
+ * field in the Amount Card), with a ring-only focus and the inset danger
+ * ring on error.
  */
 export function fieldBoxClassName({
   tone = "surface",
@@ -84,7 +87,7 @@ export function fieldBoxClassName({
   return cn(
     tone === "flat"
       ? cn(
-          "bg-surface-1 transition-[box-shadow,background-color] duration-150",
+          "rounded-control bg-surface-1 transition-[box-shadow,background-color] duration-150",
           FOCUS_RING_FLAT[focusPseudo],
         )
       : tone === "grouped"

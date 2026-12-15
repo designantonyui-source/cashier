@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 import { DirectionTabs, SegmentedTabs } from "@/App"
-import { CashierSurface, SheetPickerField } from "@/components/cashier-ds/primitives"
+import { CashierSurface, FormCard, MethodTrigger, SheetPickerField } from "@/components/cashier-ds/primitives"
 import { POLISH_BANKS, toBankPickerOptions } from "@/lib/bank-options"
 import { StoryPage, StorySection } from "./story-layout"
 
@@ -25,6 +25,26 @@ const polishBankOptions = toBankPickerOptions([
   "Other bank",
 ])
 
+function SegmentedTabsSpecimen({ size, variant, label }: { size: "md" | "sm"; variant: "primary" | "neutral"; label: string }) {
+  const [value, setValue] = useState<"deposit" | "withdrawal">("deposit")
+  return (
+    <div className="grid gap-1.5">
+      <SegmentedTabs
+        value={value}
+        size={size}
+        variant={variant}
+        ariaLabel={label}
+        options={[
+          { value: "deposit", label: "Deposit" },
+          { value: "withdrawal", label: "Withdraw" },
+        ]}
+        onChange={setValue}
+      />
+      <p className="type-caption-1 text-muted-foreground">{label}</p>
+    </div>
+  )
+}
+
 function DirectionExample() {
   const [mode, setMode] = useState<"deposit" | "withdrawal">("deposit")
   const [tab, setTab] = useState<"status" | "details">("status")
@@ -34,7 +54,7 @@ function DirectionExample() {
         title="Navigation & In-Card Tabs"
         description="DirectionTabs (Home Hub) and SegmentedTabs (Transaction Status / Details)."
       >
-        <div className="grid max-w-xs gap-5">
+        <div className="grid max-w-md gap-5">
           <DirectionTabs mode={mode} onChange={setMode} />
           <div className="rounded-card bg-surface-2 p-4">
             <SegmentedTabs
@@ -49,6 +69,18 @@ function DirectionExample() {
               onChange={setTab}
               className="w-full"
             />
+          </div>
+          <div className="grid gap-4">
+            <SegmentedTabsSpecimen size="md" variant="primary" label="Md · Primary" />
+            <SegmentedTabsSpecimen size="md" variant="neutral" label="Md · Neutral" />
+            <SegmentedTabsSpecimen size="sm" variant="primary" label="Sm · Primary" />
+            <SegmentedTabsSpecimen size="sm" variant="neutral" label="Sm · Neutral" />
+          </div>
+          <div className="grid gap-1.5">
+            <div className="rounded-card ring-1 ring-hairline">
+              <MethodTrigger name="mBank" onClick={() => {}} />
+            </div>
+            <p className="type-caption-1 text-muted-foreground">Method trigger</p>
           </div>
         </div>
       </StorySection>
@@ -82,6 +114,49 @@ function BankSheetPickerExample() {
             />
           </div>
         </CashierSurface>
+        <div className="grid max-w-md gap-4">
+          <div className="grid gap-1.5">
+            <SheetPickerField
+              id="story-bank-selected"
+              label="Bank"
+              sheetTitle="Choose your bank"
+              placeholder="Choose your bank"
+              value={polishBankOptions[0].value}
+              options={polishBankOptions}
+              onChange={() => {}}
+            />
+            <p className="type-caption-1 text-muted-foreground">Selected</p>
+          </div>
+          <div className="grid gap-1.5">
+            <SheetPickerField
+              id="story-bank-error"
+              label="Bank"
+              sheetTitle="Choose your bank"
+              placeholder="Choose your bank"
+              value=""
+              options={polishBankOptions}
+              onChange={() => {}}
+              error
+              hint="Choose your bank."
+            />
+            <p className="type-caption-1 text-muted-foreground">Error</p>
+          </div>
+          <FormCard>
+            <div className="grid gap-1.5">
+              <SheetPickerField
+                id="story-bank-card"
+                label="Bank"
+                sheetTitle="Choose your bank"
+                placeholder="Choose your bank"
+                value=""
+                options={polishBankOptions}
+                onChange={() => {}}
+                surface="card"
+              />
+              <p className="type-caption-1 text-muted-foreground">Surface=Card inside a form card</p>
+            </div>
+          </FormCard>
+        </div>
       </StorySection>
     </StoryPage>
   )

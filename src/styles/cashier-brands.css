@@ -41,7 +41,8 @@
   --brand-font-mono: var(--family-mono);
   --brand-radius-sheet: var(--radius-28);
   --brand-radius-card: var(--radius-20);
-  --brand-radius-control: var(--radius-16);
+  /* Inputs use the card radius (see New Card Form): control follows card. */
+  --brand-radius-control: var(--radius-20);
   --brand-radius-chip: var(--radius-10);
   --brand-radius-badge: var(--radius-999);
   --radius-sheet: var(--brand-radius-sheet);
@@ -93,6 +94,7 @@
   --button-bg-secondary-hover: #293425;
   --button-text-secondary: var(--sage-100);
   --button-bg-disabled: #1c221a;
+  --bonus-footer-border: rgb(220 232 214 / 0.12);
 }
 
 [data-brand="voltplay"].cashier-paper {
@@ -129,6 +131,7 @@
   --button-text-secondary: var(--olive-950);
   --button-bg-disabled: var(--olive-75);
   --bonus-card-bg: color-mix(in srgb, var(--lime-600) 8%, transparent);
+  --bonus-footer-border: color-mix(in srgb, var(--lime-700) 12%, transparent);
 }
 
 /* ========================================================================== */
@@ -195,6 +198,7 @@
   --success: #00f078;
   --success-solid: #00e676;
   --success-surface: rgb(0 230 118 / 0.16);
+  --bonus-footer-border: rgb(255 255 255 / 0.12);
   --surface-glow: none;
 }
 
@@ -241,6 +245,7 @@
   --bonus-card-bg: color-mix(in srgb, var(--orange-500) 6%, transparent);
   --bonus-footer-text: var(--orange-700);
   --bonus-terms-text: var(--orange-700);
+  --bonus-footer-border: color-mix(in srgb, var(--orange-500) 12%, transparent);
 }
 
 [data-brand="arenabet"] [data-icon-button] {

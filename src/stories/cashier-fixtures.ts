@@ -5,6 +5,34 @@ export const depositTransaction = { id: 2, reference: "TXN-DEPOSIT-1", createdAt
 export const withdrawalTransaction = { id: 1, reference: "TXN-4F82B1C9", createdAt: "2026-11-07T19:00:00Z", method: "Card", amount: 50, fee: 1.5, currency: "PLN" as const, status: "success" as const, direction: "withdrawal" as const, destination: "Visa •••• 4242", eta: "1–2 business days" }
 export const bankDepositTransaction = { ...depositTransaction, id: 3, method: "Bank transfer" }
 
+export const welcomeOffer = {
+  id: "welcome-100",
+  matchPercent: 100,
+  cap: 100,
+  currency: "PLN" as const,
+  wageringMultiplier: 35,
+  wageringBasis: "bonus" as const,
+  minDeposit: 100,
+  maxBet: 5,
+  maxCashout: 500,
+  expiryDays: 30,
+}
+
+export const reloadOffer = {
+  id: "reload-100",
+  title: "100% reload bonus",
+  kind: "reload" as const,
+  matchPercent: 100,
+  cap: 100,
+  currency: "PLN" as const,
+  wageringMultiplier: 35,
+  wageringBasis: "bonus" as const,
+  minDeposit: 100,
+  maxBet: 5,
+  maxCashout: 500,
+  expiryDays: 30,
+}
+
 const longTransactionStatuses = ["pending", "success", "failed", "canceled", "expired"] as const
 export const longTransactions: NonNullable<ComponentProps<typeof App>>["initialTransactions"] = Array.from({ length: 14 }, (_, index) => {
   const createdAt = new Date(Date.UTC(2026, 10, 8) - index * 3 * 24 * 60 * 60 * 1000).toISOString()

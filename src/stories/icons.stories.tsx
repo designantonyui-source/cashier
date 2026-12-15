@@ -11,21 +11,14 @@ import {
   ApplePayMark,
   BankTransferMark,
   BlikMark,
-  Bonus3DMark,
-  BonusGiftMark,
   CardBadgeMark,
-  CvcHintMark,
-  ErrorGlassMark,
   GooglePayMark,
-  HistoryGlassMark,
-  IdentityGlassMark,
   MastercardMark,
-  PendingGlassMark,
   Przelewy24Mark,
   VisaMark,
   WalletBadgeMark,
 } from "@/components/cashier-ds/payment-icons"
-import { PaymentChip } from "@/components/cashier-ds/primitives"
+import { BonusIconCircle, PaymentChip } from "@/components/cashier-ds/primitives"
 import { POLISH_BANKS } from "@/lib/bank-options"
 
 const meta: Meta = {
@@ -35,7 +28,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          "The complete cashier icon and brand-mark inventory: Frosted Glass 3D icons (bonus, payment rails, empty & KYC states), Lucide UI glyphs, 9 Polish bank SVG logos, and 46×28 PaymentChip marks.",
+          "The complete cashier icon and brand-mark inventory: Lucide UI glyphs, bonus icon circles, 9 Polish bank SVG logos, and 46×28 PaymentChip marks.",
       },
     },
   },
@@ -45,74 +38,6 @@ type Story = StoryObj
 
 const categories = [...new Set(AllIcons.map((i) => i.category))]
 
-const frosted3DMadeMarks = [
-  {
-    name: "Bonus (present)",
-    usage: "WelcomeBonusOffer",
-    glow: "radial-gradient(120px 80px at 36px 50%, rgba(251, 91, 76, 0.14) 0%, rgba(236, 72, 153, 0.08) 45%, transparent 100%)",
-    node: <BonusGiftMark active className="size-12" />,
-  },
-  {
-    name: "Bonus (+)",
-    usage: "Plus coin variant",
-    glow: "radial-gradient(120px 80px at 36px 50%, rgba(251, 91, 76, 0.14) 0%, rgba(236, 72, 153, 0.08) 45%, transparent 100%)",
-    node: <Bonus3DMark active className="size-12" />,
-  },
-  {
-    name: "Bonus (+) inactive",
-    usage: "Plus coin variant off",
-    glow: undefined,
-    node: <Bonus3DMark active={false} className="size-12" />,
-  },
-  {
-    name: "Card",
-    usage: "46×28 rail chip",
-    glow: "radial-gradient(120px 80px at 36px 50%, rgba(236, 72, 153, 0.12) 0%, rgba(124, 58, 237, 0.07) 45%, transparent 100%)",
-    node: <CardBadgeMark className="size-12 shrink-0" />,
-  },
-  {
-    name: "Bank transfer",
-    usage: "46×28 rail chip",
-    glow: "radial-gradient(120px 80px at 36px 50%, rgba(236, 72, 153, 0.12) 0%, rgba(124, 58, 237, 0.07) 45%, transparent 100%)",
-    node: <BankTransferMark className="size-12 shrink-0" />,
-  },
-  {
-    name: "Instant bank",
-    usage: "Express Elixir rail",
-    glow: "radial-gradient(120px 80px at 36px 50%, rgba(124, 58, 237, 0.14) 0%, rgba(236, 72, 153, 0.07) 45%, transparent 100%)",
-    node: <BankTransferMark instant className="size-12 shrink-0" />,
-  },
-  {
-    name: "Wallet",
-    usage: "Zero balance & wallets",
-    glow: "radial-gradient(120px 80px at 36px 50%, rgba(236, 72, 153, 0.13) 0%, rgba(124, 58, 237, 0.08) 45%, transparent 100%)",
-    node: <WalletBadgeMark className="size-12 shrink-0" />,
-  },
-  {
-    name: "Empty history",
-    usage: "No transactions state",
-    glow: "radial-gradient(120px 80px at 36px 50%, rgba(236, 72, 153, 0.13) 0%, rgba(124, 58, 237, 0.08) 45%, transparent 100%)",
-    node: <HistoryGlassMark className="size-12 shrink-0" />,
-  },
-  {
-    name: "KYC verification",
-    usage: "Verify identity gate",
-    glow: "radial-gradient(120px 80px at 36px 50%, rgba(236, 72, 153, 0.13) 0%, rgba(124, 58, 237, 0.08) 45%, transparent 100%)",
-    node: <IdentityGlassMark className="size-12 shrink-0" />,
-  },
-  {
-    name: "Pending review",
-    usage: "KYC review status",
-    glow: "radial-gradient(120px 80px at 36px 50%, rgba(255, 170, 51, 0.15) 0%, rgba(204, 109, 0, 0.07) 45%, transparent 100%)",
-    node: <PendingGlassMark className="size-12 shrink-0" />,
-  },
-  {
-    name: "Load error",
-    usage: "Connection / fetch error",
-    glow: "radial-gradient(120px 80px at 36px 50%, rgba(255, 92, 119, 0.15) 0%, rgba(225, 45, 78, 0.07) 45%, transparent 100%)",
-    node: <ErrorGlassMark className="size-12 shrink-0" />,
-  },
-] as const
 
 // Per-logo plate sizes matching the 46×28 PaymentChip marks in the widget
 // (see MethodMark in App.tsx and the size table in DESIGN-SYSTEM.md), so the
@@ -136,76 +61,48 @@ const paymentBrandMarks = [
   { name: "SEPA", node: <PaymentSepa variant="light" size={25} className="shrink-0" aria-hidden="true" /> },
 ] as const
 
-function Frosted3DSection() {
-  return (
-    <section className="grid gap-4">
-      <h2 className="type-caption-2 font-medium uppercase text-text-tertiary">
-        Frosted Glass 3D icons ({frosted3DMadeMarks.length})
-      </h2>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {frosted3DMadeMarks.map((item) => (
-          <div
-            key={item.name}
-            className="relative flex items-center gap-4 overflow-hidden rounded-card bg-surface-1 p-4 ring-1 ring-hairline"
-          >
-            {item.glow ? (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-                style={{ background: item.glow }}
-              />
-            ) : null}
-            <span className="relative z-[1] shrink-0">{item.node}</span>
-            <div className="relative z-[1] min-w-0">
-              <p className="truncate type-footnote font-medium">{item.name}</p>
-              <p className="truncate type-caption-1 text-muted-foreground">{item.usage}</p>
-            </div>
-          </div>
-        ))}
-        <div className="flex items-center gap-4 rounded-card bg-surface-1 p-4 ring-1 ring-hairline">
-          <CvcHintMark className="h-7 w-10 shrink-0" />
-          <div className="min-w-0">
-            <p className="truncate type-footnote font-medium">CVV / CVC hint</p>
-            <p className="truncate type-caption-1 text-muted-foreground">Card security popover cue</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-export const Frosted3DIcons: Story = {
-  name: "Frosted 3D Icons",
-  render: () => (
-    <div className="min-h-svh bg-background px-5 py-10 text-foreground">
-      <div className="mx-auto grid w-full max-w-5xl gap-8">
-        <div className="max-w-2xl">
-          <h1 className="type-large-title font-bold">Frosted Glass 3D Icons</h1>
-          <p className="mt-1 type-subheadline text-muted-foreground">
-            Translucent ice-glass shells paired with glowing coral-magenta-violet cores and soft ambient bounce glow
-            for bonus offers, payment rails, empty states, and KYC gates.
-          </p>
-        </div>
-        <Frosted3DSection />
-      </div>
-    </div>
-  ),
-}
+const bonusIconCircleMarks = [
+  { name: "Bonus · Lg Active", usage: "Bonus Offer hub / step 2", node: <BonusIconCircle tone="active" size="lg" /> },
+  { name: "Bonus · Lg Muted", usage: "Opted-out offer", node: <BonusIconCircle tone="muted" size="lg" /> },
+  { name: "Bonus · Md Active", usage: "Compact / mini / step 2 compact", node: <BonusIconCircle tone="active" size="md" /> },
+  { name: "Bonus · Md Muted Zap", usage: "FlashBoost off", node: <BonusIconCircle tone="muted" icon="zap" size="md" /> },
+  { name: "Bonus · Lock muted", usage: "Locked offer", node: <BonusIconCircle tone="muted" icon="lock" size="lg" /> },
+  { name: "Bonus · Sparkles", usage: "Plus offer", node: <BonusIconCircle tone="active" icon="sparkles" size="lg" /> },
+] as const
 
 export const Inventory: Story = {
+  name: "Icons & 3D Marks",
   render: () => (
     <div className="min-h-svh bg-background px-5 py-10 text-foreground">
       <div className="mx-auto grid w-full max-w-5xl gap-10">
         <div className="max-w-2xl">
           <h1 className="type-large-title font-bold">Icons & Brand Marks</h1>
           <p className="mt-1 type-subheadline text-muted-foreground">
-            {frosted3DMadeMarks.length} Frosted Glass 3D marks, {AllIcons.length} UI glyphs across{" "}
-            {categories.length} categories, {POLISH_BANKS.length} Polish bank SVG logos, and{" "}
-            {paymentBrandMarks.length} payment method chips.
+            {AllIcons.length} UI glyphs across{" "}
+            {categories.length} categories, {POLISH_BANKS.length} Polish bank SVG logos,{" "}
+            {bonusIconCircleMarks.length} bonus icon circles, and {paymentBrandMarks.length} payment method chips.
           </p>
         </div>
 
-        <Frosted3DSection />
+        <section className="grid gap-4">
+          <h2 className="type-caption-2 font-medium uppercase text-text-tertiary">
+            Bonus icon circle — Reward Pill ({bonusIconCircleMarks.length})
+          </h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {bonusIconCircleMarks.map((item) => (
+              <div
+                key={item.name}
+                className="flex items-center gap-3 rounded-card bg-surface-1 p-4 ring-1 ring-hairline"
+              >
+                {item.node}
+                <div className="min-w-0">
+                  <p className="truncate type-footnote font-medium">{item.name}</p>
+                  <p className="type-caption-1 text-muted-foreground">{item.usage}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
 
         <section className="grid gap-4">
           <h2 className="type-caption-2 font-medium uppercase text-text-tertiary">

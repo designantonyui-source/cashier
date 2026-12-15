@@ -403,27 +403,27 @@ export function BankTransferMark({
     <svg
       viewBox="0 0 24 24"
       fill="none"
-      className={className ?? "size-[21px] shrink-0"}
+      className={cn("text-foreground", className ?? "size-[21px] shrink-0")}
       aria-hidden="true"
     >
       <path
         d="M3.5 9.5L12 4.5L20.5 9.5H3.5Z"
-        fill="#18181B"
+        fill="currentColor"
         fillOpacity="0.08"
-        stroke="#18181B"
+        stroke="currentColor"
         strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M6.25 10V18M10.1 10V18M13.9 10V18M17.75 10V18"
-        stroke="#18181B"
+        stroke="currentColor"
         strokeWidth="1.75"
         strokeLinecap="round"
       />
       <path
         d="M3.5 18.75H20.5"
-        stroke="#18181B"
+        stroke="currentColor"
         strokeWidth="1.85"
         strokeLinecap="round"
       />
@@ -433,246 +433,6 @@ export function BankTransferMark({
           <path d="M19.5 3.1L17.2 6h1.6l-.4 2.1L20.8 5.1h-1.6l.3-2Z" fill="var(--button-text-primary, #FFFFFF)" />
         </>
       ) : null}
-    </svg>
-  )
-}
-
-/**
- * Frosted Glass 3D history/activity icon for empty transaction states.
- */
-export function HistoryGlassMark({ className }: { className?: string }) {
-  const uid = useId()
-  const backId = `${uid}-back`
-  const glassId = `${uid}-glass`
-  const clipId = `${uid}-clip`
-  const blurId = `${uid}-blur`
-
-  return (
-    <svg
-      viewBox="0 0 48 48"
-      fill="none"
-      className={className ?? "size-16 shrink-0"}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={backId} x1="10" y1="6" x2="36" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="var(--brand-gift-start, #FB5B4C)" />
-          <stop offset="50%" stopColor="var(--brand-gift-mid, #EC4899)" />
-          <stop offset="100%" stopColor="var(--brand-gift-end, #7C3AED)" />
-        </linearGradient>
-        <linearGradient id={glassId} x1="7" y1="16" x2="41" y2="43" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
-          <stop offset="52%" stopColor="#E5ECFF" stopOpacity="0.72" />
-          <stop offset="100%" stopColor="#B6C8FA" stopOpacity="0.88" />
-        </linearGradient>
-        <clipPath id={clipId}>
-          <rect x="8" y="16" width="32" height="26" rx="7" />
-        </clipPath>
-        <filter id={blurId} x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="3.4" />
-        </filter>
-      </defs>
-
-      {/* Tilted glowing token card peeking behind receipt */}
-      <g transform="rotate(8 26 17)">
-        <rect x="13" y="7" width="24" height="19" rx="5" fill={`url(#${backId})`} />
-        <circle cx="25" cy="14" r="3.6" fill="#FFFFFF" fillOpacity="0.88" />
-      </g>
-
-      {/* Frosted glass receipt shell */}
-      <g clipPath={`url(#${clipId})`}>
-        <rect x="8" y="16" width="32" height="26" rx="7" fill={`url(#${glassId})`} />
-        <ellipse cx="26" cy="21" rx="13" ry="8" fill="var(--brand-gift-mid, #EC4899)" fillOpacity="0.44" filter={`url(#${blurId})`} />
-        <ellipse cx="18" cy="24" rx="10" ry="7" fill="var(--brand-gift-end, #7C3AED)" fillOpacity="0.28" filter={`url(#${blurId})`} />
-        <rect x="13.5" y="22.5" width="14" height="3" rx="1.5" fill="#FFFFFF" fillOpacity="0.9" />
-        <rect x="13.5" y="28.5" width="21" height="2.4" rx="1.2" fill="#94A3B8" fillOpacity="0.45" />
-        <rect x="13.5" y="33.5" width="16" height="2.4" rx="1.2" fill="#94A3B8" fillOpacity="0.35" />
-      </g>
-      <rect x="8" y="16" width="32" height="26" rx="7" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="1" />
-      <line x1="11" y1="16.6" x2="37" y2="16.6" stroke="#FFFFFF" strokeOpacity="0.95" strokeWidth="1.3" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-/**
- * Frosted Glass 3D alert/error bowl for failed loads or connection errors.
- */
-export function ErrorGlassMark({ className }: { className?: string }) {
-  const uid = useId()
-  const leftId = `${uid}-left`
-  const rightId = `${uid}-right`
-  const heroId = `${uid}-hero`
-  const bowlId = `${uid}-bowl`
-  const clipId = `${uid}-clip`
-  const blurId = `${uid}-blur`
-
-  return (
-    <svg
-      viewBox="0 0 48 48"
-      fill="none"
-      className={className ?? "size-16 shrink-0"}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={leftId} x1="7" y1="14" x2="22" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FDA4AF" />
-          <stop offset="100%" stopColor="#E11D48" />
-        </linearGradient>
-        <linearGradient id={rightId} x1="25" y1="12" x2="41" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FB7185" />
-          <stop offset="100%" stopColor="#9F1239" />
-        </linearGradient>
-        <linearGradient id={heroId} x1="14" y1="5" x2="32" y2="29" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FB923C" />
-          <stop offset="48%" stopColor="#FF5C77" />
-          <stop offset="100%" stopColor="#E12D4E" />
-        </linearGradient>
-        <linearGradient id={bowlId} x1="8" y1="23" x2="40" y2="43" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
-          <stop offset="48%" stopColor="#FFE8EE" stopOpacity="0.7" />
-          <stop offset="100%" stopColor="#E5E7EB" stopOpacity="0.82" />
-        </linearGradient>
-        <clipPath id={clipId}>
-          <path d="M4.5 23.5H43.5C43.5 34.8 34.8 43.5 24 43.5C13.2 43.5 4.5 34.8 4.5 23.5Z" />
-        </clipPath>
-        <filter id={blurId} x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="3.4" />
-        </filter>
-      </defs>
-
-      <circle cx="14.5" cy="21" r="8.5" fill={`url(#${leftId})`} />
-      <circle cx="33.5" cy="20" r="9" fill={`url(#${rightId})`} />
-      <circle cx="24" cy="17" r="11.5" fill={`url(#${heroId})`} />
-      <path d="M20.2 12.6L27.8 20.2M27.8 12.6L20.2 20.2" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
-
-      <g clipPath={`url(#${clipId})`}>
-        <rect x="4" y="23" width="40" height="22" fill={`url(#${bowlId})`} />
-        <ellipse cx="23" cy="28" rx="13" ry="9" fill="#F43F5E" fillOpacity="0.42" filter={`url(#${blurId})`} />
-        <ellipse cx="14" cy="27" rx="9" ry="6" fill="#FFFFFF" fillOpacity="0.45" filter={`url(#${blurId})`} />
-      </g>
-      <path
-        d="M4.5 23.5H43.5C43.5 34.8 34.8 43.5 24 43.5C13.2 43.5 4.5 34.8 4.5 23.5Z"
-        stroke="#FFFFFF"
-        strokeOpacity="0.48"
-        strokeWidth="0.9"
-      />
-      <line x1="6" y1="23.7" x2="42" y2="23.7" stroke="#FFFFFF" strokeOpacity="0.95" strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-/**
- * Frosted Glass 3D identity badge for verification gate states.
- */
-export function IdentityGlassMark({ className }: { className?: string }) {
-  const uid = useId()
-  const backId = `${uid}-back`
-  const glassId = `${uid}-glass`
-  const clipId = `${uid}-clip`
-  const blurId = `${uid}-blur`
-
-  return (
-    <svg
-      viewBox="0 0 48 48"
-      fill="none"
-      className={className ?? "size-16 shrink-0"}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={backId} x1="12" y1="6" x2="36" y2="26" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="var(--brand-gift-start, #FB5B4C)" />
-          <stop offset="50%" stopColor="var(--brand-gift-mid, #EC4899)" />
-          <stop offset="100%" stopColor="var(--brand-gift-end, #7C3AED)" />
-        </linearGradient>
-        <linearGradient id={glassId} x1="6" y1="18" x2="42" y2="42" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
-          <stop offset="52%" stopColor="#E5ECFF" stopOpacity="0.72" />
-          <stop offset="100%" stopColor="#B6C8FA" stopOpacity="0.88" />
-        </linearGradient>
-        <clipPath id={clipId}>
-          <rect x="7" y="18" width="34" height="23" rx="6" />
-        </clipPath>
-        <filter id={blurId} x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="3.2" />
-        </filter>
-      </defs>
-
-      {/* Verified shield disc behind ID card */}
-      <circle cx="29" cy="15.5" r="10.5" fill={`url(#${backId})`} />
-      <path d="M25 15.5l2.6 2.6 5.4-5.4" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-
-      {/* Frosted glass ID card front */}
-      <g clipPath={`url(#${clipId})`}>
-        <rect x="7" y="18" width="34" height="23" rx="6" fill={`url(#${glassId})`} />
-        <ellipse cx="28" cy="21" rx="12" ry="8" fill="var(--brand-gift-mid, #EC4899)" fillOpacity="0.44" filter={`url(#${blurId})`} />
-        <circle cx="15.5" cy="27.5" r="3.2" fill="#FFFFFF" fillOpacity="0.92" />
-        <path d="M11 35c0-2.2 2-3.5 4.5-3.5s4.5 1.3 4.5 3.5" fill="#FFFFFF" fillOpacity="0.85" />
-        <rect x="23" y="25" width="12.5" height="2.6" rx="1.3" fill="#FFFFFF" fillOpacity="0.9" />
-        <rect x="23" y="30.5" width="9" height="2.4" rx="1.2" fill="#94A3B8" fillOpacity="0.42" />
-      </g>
-      <rect x="7" y="18" width="34" height="23" rx="6" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="1" />
-      <line x1="10" y1="18.6" x2="38" y2="18.6" stroke="#FFFFFF" strokeOpacity="0.95" strokeWidth="1.3" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-/**
- * Frosted Glass 3D pending review clock bowl for verification-in-progress state.
- */
-export function PendingGlassMark({ className }: { className?: string }) {
-  const uid = useId()
-  const leftId = `${uid}-left`
-  const heroId = `${uid}-hero`
-  const bowlId = `${uid}-bowl`
-  const clipId = `${uid}-clip`
-  const blurId = `${uid}-blur`
-
-  return (
-    <svg
-      viewBox="0 0 48 48"
-      fill="none"
-      className={className ?? "size-16 shrink-0"}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={leftId} x1="8" y1="14" x2="24" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FCD34D" />
-          <stop offset="100%" stopColor="#F97316" />
-        </linearGradient>
-        <linearGradient id={heroId} x1="15" y1="5" x2="34" y2="29" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFCA62" />
-          <stop offset="50%" stopColor="#FFAA33" />
-          <stop offset="100%" stopColor="#EA580C" />
-        </linearGradient>
-        <linearGradient id={bowlId} x1="8" y1="23" x2="40" y2="43" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
-          <stop offset="48%" stopColor="#FFF2E2" stopOpacity="0.7" />
-          <stop offset="100%" stopColor="#E5E7EB" stopOpacity="0.82" />
-        </linearGradient>
-        <clipPath id={clipId}>
-          <path d="M4.5 23.5H43.5C43.5 34.8 34.8 43.5 24 43.5C13.2 43.5 4.5 34.8 4.5 23.5Z" />
-        </clipPath>
-        <filter id={blurId} x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="3.4" />
-        </filter>
-      </defs>
-
-      <circle cx="15" cy="21" r="8.5" fill={`url(#${leftId})`} />
-      <circle cx="25" cy="17" r="11.5" fill={`url(#${heroId})`} />
-      <path d="M25 11.5v5.8l3.8 2.2" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-
-      <g clipPath={`url(#${clipId})`}>
-        <rect x="4" y="23" width="40" height="22" fill={`url(#${bowlId})`} />
-        <ellipse cx="24" cy="28" rx="13" ry="9" fill="#F97316" fillOpacity="0.4" filter={`url(#${blurId})`} />
-        <ellipse cx="14" cy="27" rx="9" ry="6" fill="#FFFFFF" fillOpacity="0.48" filter={`url(#${blurId})`} />
-      </g>
-      <path
-        d="M4.5 23.5H43.5C43.5 34.8 34.8 43.5 24 43.5C13.2 43.5 4.5 34.8 4.5 23.5Z"
-        stroke="#FFFFFF"
-        strokeOpacity="0.48"
-        strokeWidth="0.9"
-      />
-      <line x1="6" y1="23.7" x2="42" y2="23.7" stroke="#FFFFFF" strokeOpacity="0.95" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   )
 }

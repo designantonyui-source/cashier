@@ -9,7 +9,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          "3-step Polish identity verification flow (Checklist -> Personal Details -> Document Upload -> Submitted) embedded inside CashierSurface.",
+          "3-step Polish identity verification flow (Checklist -> Personal Details -> Document Upload -> Submitted / Failed -> Verified) embedded inside CashierSurface.",
       },
     },
   },
@@ -67,6 +67,24 @@ export const DocumentUpload: Story = {
   ),
 }
 
+export const DocumentUploadMobywatel: Story = {
+  name: "Document Upload (mObywatel)",
+  render: () => (
+    <div className="flex min-h-svh items-center justify-center bg-background p-4">
+      <CashierSurface className="h-[780px] w-full max-w-[440px]">
+        <KycVerificationFlow
+          initialStep="document"
+          initialData={{ docType: "mobywatel" }}
+          onBack={() => {}}
+          onClose={() => {}}
+          onSubmit={() => {}}
+          onComplete={() => {}}
+        />
+      </CashierSurface>
+    </div>
+  ),
+}
+
 export const Submitted: Story = {
   name: "Submitted / In Review",
   render: () => (
@@ -74,6 +92,63 @@ export const Submitted: Story = {
       <CashierSurface className="h-[780px] w-full max-w-[440px]">
         <KycVerificationFlow
           initialStep="submitted"
+          initialData={{
+            fullName: "Jan Kowalski",
+            pesel: "12345671358",
+            docType: "id-card",
+            bankName: "mBank",
+            iban: "PL61109010140000000000000000",
+          }}
+          onBack={() => {}}
+          onClose={() => {}}
+          onSubmit={() => {}}
+          onComplete={() => {}}
+        />
+      </CashierSurface>
+    </div>
+  ),
+}
+
+export const Rejected: Story = {
+  name: "Failed / Action Needed",
+  render: () => (
+    <div className="flex min-h-svh items-center justify-center bg-background p-4">
+      <CashierSurface className="h-[780px] w-full max-w-[440px]">
+        <KycVerificationFlow
+          initialStep="rejected"
+          failureReason="document"
+          initialData={{
+            fullName: "Jan Kowalski",
+            pesel: "12345671358",
+            docType: "id-card",
+            bankName: "mBank",
+            iban: "PL61109010140000000000000000",
+          }}
+          onBack={() => {}}
+          onClose={() => {}}
+          onSubmit={() => {}}
+          onComplete={() => {}}
+          onContactSupport={() => {}}
+        />
+      </CashierSurface>
+    </div>
+  ),
+}
+
+export const Verified: Story = {
+  name: "Verified (Success)",
+  render: () => (
+    <div className="flex min-h-svh items-center justify-center bg-background p-4">
+      <CashierSurface className="h-[780px] w-full max-w-[440px]">
+        <KycVerificationFlow
+          initialStep="verified"
+          initialData={{
+            fullName: "Jan Kowalski",
+            pesel: "12345671358",
+            docType: "id-card",
+            bankName: "mBank",
+            iban: "PL61109010140000000000000000",
+          }}
           onBack={() => {}}
           onClose={() => {}}
           onSubmit={() => {}}

@@ -14,7 +14,10 @@ import {
   Loader2,
   Lock,
   MessageCircleQuestionMark,
+  Plus,
+  Sparkles,
   X,
+  Zap,
   type LucideIcon,
 } from "lucide-react"
 import {
@@ -71,27 +74,6 @@ export function CashierSurface({
         {children}
       </section>
     </CashierSurfaceContext.Provider>
-  )
-}
-
-export function CashierShell({
-  children,
-  className,
-}: {
-  children: ReactNode
-  className?: string
-}) {
-  return (
-    <div
-      className={cn(
-        "flex min-h-svh items-center justify-center bg-background p-0 text-foreground sm:p-6",
-        className,
-      )}
-    >
-      <CashierSurface className="h-svh rounded-none ring-0 sm:h-[780px] sm:max-h-[calc(100svh-48px)] sm:rounded-sheet dark:sm:ring-1 dark:sm:ring-hairline">
-        {children}
-      </CashierSurface>
-    </div>
   )
 }
 
@@ -161,7 +143,10 @@ export function CashierHeader({
     <header
       className={cn(
         "relative z-10 flex shrink-0 items-center justify-between border-b px-5 transition-[background-color,border-color,box-shadow] duration-150",
-        subtitle ? (titleVisual ? "h-[84px]" : "h-16") : titleVisual ? "h-16" : "h-14",
+        // One height for every header — logo or text title, subtitle or not
+        // (Figma Cashier Header: all variants 64px) — so screens never shift
+        // when the subtitle row appears or hides.
+        "h-16",
         seamless
           ? "border-transparent bg-transparent"
           : "border-hairline bg-background/85 backdrop-blur-xl",
@@ -188,7 +173,7 @@ export function CashierHeader({
       <div
         className={cn(
           "pointer-events-none absolute left-1/2 top-1/2 flex max-w-[calc(100%-6.5rem)] -translate-x-1/2 flex-col items-center text-center transition-transform duration-150 ease-out motion-reduce:transition-none",
-          // The subtitle row (2px gap + 16px line) always occupies space. While it
+          // The subtitle row (4px gap + 16px line) always occupies space. While it
           // is hidden the stack drops by half of that row so the title sits in the
           // optical centre of the header, level with the icon buttons.
           subtitleHidden ? "-translate-y-[calc(50%-10px)]" : "-translate-y-1/2",
@@ -214,7 +199,7 @@ export function CashierHeader({
             )}
           >
             {titleVisual ? (
-              <span className="inline-flex h-[22px] items-center justify-center">
+              <span className="inline-flex min-h-7 items-center justify-center">
                 <span className="sr-only">{title}</span>
                 {titleVisual}
               </span>
@@ -582,9 +567,14 @@ export function SupportButton({
 }
 
 /**
- * Brand-compliant Apple Pay & Google Pay express checkout buttons.
- * Uses solid black in Light mode and solid white in Dark mode per Apple Pay HIG
- * and Google Pay brand guidelines, while matching the cashier's 50px iOS capsule.
+ * Brand-compliant Apple Pay & Google Pay express checkout buttons (Figma
+ * `Express Pay Button`: Provider × State, 50px capsule, radius/999).
+ * Both words ride Body/Callout Semibold (16px/21, tracking normal) for either
+ * provider; the Apple glyph is a 13×16 mark optically lifted 2px in an 18px
+ * wrapper, the Google G is 17px multicolor. Uses solid black in Light mode
+ * and solid white in Dark mode per Apple Pay HIG and Google Pay brand
+ * guidelines. Disabled: surface-3 ground, secondary text, Apple glyph
+ * retinted with the text (`fill-current`), Google mark unchanged.
  */
 export function ExpressPayButton({
   provider,
@@ -610,23 +600,25 @@ export function ExpressPayButton({
       {...props}
     >
       {isApple ? (
-        <span className="inline-flex items-center gap-1.5 text-[17px] leading-none [letter-spacing:var(--tracking-tighter)]">
-          <span className="font-normal">Pay with</span>
-          <span className="inline-flex items-center gap-[2px] font-semibold">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 14 17"
-              className="-mt-[2px] h-[16px] w-[13px] fill-current"
-            >
-              <path d="M11.67 9.02c-.02-1.88 1.54-2.79 1.61-2.83-.88-1.29-2.25-1.46-2.73-1.48-1.15-.12-2.27.69-2.86.69-.59 0-1.49-.67-2.46-.65-1.25.02-2.41.74-3.06 1.87-1.32 2.29-.34 5.66.93 7.51.63.91 1.37 1.92 2.34 1.88.94-.04 1.3-.6 2.44-.6 1.13 0 1.46.6 2.45.58 1.02-.02 1.66-.92 2.27-1.83.72-1.05 1.01-2.08 1.03-2.13-.02-.01-1.95-.75-1.96-3.01ZM9.8 3.47c.52-.63.87-1.5.77-2.38-.75.03-1.66.5-2.19 1.13-.47.55-.89 1.44-.78 2.29.84.07 1.69-.42 2.2-1.04Z" />
-            </svg>
+        <span className="type-callout inline-flex items-center gap-1.5 font-semibold">
+          <span>Pay with</span>
+          <span className="inline-flex items-center gap-[2px]">
+            <span className="inline-flex h-[18px] items-start pb-[2px]">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 14 17"
+                className="h-[16px] w-[13px] fill-current"
+              >
+                <path d="M11.67 9.02c-.02-1.88 1.54-2.79 1.61-2.83-.88-1.29-2.25-1.46-2.73-1.48-1.15-.12-2.27.69-2.86.69-.59 0-1.49-.67-2.46-.65-1.25.02-2.41.74-3.06 1.87-1.32 2.29-.34 5.66.93 7.51.63.91 1.37 1.92 2.34 1.88.94-.04 1.3-.6 2.44-.6 1.13 0 1.46.6 2.45.58 1.02-.02 1.66-.92 2.27-1.83.72-1.05 1.01-2.08 1.03-2.13-.02-.01-1.95-.75-1.96-3.01ZM9.8 3.47c.52-.63.87-1.5.77-2.38-.75.03-1.66.5-2.19 1.13-.47.55-.89 1.44-.78 2.29.84.07 1.69-.42 2.2-1.04Z" />
+              </svg>
+            </span>
             <span>Pay</span>
           </span>
         </span>
       ) : (
-        <span className="inline-flex items-center gap-[6px] text-[16px] leading-none [letter-spacing:var(--tracking-tight)]">
-          <span className="font-normal">Pay with</span>
-          <span className="inline-flex items-center gap-[3px] font-semibold">
+        <span className="type-callout inline-flex items-center gap-1.5 font-semibold">
+          <span>Pay with</span>
+          <span className="inline-flex items-center gap-[3px]">
             <svg aria-hidden="true" viewBox="0 0 18 18" className="size-[17px]">
               <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62Z" />
               <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.33-1.58-5.04-3.71H.96v2.33A9 9 0 0 0 9 18Z" />
@@ -666,6 +658,48 @@ function parseMoneyParts(raw: string) {
   const fraction = decMatch ? decMatch[2] : ""
 
   return { sign, prefix, whole, fraction, suffix }
+}
+
+/**
+ * Inline text link with a trailing chevron (Figma `Link Button` set):
+ * Accent = primary, Ink = primary-text; Sm = footnote, Md = subheadline;
+ * Direction Down optionally rotates when expanded (disclosure buttons).
+ */
+export function LinkButton({
+  tone = "accent",
+  size = "sm",
+  direction = "right",
+  rotated = false,
+  disabled = false,
+  className,
+  children,
+  ...props
+}: {
+  tone?: "accent" | "ink"
+  size?: "sm" | "md"
+  direction?: "right" | "down"
+  rotated?: boolean
+  disabled?: boolean
+  className?: string
+  children: ReactNode
+} & ButtonHTMLAttributes<HTMLButtonElement>) {
+  const Icon = direction === "down" ? ChevronDown : ChevronRight
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      className={cn(
+        "inline-flex items-center gap-1 rounded transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45 hover:opacity-80",
+        size === "sm" ? "py-[3px] type-footnote font-semibold" : "py-1 type-subheadline font-semibold",
+        tone === "accent" ? "text-[var(--primary)]" : "text-primary-text",
+        className,
+      )}
+      {...props}
+    >
+      <span>{children}</span>
+      <Icon className={cn(size === "sm" ? "size-3.5" : "size-4", direction === "down" && rotated && "rotate-180")} aria-hidden="true" />
+    </button>
+  )
 }
 
 export function MoneyText({
@@ -848,6 +882,9 @@ export function CurrencyAmountField({
   flat = false,
   describedBy,
   onChange,
+  onFocus,
+  onBlur,
+  disabled,
 }: {
   id: string
   label: string
@@ -859,6 +896,9 @@ export function CurrencyAmountField({
   flat?: boolean
   describedBy?: string
   onChange: (value: string) => void
+  onFocus?: () => void
+  onBlur?: () => void
+  disabled?: boolean
 }) {
   // Group thousands on blur, not while typing, so the caret stays stable and
   // the field matches the receipt and CTA formatting (`5 000`, not `5000`).
@@ -884,8 +924,15 @@ export function CurrencyAmountField({
       aria-invalid={error}
       aria-describedby={describedBy}
       value={displayValue}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
+      onFocus={() => {
+        setFocused(true)
+        onFocus?.()
+      }}
+      onBlur={() => {
+        setFocused(false)
+        onBlur?.()
+      }}
+      disabled={disabled}
       onChange={(event) =>
         onChange(normalizeAmountInput(event.target.value, locale, currencyExponent(currency)))
       }
@@ -954,68 +1001,6 @@ export function QuickAmounts({
 /* -------------------------------------------------------------------------- */
 /* Choice and methods                                                         */
 /* -------------------------------------------------------------------------- */
-
-export function OptionCard({
-  icon,
-  title,
-  description,
-  onClick,
-  layout = "row",
-  className,
-}: {
-  icon: ReactNode
-  title: string
-  description: string
-  onClick?: () => void
-  layout?: "row" | "stacked"
-  className?: string
-}) {
-  if (layout === "stacked") {
-    return (
-      <button
-        type="button"
-        onClick={onClick}
-        className={cn(
-          "group flex w-full flex-col items-start gap-5 rounded-card bg-surface-2 p-5 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]",
-          className,
-        )}
-      >
-        <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-surface-3">
-          {icon}
-        </span>
-        <span className="min-w-0">
-          <span className="type-callout block font-semibold">{title}</span>
-          <span className="type-subheadline mt-0.5 block text-muted-foreground font-normal">
-            {description}
-          </span>
-        </span>
-      </button>
-    )
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "group flex w-full items-center gap-4 rounded-card bg-surface-2 p-4 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]",
-        className,
-      )}
-    >
-      <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-surface-3">
-        {icon}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="type-callout block font-medium">{title}</span>
-        <span className="type-subheadline mt-0.5 block text-muted-foreground font-normal">{description}</span>
-      </span>
-      <ChevronRight
-        className="size-5 shrink-0 text-text-tertiary transition-transform duration-150 group-hover:translate-x-0.5"
-        aria-hidden="true"
-      />
-    </button>
-  )
-}
 
 export function BalanceCard({
   label,
@@ -1366,6 +1351,7 @@ export function MethodRow({
   description,
   badge,
   selected = false,
+  disabled = false,
   onClick,
   variant = "select",
   className,
@@ -1375,6 +1361,8 @@ export function MethodRow({
   description?: string
   badge?: ReactNode
   selected?: boolean
+  /** Disabled rows render at 60% opacity and ignore taps (Figma State=Disabled). */
+  disabled?: boolean
   onClick?: () => void
   /** "select" shows radio indicators (destination pickers); "navigate" shows a chevron (method lists that push a detail screen). */
   variant?: "select" | "navigate"
@@ -1383,6 +1371,7 @@ export function MethodRow({
   return (
     <button
       type="button"
+      disabled={disabled}
       role={variant === "select" ? "radio" : undefined}
       aria-checked={variant === "select" ? selected : undefined}
       tabIndex={variant === "select" ? (selected ? 0 : -1) : undefined}
@@ -1390,6 +1379,7 @@ export function MethodRow({
       className={cn(
         "group flex w-full min-w-0 items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:bg-surface-3 dark:bg-surface-2 dark:hover:bg-surface-3/70 dark:active:bg-surface-3",
         variant === "select" && selected && "bg-accent-soft ring-[1.5px] ring-inset ring-accent-selected-ring dark:bg-surface-3",
+        disabled && "cursor-not-allowed opacity-60 hover:bg-surface-2 active:scale-100 dark:hover:bg-surface-2",
         className,
       )}
     >
@@ -1397,7 +1387,7 @@ export function MethodRow({
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="type-callout block truncate text-foreground font-medium">{title}</span>
+        <span className="type-subheadline block truncate text-foreground font-semibold">{title}</span>
         {description ? (
           <span className="type-footnote mt-0.5 block truncate text-muted-foreground font-normal">{description}</span>
         ) : null}
@@ -1495,7 +1485,9 @@ function SheetOptionVisual({ option }: { option: SheetPickerOption }) {
 
 /**
  * iOS-native bottom-sheet selector replacing browser <select> menus inside
- * payment forms and payout destination pickers.
+ * payment forms and payout destination pickers. The label sits above the
+ * field only — an inside floating label is reserved for typed inputs
+ * (`FloatingInput`, `CurrencyAmountField`).
  */
 export function SheetPickerField({
   id,
@@ -1507,6 +1499,8 @@ export function SheetPickerField({
   onChange,
   error = false,
   surface = "default",
+  hint,
+  hideLabel = false,
   describedBy,
   className,
 }: {
@@ -1519,11 +1513,14 @@ export function SheetPickerField({
   onChange: (value: string) => void
   error?: boolean
   surface?: "default" | "card"
+  /** Supporting line under the field (Figma Sheet Picker Field hint row); turns danger in the Error state. */
+  hint?: string
+  /** Hide the above-field label row (e.g. Bank Picker Card instances in payout sheets). */
+  hideLabel?: boolean
   describedBy?: string
   className?: string
 }) {
   const [open, setOpen] = useState(false)
-  const [focused, setFocused] = useState(false)
   const selected = options.find((option) => option.value === value)
   const iconOptions = options.filter((option) => option.iconSrc)
   const previewOptions = selected ? [] : iconOptions.slice(0, 3)
@@ -1531,70 +1528,67 @@ export function SheetPickerField({
 
   return (
     <>
-      <button
-        id={id}
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-invalid={error || undefined}
-        aria-describedby={describedBy}
-        onClick={() => setOpen(true)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        className={cn(
-          "flex min-h-14 w-full items-center justify-between gap-3 pl-3 pr-4 py-3 text-left hover:border-hairline-strong focus-visible:outline-none active:scale-[0.99]",
-          fieldBoxClassName({ tone: "surface", error, focusPseudo: "visible" }),
-          "transition-[border-color,box-shadow,background-color,transform]",
-          className,
+      <div className={cn("grid gap-2", className)}>
+        {hideLabel ? null : (
+          <label htmlFor={id} className="type-footnote font-semibold text-muted-foreground">
+            {label}
+          </label>
         )}
-      >
-        <span className="flex min-w-0 flex-1 items-center gap-3">
-          {selected ? <SheetOptionVisual option={selected} /> : null}
-          <span className="grid min-w-0">
-            {selected ? (
-              <>
-                <span className={cn("type-caption-2 font-medium", error ? "text-danger" : "text-muted-foreground")}>{label}</span>
-                <span className="type-callout mt-0.5 truncate text-foreground font-medium">{selected.label}</span>
-              </>
-            ) : focused || open ? (
-              <>
-                <span className={cn("type-caption-2 font-medium", error ? "text-danger" : "text-primary")}>{label}</span>
-                <span className="type-callout mt-0.5 truncate text-text-tertiary font-medium">{placeholder}</span>
-              </>
-            ) : (
-              <span className="type-callout truncate text-text-tertiary font-medium">{placeholder}</span>
-            )}
-          </span>
-        </span>
-        <span className="flex shrink-0 items-center gap-2">
-          {previewOptions.length > 0 ? (
-            <span className="flex items-center -space-x-1.5" aria-hidden="true">
-              {previewOptions.map((option) => (
-                <span
-                  key={option.value}
-                  className={cn(
-                    "flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-hairline bg-white p-1 ring-2 dark:border-white/15",
-                    surface === "card" ? "ring-surface-1 dark:ring-surface-1" : "ring-surface-2 dark:ring-surface-2",
-                  )}
-                >
-                  <img src={option.iconSrc} alt="" className="max-h-full max-w-full object-contain" />
-                </span>
-              ))}
-              {remainingCount > 0 ? (
-                <span
-                  className={cn(
-                    "type-caption-2 inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface-1 font-semibold text-muted-foreground ring-2 dark:border-white/15 dark:bg-surface-3",
-                    surface === "card" ? "ring-surface-1 dark:ring-surface-1" : "ring-surface-2 dark:ring-surface-2",
-                  )}
-                >
-                  +{remainingCount}
-                </span>
-              ) : null}
+        <button
+          id={id}
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-invalid={error || undefined}
+          aria-describedby={hint ? `${id}-hint` : describedBy}
+          onClick={() => setOpen(true)}
+          className={cn(
+            "flex min-h-14 w-full items-center justify-between gap-3 pl-3 pr-4 py-3 text-left hover:border-hairline-strong focus-visible:outline-none active:scale-[0.99]",
+            fieldBoxClassName({ tone: "surface", error, focusPseudo: "visible" }),
+            "transition-[border-color,box-shadow,background-color,transform]",
+          )}
+        >
+          <span className="flex min-w-0 flex-1 items-center gap-3">
+            {selected ? <SheetOptionVisual option={selected} /> : null}
+            <span className="truncate type-subheadline font-semibold text-foreground">
+              {selected ? selected.label : placeholder}
             </span>
-          ) : null}
-          <ChevronRight className="size-4 text-text-tertiary" aria-hidden="true" />
-        </span>
-      </button>
+          </span>
+          <span className="flex shrink-0 items-center gap-2">
+            {previewOptions.length > 0 ? (
+              <span className="flex items-center -space-x-1.5" aria-hidden="true">
+                {previewOptions.map((option) => (
+                  <span
+                    key={option.value}
+                    className={cn(
+                      "flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-hairline bg-white p-1 ring-2 dark:border-white/15 dark:bg-surface-3",
+                      surface === "card" ? "ring-surface-1 dark:ring-surface-1" : "ring-surface-2 dark:ring-surface-2",
+                    )}
+                  >
+                    <img src={option.iconSrc} alt="" className="max-h-full max-w-full object-contain" />
+                  </span>
+                ))}
+                {remainingCount > 0 ? (
+                  <span
+                    className={cn(
+                      "type-caption-2 inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface-1 font-semibold text-muted-foreground ring-2 dark:border-white/15 dark:bg-surface-3",
+                      surface === "card" ? "ring-surface-1 dark:ring-surface-1" : "ring-surface-2 dark:ring-surface-2",
+                    )}
+                  >
+                    +{remainingCount}
+                  </span>
+                ) : null}
+              </span>
+            ) : null}
+            <ChevronRight className="size-4 text-text-tertiary" aria-hidden="true" />
+          </span>
+        </button>
+        {hint ? (
+          <p id={`${id}-hint`} role={error ? "alert" : undefined} className={cn("px-1 type-caption-1 font-normal", error ? "text-danger" : "text-muted-foreground")}>
+            {hint}
+          </p>
+        ) : null}
+      </div>
 
       <CashierSheet open={open} title={sheetTitle ?? label} onClose={() => setOpen(false)}>
         <MethodGroup label={sheetTitle ?? label}>
@@ -1739,9 +1733,7 @@ export function SummaryRow({
           positive
             ? "font-semibold text-[var(--fee-free,var(--success))]"
             : "text-foreground",
-          emphasis
-            ? "type-subheadline font-semibold"
-            : cn("type-footnote", !positive && "font-medium"),
+          "type-subheadline font-semibold",
           valueClassName,
         )}
       >
@@ -1826,7 +1818,9 @@ export function RedirectPanel({
       />
       <div className="grid justify-items-center gap-1">
         <h2 className="type-title-3 font-semibold">{title}</h2>
-        <p className="type-subheadline max-w-[32ch] text-balance text-muted-foreground font-normal">{description}</p>
+        {description ? (
+          <p className="type-subheadline max-w-[32ch] text-balance text-muted-foreground font-normal">{description}</p>
+        ) : null}
       </div>
     </div>
   )
@@ -1835,6 +1829,73 @@ export function RedirectPanel({
 /** Tone badge for status heroes: 48px default, 40px compact. Owns the tone
  *  glyph map so it can be used standalone (amount-led heroes where the badge
  *  and the money form the mark and the title renders as a caption below). */
+/** 24px solid tone dot with a white glyph (Figma `Mini Status Badge`): timeline steps and pill badges. */
+export function MiniStatusBadge({
+  tone,
+  icon: Icon,
+  className,
+}: {
+  tone: "success" | "warning" | "error" | "neutral"
+  icon?: LucideIcon
+  className?: string
+}) {
+  const toneMap = {
+    success: { Icon: Check, badge: "bg-success-solid" },
+    warning: { Icon: Clock, badge: "bg-warning-solid" },
+    error: { Icon: X, badge: "bg-danger-solid" },
+    neutral: { Icon: Clock, badge: "bg-neutral-solid" },
+  } as const
+  const { Icon: ToneIcon, badge } = toneMap[tone]
+  const Glyph = Icon ?? ToneIcon
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-white", badge, className)}
+    >
+      <Glyph className="size-3.5" strokeWidth={2.5} />
+    </span>
+  )
+}
+
+/**
+ * Home Hub entry bar for pending withdrawals (Figma `Pending Withdrawals Bar`:
+ * Count = One / Many): warning mini-badge + count/total caption row + Link
+ * Button "View" affordance on a surface-2 card. Tapping switches the hub to
+ * the Withdraw tab. The caller owns count/total formatting.
+ */
+export function PendingWithdrawalsBar({
+  count,
+  totalLabel,
+  onClick,
+}: {
+  count: number
+  totalLabel: string
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full min-w-0 items-center justify-between gap-2 rounded-card bg-surface-2 px-3 py-2.5 text-left transition-[transform,background-color] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:bg-surface-3 dark:hover:bg-surface-3/70 dark:active:bg-surface-3"
+    >
+      <span className="flex min-w-0 items-center gap-2">
+        <MiniStatusBadge tone="warning" />
+        <span className="min-w-0 truncate type-caption-1 text-muted-foreground tabular-nums">
+          <span className="font-semibold text-foreground">
+            {count === 1 ? "1 pending withdrawal" : `${count} pending withdrawals`}
+          </span>
+          {" · "}
+          {totalLabel}
+        </span>
+      </span>
+      <span className="inline-flex shrink-0 items-center gap-1 type-footnote font-semibold text-primary">
+        <span>View</span>
+        <ChevronRight className="size-3.5" aria-hidden="true" />
+      </span>
+    </button>
+  )
+}
+
 export function StatusBadge({
   tone,
   icon,
@@ -1874,7 +1935,8 @@ export function StatusHeading({
   compact = false,
 }: {
   tone: StatusHeadingTone
-  title: string
+  /** Omit for the description-only hero (Figma Content=DescOnly: badge + body, no visible title). */
+  title?: string
   emphasis?: string
   description?: string
   headingRef?: Ref<HTMLHeadingElement>
@@ -1899,14 +1961,16 @@ export function StatusHeading({
     <div className={cn("flex flex-col items-center gap-2 text-center", compact && "gap-1.5", className)}>
       <StatusBadge tone={tone} icon={icon} compact={compact} />
       <div className="min-w-0">
-        <h2
-          ref={headingRef}
-          tabIndex={-1}
-          aria-describedby={describedBy}
-          className={cn("outline-none", compact ? "type-headline font-semibold" : "type-title-3 font-semibold")}
-        >
-          {title}
-        </h2>
+        {title ? (
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            aria-describedby={describedBy}
+            className={cn("outline-none", compact ? "type-headline font-semibold" : "type-title-3 font-semibold")}
+          >
+            {title}
+          </h2>
+        ) : null}
         {hasDescription || stable ? (
           <div id={descriptionId} className="mx-auto mt-1.5 max-w-[30ch]">
             <div className={cn("flex justify-center", stable && "min-h-[22px]")}>
@@ -1972,71 +2036,40 @@ export function InlineNotice({
 }
 
 /**
- * The one empty / error shell for the cashier. History empty, filtered empty,
+ * The one empty / error shell for the cashier (Figma `Empty State`:
+ * Tone × Action, Form = Bare only). A bare 56px glyph (History / Clock /
+ * CircleAlert in primary / warning / danger per tone) sits above the title —
+ * no ring, card ground, or glass marks. History empty, filtered empty,
  * history error and the withdrawal empty state all render through this so
- * they share container, icon, type scale and action weight.
+ * they share container, icon, type scale and full-width action.
  */
 export function EmptyState({
   icon,
-  bareIcon = false,
   title,
   description,
   detail,
   action,
   onAction,
-  tone = "empty",
   actionVariant = "primary",
   className,
 }: {
   icon: ReactNode
-  bareIcon?: boolean
   title: string
   description: string
   /** Extra muted line under the description (e.g. min/max limits). */
   detail?: ReactNode
   action?: string
   onAction?: () => void
+  /** Semantic tone of the state; the glyph color carries it (see callers). */
   tone?: "empty" | "pending" | "error"
   actionVariant?: "primary" | "secondary"
   className?: string
 }) {
-  const iconGlow =
-    tone === "error"
-      ? "radial-gradient(closest-side, color-mix(in srgb, var(--danger) 14%, transparent) 0%, color-mix(in srgb, var(--danger) 4%, transparent) 60%, transparent 100%)"
-      : tone === "pending"
-        ? "radial-gradient(closest-side, color-mix(in srgb, var(--warning) 15%, transparent) 0%, color-mix(in srgb, var(--warning) 4%, transparent) 60%, transparent 100%)"
-        : "radial-gradient(closest-side, color-mix(in srgb, var(--primary) 14%, transparent) 0%, color-mix(in srgb, var(--primary) 4%, transparent) 60%, transparent 100%)"
-
   return (
-    <div
-      className={cn(
-        "relative grid place-items-center px-5 py-6 text-center",
-        !bareIcon && "overflow-hidden rounded-card bg-surface-2",
-        className,
-      )}
-    >
-      {bareIcon ? (
-        <span className="relative z-[1] mb-3 flex items-center justify-center" aria-hidden="true">
-          <span
-            className="pointer-events-none absolute left-1/2 top-1/2 h-28 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full blur-md"
-            style={{ background: iconGlow }}
-          />
-          <span className="relative flex items-center justify-center">{icon}</span>
-        </span>
-      ) : (
-        <span
-          className={cn(
-            "mb-3 flex size-11 items-center justify-center rounded-full ring-1 [&_svg]:size-5",
-            tone === "error"
-              ? "bg-danger-surface text-danger ring-danger/20"
-              : tone === "pending"
-                ? "bg-warning-surface text-warning ring-warning/20"
-                : "bg-accent-soft text-primary ring-primary/20",
-          )}
-        >
-          {icon}
-        </span>
-      )}
+    <div className={cn("relative grid place-items-center px-5 py-6 text-center", className)}>
+      <span className="relative z-[1] mb-3 flex items-center justify-center" aria-hidden="true">
+        {icon}
+      </span>
       <p className="type-title-3 relative z-[1] font-semibold">{title}</p>
       <p className="type-footnote relative z-[1] mt-1 max-w-[30ch] text-pretty text-muted-foreground font-normal">{description}</p>
       {detail ? <p className="type-caption-1 relative z-[1] mt-1 text-text-tertiary font-normal">{detail}</p> : null}
@@ -2044,13 +2077,38 @@ export function EmptyState({
         <ActionButton
           variant={actionVariant}
           size="md"
-          fullWidth={false}
-          className="relative z-[1] mt-5 px-6"
+          fullWidth
+          className="relative z-[1] mt-5 w-full justify-self-stretch"
           onClick={onAction}
         >
           {action}
         </ActionButton>
       ) : null}
+    </div>
+  )
+}
+
+/**
+ * Pulsing placeholder rows for list loading states (Figma `Skeleton Rows`):
+ * 60px surface-2 cards (`rounded-card`) with a 12px gap, matching the
+ * History loading screen and the 64px HistoryRow rhythm. Decorative only —
+ * callers own the `role="status"` announcement.
+ */
+export function SkeletonRows({
+  rows = 3,
+  className,
+}: {
+  rows?: number
+  className?: string
+}) {
+  return (
+    <div className={cn("grid gap-3", className)} aria-hidden="true">
+      {Array.from({ length: rows }).map((_, index) => (
+        <div
+          key={index}
+          className="h-[60px] animate-pulse rounded-card bg-surface-2 motion-reduce:animate-none"
+        />
+      ))}
     </div>
   )
 }
@@ -2134,7 +2192,7 @@ export function RewardPill({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-full bg-white/85 py-0.5 pl-2 pr-0.5 type-caption-2 font-semibold text-foreground shadow-[var(--shadow-soft)] backdrop-blur-xs tabular-nums dark:bg-white/12 dark:shadow-none",
+        "inline-flex shrink-0 items-center gap-1 rounded-full bg-white/85 py-0.5 pl-1.5 pr-0.5 type-caption-2 font-semibold text-foreground shadow-[var(--shadow-soft)] backdrop-blur-xs tabular-nums dark:bg-white/12 dark:shadow-none",
         className,
       )}
     >
@@ -2150,33 +2208,178 @@ export function RewardPill({
 }
 
 /**
+ * Bonus Offer leading icon (Figma Reward Pill, Content=Icon only): a solid
+ * circle with a white glyph when active (success-solid), greyed when muted
+ * (opted-out/locked). Lg = 44px hub/step-2, Md = 36px compact/mini.
+ */
+export function BonusIconCircle({
+  tone = "active",
+  icon = "gift",
+  size = "lg",
+  className,
+}: {
+  tone?: "active" | "muted"
+  icon?: "gift" | "plus" | "sparkles" | "lock" | "zap"
+  size?: "lg" | "md" | "sm"
+  className?: string
+}) {
+  const Icon = icon === "plus" ? Plus : icon === "sparkles" ? Sparkles : icon === "lock" ? Lock : icon === "zap" ? Zap : Gift
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center rounded-full bg-surface-1",
+        size === "lg" ? "size-11 p-[3px]" : size === "md" ? "size-9 p-[2.5px]" : "size-6 p-[2.5px]",
+        tone === "active" && "shadow-[0_1px_2px_0_rgb(13_13_20/0.05),0_2px_6px_-1px_rgb(13_13_20/0.07)]",
+        className,
+      )}
+    >
+      <span
+        className={cn(
+          "flex size-full items-center justify-center rounded-full",
+          tone === "active" ? "bg-success-solid text-white" : "bg-well-strong text-muted-foreground",
+        )}
+      >
+        <Icon className={size === "lg" ? "size-5" : size === "md" ? "size-[17px]" : "size-3.5"} strokeWidth={2.25} />
+      </span>
+    </span>
+  )
+}
+
+/**
  * Trailing meta pill on payment method rows (Figma `Meta Badge` set):
- * Active (green) = a bonus is available on this method, Default (grey) =
- * a deposit with this method earns no bonus, Info (blue) = informational
- * count such as saved cards. 19px tall (11px label, 8px horizontal padding).
+ * Default (grey) = a deposit with this method earns no bonus, Info (blue) =
+ * informational count such as saved cards. Bonus-eligible methods show no
+ * trailing pill at all (the green "Bonus" Active pill was retired — see
+ * `MethodList`). 19px tall (11px label, 8px horizontal padding).
  */
 export function MetaBadge({
   tone = "default",
   label,
   className,
 }: {
-  tone?: "default" | "active" | "info"
+  tone?: "default" | "info"
   label?: string
   className?: string
 }) {
-  const text = label ?? (tone === "active" ? "Bonus" : tone === "info" ? "2 saved cards" : "Bonus unavailable")
+  const text = label ?? (tone === "info" ? "2 saved cards" : "Bonus unavailable")
   return (
     <span
       className={cn(
         "inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-[3px] type-caption-2 font-medium tabular-nums",
         tone === "default" && "bg-surface-3 text-muted-foreground",
-        tone === "active" && "bg-success-surface text-success",
         tone === "info" && "bg-bonus-badge-bg text-primary-text",
         className,
       )}
     >
       {text}
     </span>
+  )
+}
+
+/** Quiet standalone note card (Figma `Note Card`): muted footnote text on surface-2. Forward-looking: not yet wired into App screens (specimen in Molecules/Lists & Notes). */
+export function NoteCard({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cn("rounded-card bg-surface-2 px-4 py-3.5 type-footnote text-muted-foreground font-normal", className)}>
+      {children}
+    </div>
+  )
+}
+
+export type ResponsiblePlayLimitItem = {
+  label: string
+  resetNote: string
+  /** Remaining amount text without the trailing "left" (e.g. "1 500 PLN"). */
+  remaining: string
+  /** Total limit text (e.g. "2 000 PLN"), rendered after "of". */
+  limit: string
+  /** Exhausted limit: remaining renders in the warning token. */
+  empty?: boolean
+}
+
+/** Daily/weekly/monthly limit rows inside one card (Figma `Responsible Play Limit List`). Forward-looking: not yet wired into App screens (the Responsible play sheet still uses SummaryList rows). */
+export function ResponsiblePlayLimitList({
+  items,
+  className,
+}: {
+  items: ResponsiblePlayLimitItem[]
+  className?: string
+}) {
+  return (
+    <div className={cn("rounded-card bg-surface-2 px-4", className)}>
+      {items.map((item, index) => (
+        <div
+          key={item.label}
+          className={cn("flex items-start justify-between gap-4 py-3", index > 0 && "border-t border-hairline")}
+        >
+          <div className="grid min-w-0 gap-0.5">
+            <p className="type-subheadline text-foreground font-semibold">{item.label}</p>
+            <p className="type-caption-1 text-muted-foreground font-normal">{item.resetNote}</p>
+          </div>
+          <div className="shrink-0 text-right">
+            <p className={cn("type-subheadline font-semibold tabular-nums", item.empty ? "text-warning" : "text-foreground")}>
+              {item.remaining} left
+            </p>
+            <p className="mt-0.5 type-caption-1 text-muted-foreground font-normal tabular-nums">of {item.limit}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** "Pay another way" fallback rows shown after a declined rail (Figma `Rail Fallback Strip`). Forward-looking: not yet wired into App screens (declines currently resolve on the status screen). */
+export function RailFallbackStrip({
+  title,
+  description,
+  children,
+  className,
+}: {
+  title: string
+  description?: string
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <div className={cn("grid gap-2", className)}>
+      <div className="grid gap-0.5">
+        <p className="type-footnote text-muted-foreground font-normal">{title}</p>
+        {description ? <p className="type-caption-1 text-muted-foreground font-normal">{description}</p> : null}
+      </div>
+      <div className="grid gap-2">{children}</div>
+    </div>
+  )
+}
+
+/** Dashed-free add-destination row (Figma `Add Destination Row`): plus disc + title/hint. */
+export function AddDestinationRow({
+  title,
+  hint,
+  onClick,
+  className,
+}: {
+  title: string
+  hint?: string
+  onClick?: () => void
+  className?: string
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "flex w-full items-center gap-3 rounded-card bg-surface-1 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:bg-surface-3",
+        className,
+      )}
+    >
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-3" aria-hidden="true">
+        <Plus className="size-6 text-foreground" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="type-subheadline block text-foreground font-semibold">{title}</span>
+        {hint ? <span className="type-footnote mt-0.5 block text-muted-foreground font-normal">{hint}</span> : null}
+      </span>
+    </button>
   )
 }
 

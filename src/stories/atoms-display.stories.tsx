@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { BlikMark, MastercardMark, Przelewy24Mark, VisaMark } from "@/components/cashier-ds/payment-icons"
-import { CopyReference, MethodCircleMark, methods as cashierMethods } from "@/App"
+import { CopyReference, MethodCircleMark, MethodMark, methods as cashierMethods } from "@/App"
 import { blikCopy } from "@/blik-copy"
 import {
   AmountDisplay,
   MetaBadge,
   MethodRow,
+  MiniStatusBadge,
   MoneyText,
   PaymentChip,
   RewardPill,
@@ -49,6 +50,13 @@ export const StatusBadges: Story = {
             <StatusBadge compact tone="error" />
             <StatusBadge compact tone="neutral" />
           </div>
+          <div className="flex flex-wrap items-center gap-6">
+            <MiniStatusBadge tone="success" />
+            <MiniStatusBadge tone="warning" />
+            <MiniStatusBadge tone="error" />
+            <MiniStatusBadge tone="neutral" />
+            <span className="type-caption-1 text-muted-foreground">Mini Status Badge · 24px</span>
+          </div>
         </StorySpecimen>
       </StorySection>
     </StoryPage>
@@ -77,14 +85,40 @@ export const MoneyAndRewards: Story = {
             <CopyReference inline reference="TXN-4F82B1C9" copy={blikCopy["en-GB"]} />
           </StorySpecimen>
         </div>
+        <StorySpecimen className="grid gap-3">
+          <p className="type-footnote font-medium text-muted-foreground">MoneyText — sizes × tone × decimal</p>
+          <MoneyText value="1 250,50 PLN" size="display" />
+          <MoneyText value="1 250,50 PLN" size="hero" muted />
+          <MoneyText value="1 250,50 PLN" size="hero" quietDecimals={false} />
+          <MoneyText value="250,50 PLN" size="card" />
+          <MoneyText value="250,50 PLN" size="card" quietDecimals />
+          <MoneyText value="100 PLN" size="inline" muted />
+        </StorySpecimen>
+        <StorySpecimen className="grid gap-3">
+          <p className="type-footnote font-medium text-muted-foreground">AmountDisplay — container × subline × tone</p>
+          <AmountDisplay value="250 PLN" label="Deposit amount" />
+          <AmountDisplay value="250 PLN" label="Deposit amount" subline="You pay 257,50 PLN incl. fee" />
+          <AmountDisplay value="250 PLN" muted label="Deposit amount" />
+          <AmountDisplay
+            value="250 PLN"
+            label="Deposit amount"
+            input={<input aria-label="Amount" className="absolute inset-0 h-full w-full opacity-0" value="250" onChange={() => {}} />}
+          />
+        </StorySpecimen>
+        <StorySpecimen className="grid gap-3">
+          <p className="type-footnote font-medium text-muted-foreground">Copy reference — block form (click to copy)</p>
+          <CopyReference reference="TXN-4F82B1C9" copy={blikCopy["en-GB"]} />
+        </StorySpecimen>
       </StorySection>
     </StoryPage>
   ),
 }
 
-const circleMethods = ["blik", "card", "applepay", "p24", "trustly"]
+const allMarkIds = ["blik", "p24", "trustly", "paysafecard", "applepay", "googlepay", "revolut", "skrill", "neteller", "card", "bank-transfer", "express-elixir", "sepa"]
+const circleMethods = allMarkIds
   .map((id) => cashierMethods.fiat.find((m) => m.id === id)!)
   .filter(Boolean)
+const allMarkMethods = circleMethods
 
 export const PaymentChips: Story = {
   name: "Payment Brand Chips & Circle Marks",
@@ -115,6 +149,14 @@ export const PaymentChips: Story = {
             ))}
           </StorySpecimen>
         </div>
+        <StorySpecimen className="grid gap-3">
+          <p className="type-footnote font-medium text-muted-foreground">All payment chip marks (Figma Payment Chip set)</p>
+          <div className="flex flex-wrap gap-3">
+            {allMarkMethods.map((method) => (
+              <MethodMark key={method.id} method={method} />
+            ))}
+          </div>
+        </StorySpecimen>
       </StorySection>
     </StoryPage>
   ),
@@ -126,11 +168,10 @@ export const MetaBadges: Story = {
     <StoryPage>
       <StorySection
         title="Meta Badge"
-        description="Trailing bonus indicator on payment method rows: Active (green) = a bonus is available on this method, Default (grey) = a deposit with this method earns no bonus, Info (blue) = informational count such as saved cards."
+        description="Trailing meta pill on payment method rows: bonus-eligible methods show no trailing badge, Default (grey) = a deposit with this method earns no bonus, Info (blue) = informational count such as saved cards. (The former green Active “Bonus” pill is retired.)"
       >
         <StorySpecimen className="grid gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            <MetaBadge tone="active" />
             <MetaBadge tone="default" />
             <MetaBadge tone="info" />
           </div>
@@ -144,7 +185,6 @@ export const MetaBadges: Story = {
               }
               title="BLIK"
               description="Pay via bank app"
-              badge={<MetaBadge tone="active" />}
             />
             <MethodRow
               variant="navigate"

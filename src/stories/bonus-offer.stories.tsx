@@ -148,7 +148,6 @@ export const AllStates: Story = {
               variant="compact"
               initialOptedIn
               depositAmount={50}
-              onApplyAmount={() => {}}
             />
           </div>
           <div className="grid gap-1.5">
@@ -170,7 +169,6 @@ export const AllStates: Story = {
               variant="mini"
               initialOptedIn
               depositAmount={50}
-              onApplyAmount={() => {}}
             />
           </div>
           <div className="grid gap-1.5">
@@ -191,117 +189,20 @@ export const AllStates: Story = {
               }}
             />
           </div>
+          <div className="grid gap-1.5">
+            <span data-section-label className="type-footnote font-medium text-muted-foreground">Welcome Match · Off</span>
+            <WelcomeBonusOffer offer={welcomeOffer} initialOptedIn={false} />
+          </div>
+          <div className="grid gap-1.5">
+            <span data-section-label className="type-footnote font-medium text-muted-foreground">Plus (+) Icon</span>
+            <WelcomeBonusOffer offer={welcomeOffer} initialOptedIn icon="plus" />
+          </div>
+          <div className="grid gap-1.5">
+            <span data-section-label className="type-footnote font-medium text-muted-foreground">Welcome Match · Compact (Deposit Step 2)</span>
+            <WelcomeBonusOffer offer={welcomeOffer} variant="compact" initialOptedIn depositAmount={250} />
+          </div>
         </div>
       </StorySection>
     </StoryPage>
   ),
-}
-
-export const FlashBoostOn: Story = {
-  name: "Flash Boost (On)",
-  args: {
-    offer: flashBoostOffer,
-    variant: "compact",
-    initialOptedIn: true,
-    depositAmount: 100,
-  },
-}
-
-export const FlashBoostOff: Story = {
-  name: "Flash Boost (Off)",
-  args: {
-    offer: flashBoostOffer,
-    variant: "compact",
-    initialOptedIn: false,
-    depositAmount: 100,
-  },
-}
-
-export const OptedIn: Story = {
-  name: "Welcome Match (On)",
-  args: {
-    offer: welcomeOffer,
-    initialOptedIn: true,
-  },
-}
-
-export const OptedOut: Story = {
-  name: "Welcome Match (Off)",
-  args: {
-    offer: welcomeOffer,
-    initialOptedIn: false,
-  },
-}
-
-export const WeekendFreebet: Story = {
-  name: "Weekend Freebet",
-  args: {
-    offer: weekendFreebetOffer,
-    variant: "compact",
-    initialOptedIn: true,
-    depositAmount: 100,
-  },
-}
-
-export const CasinoReload: Story = {
-  name: "Casino Reload (25×)",
-  args: {
-    offer: casinoReloadOffer,
-    variant: "compact",
-    initialOptedIn: true,
-    depositAmount: 200,
-  },
-}
-
-export const BelowMinimumUpsell: Story = {
-  name: "Below Minimum Upsell",
-  args: {
-    offer: weekendFreebetOffer,
-    variant: "compact",
-    initialOptedIn: true,
-    depositAmount: 50,
-    onApplyAmount: () => {},
-  },
-}
-
-export const LockedOffer: Story = {
-  name: "Locked Offer",
-  args: {
-    offer: lockedVipOffer,
-    initialOptedIn: false,
-  },
-}
-
-export const PlusVariant: Story = {
-  name: "Plus (+) icon",
-  args: {
-    offer: welcomeOffer,
-    initialOptedIn: true,
-    icon: "plus",
-  },
-}
-
-export const CompactDepositStep: Story = {
-  name: "Compact (Deposit Step 2)",
-  args: {
-    offer: welcomeOffer,
-    variant: "compact",
-    initialOptedIn: true,
-    depositAmount: 250,
-  },
-}
-
-export const ActiveWagering: Story = {
-  name: "Active Wagering Progress",
-  args: {
-    offer: welcomeOffer,
-    initialOptedIn: true,
-    active: {
-      offer: welcomeOffer,
-      bonusAmount: 500,
-      depositAmount: 500,
-      contributed: 640,
-      expiresAt: "18 Dec",
-    },
-  },
 }

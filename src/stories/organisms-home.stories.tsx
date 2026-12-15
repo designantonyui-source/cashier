@@ -4,8 +4,11 @@ import {
   ExtendableStatusBar,
   HistoryRow,
   QuickDepositSection,
+  WithdrawalTimeline,
   type Transaction,
 } from "@/App"
+import type { BonusOffer } from "@/components/bonus-offer"
+import { PendingWithdrawalsBar } from "@/components/cashier-ds/primitives"
 import { DepositTimeline } from "@/components/deposit-timeline"
 import { StoryPage, StorySection } from "./story-layout"
 
@@ -16,7 +19,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          "Home Hub & History organisms from the live widget: QuickDepositSection horizontal repeat strip, ExtendableStatusBar in-progress bar, and expandable HistoryRow.",
+          "Home Hub & History organisms from the live widget: QuickDepositSection horizontal repeat strip, ExtendableStatusBar in-progress bar, PendingWithdrawalsBar entry, and expandable HistoryRow.",
       },
     },
   },
@@ -24,10 +27,29 @@ const meta: Meta = {
 export default meta
 type Story = StoryObj
 
+const welcomeOffer: BonusOffer = {
+  id: "welcome-100",
+  title: "100% welcome bonus",
+  kind: "welcome",
+  matchPercent: 100,
+  cap: 500,
+  currency: "PLN",
+  wageringMultiplier: 3,
+  wageringBasis: "bonus",
+  minDeposit: 50,
+  maxBet: 200,
+  maxCashout: null,
+  expiryDays: 14,
+  minOdds: "1.75+",
+  availabilityNote: "Available on your first qualifying deposit of 50 PLN or more.",
+  gameWeightsNote: "Applies to sports bets with min. odds 1.75.",
+  excludedGamesNote: "Cashed-out and void bets do not count.",
+}
+
 const recentDeposits: Transaction[] = [
   { id: 101, reference: "TXN-RECENT-1", createdAt: new Date().toISOString(), method: "BLIK", amount: 250, fee: 0, currency: "PLN", status: "success" },
   { id: 102, reference: "TXN-RECENT-2", createdAt: "2026-11-06T12:00:00Z", method: "Card", destination: "Visa •••• 4242", amount: 500, fee: 0, currency: "PLN", status: "success" },
-  { id: 103, reference: "TXN-RECENT-3", createdAt: "2026-11-05T16:00:00Z", method: "Apple Pay", amount: 300, fee: 0, currency: "PLN", status: "success" },
+  { id: 103, reference: "TXN-RECENT-3", createdAt: "2026-11-05T16:00:00Z", method: "Przelewy24", amount: 500, fee: 0, currency: "PLN", status: "success" },
 ]
 
 export const QuickDepositStrip: Story = {
@@ -46,6 +68,8 @@ export const QuickDepositStrip: Story = {
                 recentDeposits={recentDeposits}
                 region="PL"
                 selectedId={selectedId}
+                bonusOffer={welcomeOffer}
+                bonusOptedIn
                 onOpenAll={() => {}}
                 onSelectRepeat={(txn) => setSelectedId(txn.id)}
               />
@@ -71,7 +95,7 @@ export const InProgressBar: Story = {
             title="BLIK deposit"
             subtitle="Today, 18:20"
             amountText="250 PLN"
-            statusLabel={<span className="type-caption-1 font-medium text-warning">Awaiting approval</span>}
+            statusLabel={<span className="type-caption-1 font-semibold text-warning">Awaiting approval</span>}
             ringTone="warning"
             expanded
             cancelable
@@ -87,17 +111,50 @@ export const InProgressBar: Story = {
             title="Withdrawal · mBank"
             subtitle="Today, 17:45"
             amountText="−200 PLN"
-            statusLabel={<span className="type-caption-1 font-medium text-warning">In review</span>}
+            statusLabel={<span className="type-caption-1 font-semibold text-warning">In review</span>}
             ringTone="warning"
             cancelable
             direction="withdrawal"
             amountLabel="200 PLN"
             destinationLabel="mBank"
-            timeline={<DepositTimeline kind="fiat" status="pending" method="Standard Elixir" flow="bank" />}
+            timeline={<WithdrawalTimeline status="pending" flow="bank" cancelable destination="mBank" eta="1–2 business days" />}
             onContactSupport={() => {}}
             onCheckCancel={async () => true}
             onCancel={async () => true}
           />
+          <ExtendableStatusBar
+            title="Withdrawal · mBank"
+            subtitle="Today, 17:45"
+            amountText="−200 PLN"
+            statusLabel={<span className="type-caption-1 font-semibold text-warning">In review</span>}
+            ringTone="warning"
+            expanded
+            cancelable
+            direction="withdrawal"
+            amountLabel="200 PLN"
+            destinationLabel="mBank"
+            timeline={<WithdrawalTimeline status="pending" flow="bank" cancelable destination="mBank" eta="1–2 business days" />}
+            onContactSupport={() => {}}
+            onCheckCancel={async () => true}
+            onCancel={async () => true}
+          />
+        </div>
+      </StorySection>
+    </StoryPage>
+  ),
+}
+
+export const PendingWithdrawalsBarStory: Story = {
+  name: "Pending Withdrawals Bar",
+  render: () => (
+    <StoryPage>
+      <StorySection
+        title="Pending Withdrawals Bar"
+        description="Home Hub entry bar shown when withdrawals are pending (Figma Pending Withdrawals Bar, Count = One / Many): warning mini-badge, count + total caption row, and a View link that jumps to the Withdraw tab."
+      >
+        <div className="grid max-w-md gap-4">
+          <PendingWithdrawalsBar count={1} totalLabel="250 PLN" onClick={() => {}} />
+          <PendingWithdrawalsBar count={3} totalLabel="1 250 PLN" onClick={() => {}} />
         </div>
       </StorySection>
     </StoryPage>

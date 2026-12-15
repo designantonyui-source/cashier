@@ -52,7 +52,9 @@ function FloatingInput({
       <label
         htmlFor={id}
         className={cn(
-          "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 type-footnote transition-all duration-150",
+          // Label sits on the input's text start: grouped fields pad px-4, standalone px-3.
+          "pointer-events-none absolute top-1/2 -translate-y-1/2 type-footnote transition-all duration-150",
+          grouped ? "left-4" : "left-3",
           error ? "text-danger" : "text-muted-foreground",
           "peer-focus:top-2 peer-focus:translate-y-0 peer-focus:type-caption-2 peer-focus:font-medium",
           error ? "peer-focus:text-danger" : "peer-focus:text-primary",
@@ -64,7 +66,7 @@ function FloatingInput({
         {label}
       </label>
       {trailing ? (
-        <span className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center">
+        <span className={cn("absolute top-1/2 flex -translate-y-1/2 items-center", grouped ? "right-4" : "right-3")}>
           {trailing}
         </span>
       ) : null}

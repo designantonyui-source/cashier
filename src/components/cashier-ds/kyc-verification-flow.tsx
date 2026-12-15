@@ -24,11 +24,13 @@ import {
   CashierHeader,
   SheetPickerField,
   StatusBadge,
+  SupportButton,
   SummaryList,
   SummaryRow,
 } from "./primitives"
 
-export type KycStep = "checklist" | "personal" | "document" | "bank" | "submitted" | "verified"
+export type KycStep = "checklist" | "personal" | "document" | "bank" | "submitted" | "verified" | "rejected"
+export type KycFailureReason = "document" | "personal" | "bank"
 export type KycDocType = "id-card" | "passport" | "residence-card" | "mobywatel"
 
 const DOC_LABELS: Record<KycDocType, string> = {
@@ -44,6 +46,25 @@ export type KycSubmission = {
   docType: KycDocType
   bankName: string
   iban: string
+}
+
+/** Recovery copy + target step per failure reason (Failed / Action needed screen). */
+const FAILURE_COPY: Record<KycFailureReason, { description: string; ctaLabel: string; step: "personal" | "document" | "bank" }> = {
+  personal: {
+    description: "Your name or PESEL didn’t match your ID. Check your details and try again.",
+    ctaLabel: "Update personal details",
+    step: "personal",
+  },
+  document: {
+    description: "Your ID photo was blurry or cut off. Retake a clear photo so we can finish checking your account.",
+    ctaLabel: "Retake ID photo",
+    step: "document",
+  },
+  bank: {
+    description: "Your bank account must be in your legal name. Update your IBAN and try again.",
+    ctaLabel: "Update bank account",
+    step: "bank",
+  },
 }
 
 const DOC_OPTIONS = [
@@ -136,8 +157,38 @@ function StepIconCircle({ done, Icon }: { done: boolean; Icon: typeof User }) {
       )}
       aria-hidden="true"
     >
-      {done ? <Check className="size-5" strokeWidth={2.5} /> : <Icon className="size-5" />}
+      {done ? <Check className="size-5" strokeWidth={2.5} /> : <Icon className="size-5" strokeWidth={2.5} />}
     </span>
+  )
+}
+
+/** One verification step row (Figma `KYC Step Row`): status circle + title/subtitle + chevron. */
+export function KycStepRow({
+  done,
+  icon: Icon,
+  title,
+  subtitle,
+  onClick,
+}: {
+  done: boolean
+  icon: typeof User
+  title: string
+  subtitle: string
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex w-full items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:bg-surface-3"
+    >
+      <StepIconCircle done={done} Icon={Icon} />
+      <span className="min-w-0 flex-1">
+        <span className="type-subheadline block text-foreground font-semibold">{title}</span>
+        <span className="type-footnote mt-0.5 block truncate text-muted-foreground font-normal">{subtitle}</span>
+      </span>
+      <ChevronRight className="size-4 shrink-0 text-text-tertiary transition-colors group-hover:text-primary" aria-hidden="true" />
+    </button>
   )
 }
 
@@ -242,17 +293,25 @@ function DocumentUploadSlot({
 export function KycVerificationFlow({
   initialStep = "checklist",
   initialData,
+  failureReason,
+  failureDescription,
   onBack,
   onClose,
   onSubmit,
   onComplete,
+  onContactSupport,
 }: {
   initialStep?: KycStep
   initialData?: Partial<KycSubmission>
+  /** Which submitted item failed verification (Failed / Action needed screen). */
+  failureReason?: KycFailureReason
+  /** Custom plain-language explanation overriding the per-reason copy. */
+  failureDescription?: string
   onBack: () => void
   onClose?: () => void
   onSubmit: (submission: KycSubmission) => void
   onComplete: () => void
+  onContactSupport?: (reason?: KycFailureReason) => void
 }) {
   const idPrefix = useId()
   const [step, setStep] = useState<KycStep>(initialStep)
@@ -272,17 +331,17 @@ export function KycVerificationFlow({
 
   const [docType, setDocType] = useState<KycDocType>(initialData?.docType ?? "id-card")
   const [frontFile, setFrontFile] = useState<string | null>(
-    initialStep === "bank" || initialStep === "submitted" || initialStep === "verified"
+    initialStep === "bank" || initialStep === "submitted" || initialStep === "verified" || initialStep === "rejected"
       ? "Document front photo"
       : null,
   )
   const [backFile, setBackFile] = useState<string | null>(
-    initialStep === "bank" || initialStep === "submitted" || initialStep === "verified"
+    initialStep === "bank" || initialStep === "submitted" || initialStep === "verified" || initialStep === "rejected"
       ? "Document back photo"
       : null,
   )
   const [documentDone, setDocumentDone] = useState(
-    initialStep === "bank" || initialStep === "submitted" || initialStep === "verified",
+    initialStep === "bank" || initialStep === "submitted" || initialStep === "verified" || initialStep === "rejected",
   )
 
   const [bankName, setBankName] = useState(initialData?.bankName ?? "")
@@ -294,8 +353,7 @@ export function KycVerificationFlow({
 
   const [checkingStatus, setCheckingStatus] = useState(false)
 
-  const completedCount = Number(personalDone) + Number(documentDone) + Number(bankDone)
-  const allStepsDone = completedCount === 3
+  const allStepsDone = personalDone && documentDone && bankDone
 
   const normalizedName = fullName.trim()
   const peselDigits = onlyDigits(pesel)
@@ -358,11 +416,91 @@ export function KycVerificationFlow({
   }
 
   const headerBack = () => {
-    if (step === "checklist" || step === "submitted" || step === "verified") {
+    if (step === "checklist" || step === "submitted" || step === "verified" || step === "rejected") {
       onBack()
       return
     }
     setStep("checklist")
+  }
+
+  const failureCopy = failureReason ? FAILURE_COPY[failureReason] : null
+  const rejectedDescription =
+    failureDescription ??
+    failureCopy?.description ??
+    "We couldn’t match one of your details. Check your information and try again."
+
+  /** Jump straight to the step that failed, clearing its completed state so
+   *  the user redoes that step instead of re-confirming the rejected input. */
+  const fixFailure = () => {
+    if (!failureCopy) {
+      setStep("checklist")
+      return
+    }
+    if (failureCopy.step === "document") {
+      setFrontFile(null)
+      setBackFile(null)
+      setDocumentDone(false)
+    } else if (failureCopy.step === "personal") {
+      setPersonalDone(false)
+    } else {
+      setBankDone(false)
+    }
+    setStep(failureCopy.step)
+  }
+
+  if (step === "rejected") {
+    const personalFailed = failureReason === "personal"
+    const documentFailed = failureReason === "document"
+    const bankFailed = failureReason === "bank"
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <CashierHeader title="Identity verification" titleRef={headingRef} onBack={onBack} onClose={onClose} />
+        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-6">
+          <div className="grid gap-5">
+            <div className="flex flex-col items-center text-center">
+              <StatusBadge tone="error" />
+              <h2 className="type-title-3 mt-4 font-semibold">
+                We couldn’t verify your details
+              </h2>
+              <p className="type-subheadline mt-1.5 max-w-[32ch] text-pretty text-muted-foreground font-normal">
+                {rejectedDescription}
+              </p>
+            </div>
+
+            <SummaryList>
+              <SummaryRow
+                label="Legal name"
+                value={personalFailed ? "Action needed" : normalizedName || "Submitted"}
+                valueClassName={personalFailed ? "text-danger" : undefined}
+              />
+              <SummaryRow
+                label="PESEL"
+                value={personalFailed ? "Action needed" : peselDigits ? maskPesel(peselDigits) : "Submitted"}
+                valueClassName={personalFailed ? "text-danger" : undefined}
+              />
+              <SummaryRow
+                label="Photo ID"
+                value={documentFailed ? "Action needed" : DOC_LABELS[docType]}
+                valueClassName={documentFailed ? "text-danger" : undefined}
+              />
+              <SummaryRow
+                label="Bank account"
+                value={bankFailed ? "Action needed" : bankName ? `${bankName} · ${maskIban(iban)}` : "Submitted"}
+                valueClassName={bankFailed ? "text-danger" : undefined}
+              />
+            </SummaryList>
+          </div>
+        </div>
+        <div className="relative z-10 grid shrink-0 gap-2 border-t border-hairline bg-background/85 px-5 pb-6 pt-3 backdrop-blur-xl">
+          <ActionButton onClick={fixFailure}>
+            {failureCopy?.ctaLabel ?? "Try again"}
+          </ActionButton>
+          {onContactSupport ? (
+            <SupportButton onClick={() => onContactSupport(failureReason)} />
+          ) : null}
+        </div>
+      </div>
+    )
   }
 
   if (step === "submitted") {
@@ -374,10 +512,10 @@ export function KycVerificationFlow({
             <div className="flex flex-col items-center text-center">
               <StatusBadge tone="warning" icon={Clock} />
               <h2 className="type-title-3 mt-4 font-semibold">
-                Verification in review
+                Checking your details
               </h2>
               <p className="type-subheadline mt-1.5 max-w-[32ch] text-pretty text-muted-foreground font-normal">
-                We’re checking your ID and Polish bank details. Most checks take a few minutes, and withdrawals unlock automatically.
+                This usually takes a few minutes. We’ll unlock withdrawals as soon as it’s done.
               </p>
             </div>
 
@@ -395,9 +533,12 @@ export function KycVerificationFlow({
             </SummaryList>
           </div>
         </div>
-        <div className="relative z-10 shrink-0 border-t border-hairline bg-background/85 px-5 pb-6 pt-3 backdrop-blur-xl">
-          <ActionButton loading={checkingStatus} onClick={refreshVerification}>
-            Check status
+        <div className="relative z-10 grid shrink-0 gap-2 border-t border-hairline bg-background/85 px-5 pb-6 pt-3 backdrop-blur-xl">
+          <ActionButton loading={checkingStatus} loadingLabel="Refreshing…" onClick={refreshVerification}>
+            Refresh status
+          </ActionButton>
+          <ActionButton variant="secondary" onClick={onBack}>
+            Back to cashier
           </ActionButton>
         </div>
       </div>
@@ -480,7 +621,7 @@ export function KycVerificationFlow({
               </p>
             ) : (
               <p className="px-1 type-caption-1 text-muted-foreground">
-                Enter your full legal name and 11-digit PESEL as shown on your ID. Required by Polish gambling law.
+                Enter your full name and 11-digit PESEL as shown on your ID. Required by Polish regulations.
               </p>
             )}
           </section>
@@ -498,13 +639,6 @@ export function KycVerificationFlow({
         <CashierHeader title="Photo ID" titleRef={headingRef} onBack={headerBack} onClose={onClose} />
         <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4">
           <div className="grid gap-4">
-            <div className="grid gap-1">
-              <h2 className="type-headline font-semibold">Add a photo of your ID</h2>
-              <p className="type-subheadline text-pretty text-muted-foreground font-normal">
-                Make sure all corners are visible and the text is sharp and glare-free.
-              </p>
-            </div>
-
             <SheetPickerField
               id={`${idPrefix}-doc-type`}
               label="Document type"
@@ -589,7 +723,7 @@ export function KycVerificationFlow({
                   <DocumentUploadSlot
                     icon={ScanText}
                     label={docType === "residence-card" ? "Back of residence card" : "Back of ID"}
-                    hint="Include the full MRZ code at the bottom"
+                    hint="Include the code lines at the bottom"
                     fileName={backFile}
                     onSelectFile={setBackFile}
                     onCapture={() =>
@@ -598,6 +732,9 @@ export function KycVerificationFlow({
                     onClear={() => setBackFile(null)}
                   />
                 ) : null}
+                <p className="px-1 type-caption-1 text-muted-foreground">
+                  Make sure all corners are visible and the text is sharp and glare-free.
+                </p>
               </div>
             )}
           </div>
@@ -617,13 +754,9 @@ export function KycVerificationFlow({
         <CashierHeader title="Bank account" titleRef={headingRef} onBack={headerBack} onClose={onClose} />
         <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4">
           <section className="grid gap-2" aria-label="Bank account">
-            <h2 data-section-label className="type-footnote font-medium text-muted-foreground">
-              Polish bank account
-            </h2>
-
             <SheetPickerField
               id={`${idPrefix}-bank`}
-              label="Polish bank"
+              label="Polish bank account"
               sheetTitle="Choose your bank"
               placeholder="Choose your bank"
               value={bankName}
@@ -651,7 +784,7 @@ export function KycVerificationFlow({
               </p>
             ) : (
               <p className="px-1 type-caption-1 text-muted-foreground">
-                Must be held in your legal name. Withdrawals are paid out only to this IBAN.
+                The account must be in your name. We’ll send withdrawals only to this IBAN.
               </p>
             )}
           </section>
@@ -667,105 +800,51 @@ export function KycVerificationFlow({
     <div className="flex min-h-0 flex-1 flex-col">
       <CashierHeader title="Verify your identity" titleRef={headingRef} onBack={headerBack} onClose={onClose} />
       <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4">
-        <div className="grid gap-4">
-          <div className="grid gap-2 px-1">
-            <div className="flex items-center justify-between gap-2 type-footnote">
-              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                <Clock className="size-3.5 shrink-0 text-text-tertiary" aria-hidden="true" />
-                <span>Takes about 2 minutes</span>
-              </span>
-              <span className="font-medium text-muted-foreground tabular-nums">
-                <span className="font-semibold text-foreground">{completedCount}</span> of 3 completed
-              </span>
-            </div>
-            <div
-              role="progressbar"
-              aria-label="Verification progress"
-              aria-valuenow={completedCount}
-              aria-valuemin={0}
-              aria-valuemax={3}
-              className="grid grid-cols-3 gap-1.5"
-            >
-              {[0, 1, 2].map((index) => {
-                const isDone = index < completedCount
-                return (
-                  <span
-                    key={index}
-                    className={cn(
-                      "h-1.5 rounded-full transition-colors duration-300",
-                      isDone ? "bg-primary" : "bg-surface-3",
-                    )}
-                  />
-                )
-              })}
-            </div>
-          </div>
-
-          <section aria-labelledby={`${idPrefix}-steps-title`} className="grid gap-2">
-            <h2 id={`${idPrefix}-steps-title`} data-section-label className="type-footnote font-medium text-muted-foreground">
-              Verification steps
-            </h2>
-            <div
-              role="group"
-              aria-labelledby={`${idPrefix}-steps-title`}
-              className="grid gap-2"
-            >
-            <button
-              type="button"
+        <section aria-labelledby={`${idPrefix}-steps-title`} className="grid gap-2">
+          <h2 id={`${idPrefix}-steps-title`} data-section-label className="type-footnote font-medium text-muted-foreground">
+            Verification steps
+          </h2>
+          <div
+            role="group"
+            aria-labelledby={`${idPrefix}-steps-title`}
+            className="grid gap-2"
+          >
+            <KycStepRow
+              done={personalDone}
+              icon={User}
+              title="Personal details & PESEL"
+              subtitle={personalDone ? `${normalizedName} · ${maskPesel(peselDigits)}` : "Legal name and 11-digit PESEL"}
               onClick={() => setStep("personal")}
-              className="group flex w-full items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:bg-surface-3"
-            >
-              <StepIconCircle done={personalDone} Icon={User} />
-              <span className="min-w-0 flex-1">
-                <span className="type-callout block text-foreground font-medium">Personal details & PESEL</span>
-                <span className="type-footnote mt-0.5 block truncate text-muted-foreground font-normal">
-                  {personalDone ? `${normalizedName} · ${maskPesel(peselDigits)}` : "Legal name and 11-digit PESEL"}
-                </span>
-              </span>
-              <ChevronRight className="size-4 shrink-0 text-text-tertiary transition-colors group-hover:text-primary" aria-hidden="true" />
-            </button>
+            />
 
-            <button
-              type="button"
+            <KycStepRow
+              done={documentDone}
+              icon={IdCard}
+              title="Photo ID"
+              subtitle={
+                documentDone
+                  ? docType === "mobywatel"
+                    ? "mObywatel (mDowód) · Verified"
+                    : docType === "passport"
+                      ? "Passport · Photo added"
+                      : `${DOC_LABELS[docType]} · Front & back added`
+                  : "Polish ID, mObywatel, or passport"
+              }
               onClick={() => setStep("document")}
-              className="group flex w-full items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:bg-surface-3"
-            >
-              <StepIconCircle done={documentDone} Icon={IdCard} />
-              <span className="min-w-0 flex-1">
-                <span className="type-callout block text-foreground font-medium">Photo ID</span>
-                <span className="type-footnote mt-0.5 block truncate text-muted-foreground font-normal">
-                  {documentDone
-                    ? docType === "mobywatel"
-                      ? "mObywatel (mDowód) · Verified"
-                      : docType === "passport"
-                        ? "Passport · Photo added"
-                        : `${DOC_LABELS[docType]} · Front & back added`
-                    : "Polish ID, mObywatel, or passport"}
-                </span>
-              </span>
-              <ChevronRight className="size-4 shrink-0 text-text-tertiary transition-colors group-hover:text-primary" aria-hidden="true" />
-            </button>
+            />
 
-            <button
-              type="button"
+            <KycStepRow
+              done={bankDone}
+              icon={Landmark}
+              title="Polish bank account"
+              subtitle={bankDone ? `${bankName} · ${maskIban(iban)}` : "Your own Polish bank account for payouts"}
               onClick={() => setStep("bank")}
-              className="group flex w-full items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:bg-surface-3"
-            >
-              <StepIconCircle done={bankDone} Icon={Landmark} />
-              <span className="min-w-0 flex-1">
-                <span className="type-callout block text-foreground font-medium">Polish bank account</span>
-                <span className="type-footnote mt-0.5 block truncate text-muted-foreground font-normal">
-                  {bankDone ? `${bankName} · ${maskIban(iban)}` : "Your own PL IBAN for payouts"}
-                </span>
-              </span>
-              <ChevronRight className="size-4 shrink-0 text-text-tertiary transition-colors group-hover:text-primary" aria-hidden="true" />
-            </button>
+            />
           </div>
           <p className="px-1 type-caption-1 text-muted-foreground">
             Polish regulations require these checks before your first withdrawal. Your details are encrypted and used only for verification.
           </p>
         </section>
-        </div>
       </div>
       <div className="shrink-0 border-t border-hairline bg-background/80 px-5 pb-6 pt-3 backdrop-blur-xl">
         <ActionButton onClick={submitAll}>

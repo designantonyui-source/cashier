@@ -57,7 +57,7 @@ function SheetSpecimen() {
           <MethodRow
             icon={
               <PaymentChip>
-                <CreditCard className="size-5 text-[#111111]" aria-hidden="true" />
+                <CreditCard className="size-5 text-foreground" aria-hidden="true" />
               </PaymentChip>
             }
             title="Card"
@@ -71,7 +71,7 @@ function SheetSpecimen() {
           <MethodRow
             icon={
               <PaymentChip>
-                <Landmark className="size-5 text-[#111111]" aria-hidden="true" />
+                <Landmark className="size-5 text-foreground" aria-hidden="true" />
               </PaymentChip>
             }
             title="Bank transfer"
@@ -142,6 +142,7 @@ function PayoutAccountSheetExample() {
               <SheetPickerField
                 id="org-payout-bank"
                 label="Bank"
+                hideLabel
                 sheetTitle="Choose your bank"
                 placeholder="Choose your bank"
                 value={bank}

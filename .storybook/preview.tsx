@@ -14,6 +14,7 @@ const preview: Preview = {
     const scope = isCashier ? (isDark ? "cashier-ds" : "cashier-paper") : "";
     const brand = String(context.globals.brand ?? "novabet");
     const isFullBleed =
+      Boolean(context.parameters?.fullBleed) ||
       title.startsWith("Foundations/") ||
       title.startsWith("Atoms/") ||
       title.startsWith("Molecules/") ||
@@ -65,10 +66,19 @@ const preview: Preview = {
             'Deposit Timeline',
             'Transaction Status Card',
             'Payment Forms',
+            'Payment Status Screens',
             'KYC Verification',
           ],
           'Templates',
-          ['Deposit', 'Deposit Outcomes', 'Withdrawal', 'Withdrawal States', 'Transaction History'],
+          [
+            'Home Hub',
+            'Deposit',
+            ['Methods', 'BLIK Outcomes', 'Card Outcomes'],
+            'Withdrawal',
+            ['Overview & States', 'Rails & Outcomes', 'KYC'],
+            'Transaction History',
+            ['List States', 'Detail Views'],
+          ],
         ],
       },
     },

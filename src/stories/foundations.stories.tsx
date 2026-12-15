@@ -45,6 +45,55 @@ const colourRoles: ColourRole[] = [
   { name: "Danger ink", token: "danger", dark: "#FB7185", light: "#E11D48", note: "Failed, declined text (AA+)" },
   { name: "Danger solid", token: "danger-solid", dark: "#F43F5E", light: "#F43F5E", note: "Failed badges & timeline X (white glyph)" },
   { name: "Neutral solid", token: "neutral-solid", dark: "#6B7280", light: "#64748B", note: "Canceled / expired badges & dots (white glyph)" },
+  { name: "Well strong", token: "well-strong", dark: "rgb(255 255 255 / 0.08)", light: "rgb(24 24 27 / 0.09)", note: "Pressed/inset strong fills" },
+  { name: "Hairline", token: "hairline", dark: "rgb(180 180 255 / 0.08)", light: "rgb(24 24 27 / 0.06)", note: "Default borders & dividers" },
+  { name: "Hairline strong", token: "hairline-strong", dark: "rgb(180 180 255 / 0.14)", light: "rgb(24 24 27 / 0.14)", note: "Emphasized borders, input outline" },
+  { name: "Accent soft", token: "accent-soft", dark: "rgb(0 110 255 / 0.18)", light: "rgb(0 110 255 / 0.12)", note: "Selected fills & tints" },
+  { name: "Success surface", token: "success-surface", dark: "rgb(52 211 153 / 0.14)", light: "rgb(22 163 74 / 0.12)", note: "Earned badge fills" },
+  { name: "Warning surface", token: "warning-surface", dark: "rgb(251 191 36 / 0.14)", light: "rgb(249 115 22 / 0.12)", note: "Pending fills" },
+  { name: "Danger surface", token: "danger-surface", dark: "rgb(244 63 94 / 0.15)", light: "rgb(244 63 94 / 0.11)", note: "Failed fills" },
+  { name: "Info ink", token: "status-info", dark: "#7CB8FF", light: "#0053D6", note: "Informational text & icons" },
+  { name: "Info surface", token: "status-info-surface", dark: "rgb(0 110 255 / 0.14)", light: "rgb(0 110 255 / 0.09)", note: "Info notice fills" },
+  { name: "Scrim", token: "bg-scrim", dark: "rgb(0 0 0 / 0.36)", light: "rgb(0 0 0 / 0.18)", note: "Sheet backdrop" },
+  { name: "Payment chip bg", token: "bg/payment-chip", dark: "#2A2A3E", light: "#FFFFFF", note: "46×28 brand plate" },
+  { name: "Bonus card bg", token: "bonus-card-bg", dark: "rgb(0 110 255 / 0.14)", light: "rgb(0 110 255 / 0.07)", note: "Enabled bonus card fill" },
+  { name: "Bonus badge bg", token: "bonus-badge-bg", dark: "rgb(0 110 255 / 0.14)", light: "rgb(0 110 255 / 0.14)", note: "Cap badge tint (step 2)" },
+  { name: "Bonus footer text", token: "bonus-footer-text", dark: "rgb(244 244 245 / 0.8)", light: "#0053D6", note: "Meta line when enabled" },
+  { name: "Bonus footer border", token: "bonus-footer-border", dark: "rgb(180 180 255 / 0.12)", light: "rgb(0 110 255 / 0.12)", note: "Meta footer divider when enabled" },
+  { name: "Bonus terms bg", token: "bonus-terms-bg", dark: "rgb(30 30 46 / 0.5)", light: "rgb(244 247 250 / 0.5)", note: "Expanded terms panel" },
+  { name: "Bonus progress track", token: "bonus-progress-track", dark: "rgb(255 255 255 / 0.15)", light: "#FFFFFF", note: "Wagering progress track" },
+]
+
+const primitiveScales: { name: string; shades: [string, string][] }[] = [
+  { name: "navy", shades: [["950", "#0A0A14"], ["900", "#14141F"], ["850", "#1E1E2E"], ["800", "#2A2A3E"]] },
+  { name: "graphite", shades: [["900", "#232436"], ["850", "#242538"], ["800", "#2E3047"]] },
+  { name: "zinc", shades: [["50", "#F4F4F5"], ["300", "#C6C9CC"], ["350", "#B4B4BD"], ["400", "#A1A1AA"], ["500", "#71717A"], ["550", "#52525B"], ["900", "#18181B"], ["950", "#111113"]] },
+  { name: "mist", shades: [["50", "#F4F7FA"], ["75", "#EFF3F7"], ["100", "#E9EFF5"]] },
+  { name: "blue", shades: [["300", "#7CB8FF"], ["400", "#3385FF"], ["500", "#006EFF"], ["600", "#0053D6"]] },
+  { name: "emerald", shades: [["400", "#34D399"], ["500", "#10B981"], ["600", "#0B8756"]] },
+  { name: "green", shades: [["400", "#00F078"], ["450", "#00E676"], ["500", "#00D964"], ["600", "#009E4F"], ["700", "#16A34A"]] },
+  { name: "amber", shades: [["400", "#FBBF24"]] },
+  { name: "flame", shades: [["500", "#F97316"]] },
+  { name: "orange", shades: [["400", "#FF7A2E"], ["425", "#FF6E24"], ["450", "#FF6A1A"], ["500", "#FF5500"], ["550", "#FF3D00"], ["600", "#E64800"], ["650", "#D94100"], ["700", "#C93B00"]] },
+  { name: "rose", shades: [["400", "#FB7185"], ["500", "#F43F5E"], ["600", "#E11D48"]] },
+  { name: "gray / slate", shades: [["gray 500", "#6B7280"], ["slate 500", "#64748B"]] },
+  { name: "lime", shades: [["300", "#BEF264"], ["400", "#A3E635"], ["500", "#84CC16"], ["600", "#65A30D"], ["700", "#4D7C0F"], ["800", "#3F6212"], ["900", "#365314"], ["1000", "#090D04"]] },
+  { name: "moss", shades: [["750", "#293425"], ["800", "#252E22"], ["850", "#1F271C"], ["880", "#1C221A"], ["900", "#1A2018"], ["950", "#121611"], ["1000", "#090B08"]] },
+  { name: "sage", shades: [["50", "#F4F7F2"], ["100", "#ECF3E8"], ["400", "#9CA896"], ["500", "#87967D"], ["600", "#6B7866"], ["700", "#526149"]] },
+  { name: "olive", shades: [["50", "#F1F5EC"], ["75", "#EDF2E6"], ["200", "#E3EBD9"], ["250", "#E1EAD6"], ["950", "#11160D"]] },
+  { name: "offwhite", shades: [["50", "#FAFAFA"]] },
+  { name: "obsidian", shades: [["750", "#303037"], ["800", "#2A2A30"], ["850", "#242429"], ["890", "#1F1F23"], ["900", "#1E1E22"], ["950", "#161619"], ["1000", "#0D0D0F"]] },
+  { name: "fog", shades: [["50", "#F5F5F7"], ["75", "#F3F3F5"], ["100", "#F0F0F3"], ["200", "#E9E9EE"], ["300", "#E4E4E9"]] },
+  { name: "white", shades: [["1000", "#FFFFFF"]] },
+]
+
+const brandTokenRows: { brand: string; mode: string; tokens: [string, string][] }[] = [
+  { brand: "NovaBet", mode: "Day", tokens: [["Canvas", "#FFFFFF"], ["Card", "#F4F7FA"], ["Surface 2", "#F4F7FA"], ["Surface 3", "#E9EFF5"], ["Primary", "#006EFF"], ["Primary ink", "#0053D6"], ["Button bg", "#006EFF"], ["Success ink", "#16A34A"], ["Success solid", "#16A34A"]] },
+  { brand: "NovaBet", mode: "Night", tokens: [["Canvas", "#0A0A14"], ["Card", "#14141F"], ["Surface 2", "#1E1E2E"], ["Surface 3", "#2A2A3E"], ["Primary", "#006EFF"], ["Primary ink", "#7CB8FF"], ["Button bg", "#006EFF"], ["Success ink", "#34D399"], ["Success solid", "#10B981"]] },
+  { brand: "VoltPlay", mode: "Day", tokens: [["Canvas", "#FAFAFA"], ["Card", "#FFFFFF"], ["Surface 2", "#F1F5EC"], ["Surface 3", "#E3EBD9"], ["Primary", "#4D7C0F"], ["Primary ink", "#3F6212"], ["Button bg", "#A3E635"], ["Success ink", "#16A34A"], ["Success solid", "#16A34A"]] },
+  { brand: "VoltPlay", mode: "Night", tokens: [["Canvas", "#090B08"], ["Card", "#121611"], ["Surface 2", "#1A2018"], ["Surface 3", "#252E22"], ["Primary", "#A3E635"], ["Primary ink", "#BEF264"], ["Button bg", "#A3E635"], ["Success ink", "#34D399"], ["Success solid", "#10B981"]] },
+  { brand: "ArenaBet", mode: "Day", tokens: [["Canvas", "#FFFFFF"], ["Card", "#FFFFFF"], ["Surface 2", "#F5F5F7"], ["Surface 3", "#E9E9EE"], ["Primary", "#FF5500"], ["Primary ink", "#D94100"], ["Button bg", "#FF5500"], ["Success ink", "#009E4F"], ["Success solid", "#00D964"]] },
+  { brand: "ArenaBet", mode: "Night", tokens: [["Canvas", "#0D0D0F"], ["Card", "#161619"], ["Surface 2", "#1F1F23"], ["Surface 3", "#2A2A30"], ["Primary", "#FF5500"], ["Primary ink", "#FF7A2E"], ["Button bg", "#FF5500"], ["Success ink", "#00F078"], ["Success solid", "#00E676"]] },
 ]
 
 function Swatch({ label, value }: { label: string; value: string }) {
@@ -100,9 +149,84 @@ export const Colour: Story = {
           </div>
         </StorySpecimen>
       </StorySection>
+      <StorySection
+        title="Colour Primitives"
+        description="Opaque primitive scales from the Figma Primitives collection (values identical in code CSS). Alpha ramps (ink/white/blue/brand tints at 4–96%) live in the same collection and are consumed through the semantic tokens above."
+      >
+        <StorySpecimen className="grid gap-5">
+          {primitiveScales.map((scale) => (
+            <div key={scale.name} className="grid gap-1.5">
+              <p className="type-caption-2 font-medium uppercase text-text-tertiary">{scale.name}</p>
+              <div className="flex flex-wrap gap-2">
+                {scale.shades.map(([step, hex]) => (
+                  <div key={step} className="grid gap-1">
+                    <span
+                      aria-hidden="true"
+                      className="h-9 w-14 rounded-[6px] border border-hairline-strong"
+                      style={{ backgroundColor: hex }}
+                    />
+                    <span className="type-caption-2 text-text-tertiary">
+                      {step} · <span className="font-medium text-muted-foreground">{hex}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </StorySpecimen>
+      </StorySection>
+      <StorySection
+        title="Brand Tokens"
+        description="Resolved Figma Theme values per brand × Day/Night (NovaBet is the default swatch set above; VoltPlay and ArenaBet override surfaces, accent, and success ramps)."
+      >
+        <StorySpecimen className="grid gap-5">
+          {brandTokenRows.map((row) => (
+            <div key={`${row.brand}-${row.mode}`} className="grid gap-1.5">
+              <p className="type-caption-2 font-medium uppercase text-text-tertiary">
+                {row.brand} · {row.mode}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {row.tokens.map(([name, hex]) => (
+                  <div key={name} className="grid gap-1">
+                    <span
+                      aria-hidden="true"
+                      className="h-9 w-14 rounded-[6px] border border-hairline-strong"
+                      style={{ backgroundColor: hex }}
+                    />
+                    <span className="type-caption-2 text-text-tertiary">
+                      {name}
+                      <br />
+                      <span className="font-medium text-muted-foreground">{hex}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </StorySpecimen>
+      </StorySection>
     </StoryPage>
   ),
 }
+
+const figmaTextStyles = [
+  { name: "Display / Hero Balance", size: 34, line: 41, tracking: -0.7, weight: 700 },
+  { name: "Heading / Title 1", size: 28, line: 34, tracking: -0.56, weight: 700 },
+  { name: "Heading / Title 2", size: 22, line: 28, tracking: -0.3, weight: 700 },
+  { name: "Heading / Title 3", size: 20, line: 25, tracking: -0.2, weight: 600 },
+  { name: "Heading / Nav Title", size: 17, line: 22, tracking: -0.2, weight: 600 },
+  { name: "Body / Callout Regular", size: 16, line: 21, tracking: 0, weight: 400 },
+  { name: "Body / Callout Medium", size: 16, line: 21, tracking: 0, weight: 500 },
+  { name: "Body / Callout Semibold", size: 16, line: 21, tracking: 0, weight: 600 },
+  { name: "Body / Subheadline Regular", size: 15, line: 20, tracking: 0, weight: 400 },
+  { name: "Body / Subheadline Semibold", size: 15, line: 20, tracking: -0.1, weight: 600 },
+  { name: "Label / Footnote Regular", size: 13, line: 18, tracking: 0, weight: 400 },
+  { name: "Label / Footnote Semibold", size: 13, line: 18, tracking: 0, weight: 600 },
+  { name: "Caption / Caption 1 Regular", size: 12, line: 16, tracking: 0, weight: 400 },
+  { name: "Caption / Caption 1 Semibold", size: 12, line: 16, tracking: 0, weight: 600 },
+  { name: "Caption / Caption 2 Medium", size: 11, line: 13, tracking: 0.2, weight: 500 },
+  { name: "Code / Mono", size: 12, line: 16, tracking: 0.1, weight: 500 },
+] as const
 
 export const Typography: Story = {
   render: () => (
@@ -222,6 +346,32 @@ export const Typography: Story = {
           </div>
         </StorySpecimen>
       </StorySection>
+      <StorySection
+        title="Figma Text Styles"
+        description="Every local text style in the Figma file with its exact size/line/tracking/weight. Code type utilities map 1:1 (tracking is em-based in code, px in Figma styles)."
+      >
+        <StorySpecimen className="grid gap-3">
+          {figmaTextStyles.map((style) => (
+            <div key={style.name} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-hairline pb-2 last:border-b-0 last:pb-0">
+              <p
+                className="min-w-0 flex-1 truncate"
+                style={{
+                  fontFamily: "'Geist Variable', sans-serif",
+                  fontSize: style.size,
+                  lineHeight: `${style.line}px`,
+                  letterSpacing: `${style.tracking}px`,
+                  fontWeight: style.weight,
+                }}
+              >
+                Aa 250 PLN
+              </p>
+              <code className="type-caption-1 text-text-tertiary">
+                {style.name} · {style.size}/{style.line} · {style.tracking}px · {style.weight}
+              </code>
+            </div>
+          ))}
+        </StorySpecimen>
+      </StorySection>
     </StoryPage>
   ),
 }
@@ -237,7 +387,7 @@ export const SpaceAndShape: Story = {
         <div className="grid gap-6 lg:grid-cols-2">
           <StorySpecimen className="grid gap-4">
             <p className="type-subheadline font-semibold">Spacing</p>
-            {[4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64].map((space) => (
+            {[2, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64].map((space) => (
               <div key={space} className="flex items-center gap-4">
                 <span className="w-8 text-right type-footnote text-muted-foreground">{space}</span>
                 <div
@@ -277,6 +427,14 @@ export const SpaceAndShape: Story = {
               <div className="grid gap-2">
                 <div className="h-20 rounded-full bg-surface-2" />
                 <p className="type-footnote text-muted-foreground">Action · full</p>
+              </div>
+              <div className="grid gap-2">
+                <div className="h-20 rounded-[20px] bg-surface-2" />
+                <p className="type-footnote text-muted-foreground">VoltPlay card · 20px (sheet 28, chip 10, badge pill)</p>
+              </div>
+              <div className="grid gap-2">
+                <div className="h-20 rounded-[2px] bg-surface-2" />
+                <p className="type-footnote text-muted-foreground">ArenaBet · 2px everywhere</p>
               </div>
             </div>
             <div className="rounded-card bg-surface-2 p-4 type-footnote text-muted-foreground">
