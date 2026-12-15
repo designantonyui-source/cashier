@@ -181,8 +181,8 @@ function DocumentUploadSlot({
             {fileName ? <Check className="size-5" strokeWidth={2.5} /> : <Icon className="size-5" />}
           </span>
           <div className="min-w-0">
-            <p className="type-body-medium text-foreground">{label}</p>
-            <p className="type-caption mt-0.5 truncate">
+            <p className="type-callout text-foreground font-medium">{label}</p>
+            <p className="type-caption-1 mt-0.5 truncate text-muted-foreground font-normal">
               {fileName ? `${fileName} · Ready` : hint}
             </p>
           </div>
@@ -191,7 +191,7 @@ function DocumentUploadSlot({
           <button
             type="button"
             onClick={onClear}
-            className="shrink-0 rounded px-1.5 py-1 text-[13px] font-medium leading-4 text-primary transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="shrink-0 rounded px-1.5 py-1 type-footnote font-medium text-primary transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Retake
           </button>
@@ -373,10 +373,10 @@ export function KycVerificationFlow({
           <div className="grid gap-5">
             <div className="flex flex-col items-center text-center">
               <StatusBadge tone="warning" icon={Clock} />
-              <h2 className="type-title mt-4">
+              <h2 className="type-title-3 mt-4 font-semibold">
                 Verification in review
               </h2>
-              <p className="type-subhead mt-1.5 max-w-[32ch] text-pretty text-muted-foreground">
+              <p className="type-subheadline mt-1.5 max-w-[32ch] text-pretty text-muted-foreground font-normal">
                 We’re checking your ID and Polish bank details. Most checks take a few minutes, and withdrawals unlock automatically.
               </p>
             </div>
@@ -412,10 +412,10 @@ export function KycVerificationFlow({
           <div className="grid gap-5">
             <div className="flex flex-col items-center text-center">
               <StatusBadge tone="success" />
-              <h2 className="type-title mt-4">
+              <h2 className="type-title-3 mt-4 font-semibold">
                 Identity verified
               </h2>
-              <p className="type-subhead mt-1.5 max-w-[32ch] text-pretty text-muted-foreground">
+              <p className="type-subheadline mt-1.5 max-w-[32ch] text-pretty text-muted-foreground font-normal">
                 Your identity and Polish bank account are confirmed. You’re all set to withdraw.
               </p>
             </div>
@@ -440,7 +440,7 @@ export function KycVerificationFlow({
         <CashierHeader title="Personal details" titleRef={headingRef} onBack={headerBack} onClose={onClose} />
         <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4">
           <section className="grid gap-2" aria-label="Personal details">
-            <h2 className="type-section-label">
+            <h2 data-section-label className="type-footnote font-medium text-muted-foreground">
               Legal name & PESEL
             </h2>
 
@@ -468,18 +468,18 @@ export function KycVerificationFlow({
                 error={personalAttempted && !peselValid}
                 aria-invalid={personalAttempted && !peselValid}
                 grouped
-                inputClassName="h-14 rounded-b-[calc(var(--radius-control)-1px)] rounded-t-none font-mono tabular-nums"
+                inputClassName="h-14 rounded-b-[calc(var(--radius-control)-1px)] rounded-t-none font-numeric tabular-nums"
               />
             </div>
 
             {personalAttempted && (!nameValid || !peselValid) ? (
-              <p role="alert" className="px-1 text-[12px] leading-4 text-danger">
+              <p role="alert" className="px-1 type-caption-1 text-danger">
                 {!nameValid
                   ? "Enter your first and last legal name."
                   : "Enter a valid 11-digit PESEL number."}
               </p>
             ) : (
-              <p className="px-1 text-[12px] leading-4 text-muted-foreground">
+              <p className="px-1 type-caption-1 text-muted-foreground">
                 Enter your full legal name and 11-digit PESEL as shown on your ID. Required by Polish gambling law.
               </p>
             )}
@@ -499,8 +499,8 @@ export function KycVerificationFlow({
         <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4">
           <div className="grid gap-4">
             <div className="grid gap-1">
-              <h2 className="type-headline">Add a photo of your ID</h2>
-              <p className="type-subhead text-pretty text-muted-foreground">
+              <h2 className="type-headline font-semibold">Add a photo of your ID</h2>
+              <p className="type-subheadline text-pretty text-muted-foreground font-normal">
                 Make sure all corners are visible and the text is sharp and glare-free.
               </p>
             </div>
@@ -539,10 +539,10 @@ export function KycVerificationFlow({
                     {frontFile ? <Check className="size-5" strokeWidth={2.5} /> : <Smartphone className="size-5" />}
                   </span>
                   <div className="min-w-0">
-                    <p className="type-body-medium text-foreground">
+                    <p className="type-callout text-foreground font-medium">
                       {frontFile ? "mDowód confirmed" : "Verify with mObywatel"}
                     </p>
-                    <p className="type-subtitle mt-0.5">
+                    <p className="type-footnote mt-0.5 text-muted-foreground font-normal">
                       {frontFile
                         ? "Digital ID verified via mObywatel app · Ready to continue."
                         : "Scan the QR code in the mObywatel app to share your mDowód instantly — no document photos required."}
@@ -617,7 +617,7 @@ export function KycVerificationFlow({
         <CashierHeader title="Bank account" titleRef={headingRef} onBack={headerBack} onClose={onClose} />
         <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4">
           <section className="grid gap-2" aria-label="Bank account">
-            <h2 className="type-section-label">
+            <h2 data-section-label className="type-footnote font-medium text-muted-foreground">
               Polish bank account
             </h2>
 
@@ -634,24 +634,23 @@ export function KycVerificationFlow({
 
             <FloatingInput
               id={`${idPrefix}-iban`}
-              surface="inset"
               label="Polish IBAN (PL + 26 digits)"
               value={iban}
               maxLength={28}
               onChange={(event) => setIban(formatPlIbanInput(event.target.value))}
               error={bankAttempted && !ibanValid}
               aria-invalid={bankAttempted && !ibanValid}
-              inputClassName="font-mono uppercase tabular-nums"
+              inputClassName="font-numeric uppercase tabular-nums"
             />
 
             {bankAttempted && !bankValid ? (
-              <p role="alert" className="px-1 text-[12px] leading-4 text-danger">
+              <p role="alert" className="px-1 type-caption-1 text-danger">
                 {!bankName
                   ? "Select your Polish bank."
                   : "Enter a valid 28-character Polish IBAN starting with PL."}
               </p>
             ) : (
-              <p className="px-1 text-[12px] leading-4 text-muted-foreground">
+              <p className="px-1 type-caption-1 text-muted-foreground">
                 Must be held in your legal name. Withdrawals are paid out only to this IBAN.
               </p>
             )}
@@ -670,7 +669,7 @@ export function KycVerificationFlow({
       <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4">
         <div className="grid gap-4">
           <div className="grid gap-2 px-1">
-            <div className="flex items-center justify-between gap-2 text-[13px] leading-[18px]">
+            <div className="flex items-center justify-between gap-2 type-footnote">
               <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                 <Clock className="size-3.5 shrink-0 text-text-tertiary" aria-hidden="true" />
                 <span>Takes about 2 minutes</span>
@@ -703,7 +702,7 @@ export function KycVerificationFlow({
           </div>
 
           <section aria-labelledby={`${idPrefix}-steps-title`} className="grid gap-2">
-            <h2 id={`${idPrefix}-steps-title`} className="type-section-label">
+            <h2 id={`${idPrefix}-steps-title`} data-section-label className="type-footnote font-medium text-muted-foreground">
               Verification steps
             </h2>
             <div
@@ -718,8 +717,8 @@ export function KycVerificationFlow({
             >
               <StepIconCircle done={personalDone} Icon={User} />
               <span className="min-w-0 flex-1">
-                <span className="type-body-medium block text-foreground">Personal details & PESEL</span>
-                <span className="type-subtitle mt-0.5 block truncate">
+                <span className="type-callout block text-foreground font-medium">Personal details & PESEL</span>
+                <span className="type-footnote mt-0.5 block truncate text-muted-foreground font-normal">
                   {personalDone ? `${normalizedName} · ${maskPesel(peselDigits)}` : "Legal name and 11-digit PESEL"}
                 </span>
               </span>
@@ -733,8 +732,8 @@ export function KycVerificationFlow({
             >
               <StepIconCircle done={documentDone} Icon={IdCard} />
               <span className="min-w-0 flex-1">
-                <span className="type-body-medium block text-foreground">Photo ID</span>
-                <span className="type-subtitle mt-0.5 block truncate">
+                <span className="type-callout block text-foreground font-medium">Photo ID</span>
+                <span className="type-footnote mt-0.5 block truncate text-muted-foreground font-normal">
                   {documentDone
                     ? docType === "mobywatel"
                       ? "mObywatel (mDowód) · Verified"
@@ -754,15 +753,15 @@ export function KycVerificationFlow({
             >
               <StepIconCircle done={bankDone} Icon={Landmark} />
               <span className="min-w-0 flex-1">
-                <span className="type-body-medium block text-foreground">Polish bank account</span>
-                <span className="type-subtitle mt-0.5 block truncate">
+                <span className="type-callout block text-foreground font-medium">Polish bank account</span>
+                <span className="type-footnote mt-0.5 block truncate text-muted-foreground font-normal">
                   {bankDone ? `${bankName} · ${maskIban(iban)}` : "Your own PL IBAN for payouts"}
                 </span>
               </span>
               <ChevronRight className="size-4 shrink-0 text-text-tertiary transition-colors group-hover:text-primary" aria-hidden="true" />
             </button>
           </div>
-          <p className="px-1 text-[12px] leading-4 text-muted-foreground">
+          <p className="px-1 type-caption-1 text-muted-foreground">
             Polish regulations require these checks before your first withdrawal. Your details are encrypted and used only for verification.
           </p>
         </section>

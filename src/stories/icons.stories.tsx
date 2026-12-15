@@ -1,28 +1,28 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
-  PaymentApplepay,
-  PaymentBlik,
-  PaymentGooglePay,
-  PaymentMastercard,
   PaymentNeteller,
   PaymentPaysafecard,
-  PaymentPrzelewy24,
   PaymentSepa,
   PaymentSkrill,
   PaymentTrustly,
-  PaymentVisa,
 } from "@tabler/payments-react"
 import { AllIcons } from "@/components/cashier-ds/icons"
 import {
+  ApplePayMark,
   BankTransferMark,
+  BlikMark,
   Bonus3DMark,
   BonusGiftMark,
   CardBadgeMark,
   CvcHintMark,
   ErrorGlassMark,
+  GooglePayMark,
   HistoryGlassMark,
   IdentityGlassMark,
+  MastercardMark,
   PendingGlassMark,
+  Przelewy24Mark,
+  VisaMark,
   WalletBadgeMark,
 } from "@/components/cashier-ds/payment-icons"
 import { PaymentChip } from "@/components/cashier-ds/primitives"
@@ -118,16 +118,16 @@ const frosted3DMadeMarks = [
 // (see MethodMark in App.tsx and the size table in DESIGN-SYSTEM.md), so the
 // inventory shows each wordmark at its real production optical weight.
 const paymentBrandMarks = [
-  { name: "BLIK", node: <PaymentBlik variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
-  { name: "Przelewy24", node: <PaymentPrzelewy24 variant="light" size={25} className="shrink-0" aria-hidden="true" /> },
+  { name: "BLIK", node: <BlikMark className="h-[14px] w-auto shrink-0" aria-hidden="true" /> },
+  { name: "Przelewy24", node: <Przelewy24Mark className="h-[10px] w-auto shrink-0" aria-hidden="true" /> },
   { name: "Card", node: <CardBadgeMark /> },
-  { name: "Visa", node: <PaymentVisa variant="light" size={28} className="shrink-0" aria-hidden="true" /> },
-  { name: "Mastercard", node: <PaymentMastercard variant="light" size={23} className="shrink-0" aria-hidden="true" /> },
+  { name: "Visa", node: <VisaMark className="h-[11px] w-auto shrink-0" aria-hidden="true" /> },
+  { name: "Mastercard", node: <MastercardMark className="h-[14px] w-auto shrink-0" aria-hidden="true" /> },
   { name: "Bank transfer", node: <BankTransferMark /> },
   { name: "Instant bank", node: <BankTransferMark instant /> },
   { name: "Wallet", node: <WalletBadgeMark /> },
-  { name: "Apple Pay", node: <PaymentApplepay variant="light" size={27} className="shrink-0" aria-hidden="true" /> },
-  { name: "Google Pay", node: <PaymentGooglePay variant="light" size={25} className="shrink-0" aria-hidden="true" /> },
+  { name: "Apple Pay", node: <ApplePayMark className="h-[13px] w-auto shrink-0" aria-hidden="true" /> },
+  { name: "Google Pay", node: <GooglePayMark className="h-[14px] w-auto shrink-0" aria-hidden="true" /> },
   { name: "Revolut", node: <img src="/payment-logos/revolut.svg" alt="" className="h-[17px] w-auto shrink-0" aria-hidden="true" /> },
   { name: "Trustly", node: <PaymentTrustly variant="light" size={27} className="shrink-0" aria-hidden="true" /> },
   { name: "Paysafecard", node: <PaymentPaysafecard variant="light" size={26} className="shrink-0" aria-hidden="true" /> },
@@ -139,14 +139,14 @@ const paymentBrandMarks = [
 function Frosted3DSection() {
   return (
     <section className="grid gap-4">
-      <h2 className="text-[11px] font-medium uppercase leading-4 tracking-[0.08em] text-text-tertiary">
+      <h2 className="type-caption-2 font-medium uppercase text-text-tertiary">
         Frosted Glass 3D icons ({frosted3DMadeMarks.length})
       </h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {frosted3DMadeMarks.map((item) => (
           <div
             key={item.name}
-            className="relative flex items-center gap-3.5 overflow-hidden rounded-card bg-surface-1 p-4 ring-1 ring-hairline"
+            className="relative flex items-center gap-4 overflow-hidden rounded-card bg-surface-1 p-4 ring-1 ring-hairline"
           >
             {item.glow ? (
               <span
@@ -157,16 +157,16 @@ function Frosted3DSection() {
             ) : null}
             <span className="relative z-[1] shrink-0">{item.node}</span>
             <div className="relative z-[1] min-w-0">
-              <p className="truncate text-[14px] font-medium">{item.name}</p>
-              <p className="truncate text-[12px] text-muted-foreground">{item.usage}</p>
+              <p className="truncate type-footnote font-medium">{item.name}</p>
+              <p className="truncate type-caption-1 text-muted-foreground">{item.usage}</p>
             </div>
           </div>
         ))}
-        <div className="flex items-center gap-3.5 rounded-card bg-surface-1 p-4 ring-1 ring-hairline">
+        <div className="flex items-center gap-4 rounded-card bg-surface-1 p-4 ring-1 ring-hairline">
           <CvcHintMark className="h-7 w-10 shrink-0" />
           <div className="min-w-0">
-            <p className="truncate text-[14px] font-medium">CVV / CVC hint</p>
-            <p className="truncate text-[12px] text-muted-foreground">Card security popover cue</p>
+            <p className="truncate type-footnote font-medium">CVV / CVC hint</p>
+            <p className="truncate type-caption-1 text-muted-foreground">Card security popover cue</p>
           </div>
         </div>
       </div>
@@ -180,8 +180,8 @@ export const Frosted3DIcons: Story = {
     <div className="min-h-svh bg-background px-5 py-10 text-foreground">
       <div className="mx-auto grid w-full max-w-5xl gap-8">
         <div className="max-w-2xl">
-          <h1 className="text-[28px] font-semibold tracking-[-0.02em]">Frosted Glass 3D Icons</h1>
-          <p className="mt-1 text-[15px] leading-6 text-muted-foreground">
+          <h1 className="type-large-title font-bold">Frosted Glass 3D Icons</h1>
+          <p className="mt-1 type-subheadline text-muted-foreground">
             Translucent ice-glass shells paired with glowing coral-magenta-violet cores and soft ambient bounce glow
             for bonus offers, payment rails, empty states, and KYC gates.
           </p>
@@ -197,8 +197,8 @@ export const Inventory: Story = {
     <div className="min-h-svh bg-background px-5 py-10 text-foreground">
       <div className="mx-auto grid w-full max-w-5xl gap-10">
         <div className="max-w-2xl">
-          <h1 className="text-[28px] font-semibold tracking-[-0.02em]">Icons & Brand Marks</h1>
-          <p className="mt-1 text-[15px] leading-6 text-muted-foreground">
+          <h1 className="type-large-title font-bold">Icons & Brand Marks</h1>
+          <p className="mt-1 type-subheadline text-muted-foreground">
             {frosted3DMadeMarks.length} Frosted Glass 3D marks, {AllIcons.length} UI glyphs across{" "}
             {categories.length} categories, {POLISH_BANKS.length} Polish bank SVG logos, and{" "}
             {paymentBrandMarks.length} payment method chips.
@@ -208,7 +208,7 @@ export const Inventory: Story = {
         <Frosted3DSection />
 
         <section className="grid gap-4">
-          <h2 className="text-[11px] font-medium uppercase leading-4 tracking-[0.08em] text-text-tertiary">
+          <h2 className="type-caption-2 font-medium uppercase text-text-tertiary">
             Polish banks ({POLISH_BANKS.length})
           </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -221,8 +221,8 @@ export const Inventory: Story = {
                   <img src={bank.iconSrc} alt="" className="max-h-full max-w-full object-contain" />
                 </PaymentChip>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-medium">{bank.name}</p>
-                  <p className="truncate text-[12px] text-muted-foreground">{bank.subtitle}</p>
+                  <p className="truncate type-footnote font-medium">{bank.name}</p>
+                  <p className="truncate type-caption-1 text-muted-foreground">{bank.subtitle}</p>
                 </div>
                 <span
                   className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-1 ring-1 ring-black/10"
@@ -236,7 +236,7 @@ export const Inventory: Story = {
         </section>
 
         <section className="grid gap-4">
-          <h2 className="text-[11px] font-medium uppercase leading-4 tracking-[0.08em] text-text-tertiary">
+          <h2 className="type-caption-2 font-medium uppercase text-text-tertiary">
             Payment method chips ({paymentBrandMarks.length})
           </h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -247,8 +247,8 @@ export const Inventory: Story = {
               >
                 <PaymentChip>{item.node}</PaymentChip>
                 <div className="min-w-0">
-                  <p className="truncate text-[14px] font-medium">{item.name}</p>
-                  <p className="text-[12px] text-muted-foreground">46×28 chip</p>
+                  <p className="truncate type-footnote font-medium">{item.name}</p>
+                  <p className="type-caption-1 text-muted-foreground">46×28 chip</p>
                 </div>
               </div>
             ))}
@@ -257,7 +257,7 @@ export const Inventory: Story = {
 
         {categories.map((category) => (
           <section key={category} className="grid gap-4">
-            <h2 className="text-[11px] font-medium uppercase leading-4 tracking-[0.08em] text-text-tertiary">
+            <h2 className="type-caption-2 font-medium uppercase text-text-tertiary">
               {category}
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -270,8 +270,8 @@ export const Inventory: Story = {
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-[14px] font-medium">{name}</p>
-                    <p className="text-[12px] text-muted-foreground">size-5</p>
+                    <p className="truncate type-footnote font-medium">{name}</p>
+                    <p className="type-caption-1 text-muted-foreground">size-5</p>
                   </div>
                 </div>
               ))}
@@ -280,7 +280,7 @@ export const Inventory: Story = {
         ))}
 
         <section className="grid gap-4">
-          <h2 className="text-[11px] font-medium uppercase leading-4 tracking-[0.08em] text-text-tertiary">
+          <h2 className="type-caption-2 font-medium uppercase text-text-tertiary">
             Size scale
           </h2>
           <div className="flex items-end gap-6 rounded-card bg-surface-1 p-5 ring-1 ring-hairline">
@@ -291,7 +291,7 @@ export const Inventory: Story = {
                   <span className="flex size-12 items-center justify-center rounded-full bg-surface-2 ring-1 ring-hairline">
                     <DemoIcon className={size} aria-hidden="true" />
                   </span>
-                  <code className="text-[11px] text-text-tertiary">{size}</code>
+                  <code className="type-caption-2 text-text-tertiary">{size}</code>
                 </div>
               )
             })}
@@ -299,7 +299,7 @@ export const Inventory: Story = {
         </section>
 
         <section className="grid gap-4">
-          <h2 className="text-[11px] font-medium uppercase leading-4 tracking-[0.08em] text-text-tertiary">
+          <h2 className="type-caption-2 font-medium uppercase text-text-tertiary">
             Status tones
           </h2>
           <div className="flex flex-wrap gap-3">
@@ -317,7 +317,7 @@ export const Inventory: Story = {
                   <span className={`flex size-10 items-center justify-center rounded-full ${badge}`}>
                     <entry.Icon className="size-5" strokeWidth={2.5} aria-hidden="true" />
                   </span>
-                  <span className="text-[14px] font-medium capitalize">{tone}</span>
+                  <span className="type-footnote font-medium capitalize">{tone}</span>
                 </div>
               )
             })}

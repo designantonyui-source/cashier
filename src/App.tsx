@@ -1,16 +1,10 @@
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react"
 import {
-  PaymentApplepay,
-  PaymentBlik,
-  PaymentGooglePay,
-  PaymentMastercard,
   PaymentNeteller,
   PaymentPaysafecard,
-  PaymentPrzelewy24,
   PaymentSepa,
   PaymentSkrill,
   PaymentTrustly,
-  PaymentVisa,
 } from "@tabler/payments-react"
 import {
   Camera,
@@ -23,10 +17,10 @@ import {
   CreditCard,
   Eye,
   EyeOff,
-  Gift,
   History,
   Info,
   Landmark,
+  MessageCircleQuestionMark,
   Plus,
   Trash2,
   Wallet,
@@ -58,6 +52,7 @@ import {
   IconButton,
   InlineNotice,
   MethodGroup,
+  MetaBadge,
   MethodRow,
   MoneyText,
   PaymentChip,
@@ -76,13 +71,19 @@ import {
 } from "@/components/cashier-ds/primitives"
 import { currencyExponent, formatMoney, formatNumber, normalizeAmountInput, roundToExponent } from "@/components/cashier-ds/money"
 import {
+  ApplePayMark,
   BankTransferMark,
+  BlikMark,
   CardSchemesMark,
   CvcHintMark,
   ErrorGlassMark,
+  GooglePayMark,
   HistoryGlassMark,
   IdentityGlassMark,
+  MastercardMark,
   PendingGlassMark,
+  Przelewy24Mark,
+  VisaMark,
   WalletBadgeMark,
 } from "@/components/cashier-ds/payment-icons"
 import {
@@ -132,6 +133,13 @@ export type SavedCard = {
   issuer?: string
   expired?: boolean
   lastUsed?: boolean
+  /**
+   * Verified with the bank earlier (e.g. tokenized after a successful
+   * security check). We don't ask for CVV again for this card, but the bank
+   * may still ask the player to confirm at authorization time — never
+   * promise a challenge-free payment. Standard saved cards keep the CVV check.
+   */
+  verified?: boolean
 }
 
 export const DEFAULT_SAVED_CARDS: SavedCard[] = [
@@ -151,6 +159,24 @@ export const DEFAULT_SAVED_CARDS: SavedCard[] = [
     expiry: "11/28",
     holder: "Anna Kowalska",
     issuer: "PKO BP",
+  },
+]
+
+/**
+ * Alternate saved-card state: a different card (Visa •••• 9120 · ING) that was
+ * already verified with the bank, so the deposit screen shows a confirmation
+ * note instead of a CVV field. Kept separate from DEFAULT_SAVED_CARDS so the
+ * standard CVV state stays the default everywhere.
+ */
+export const VERIFIED_SAVED_CARDS: SavedCard[] = [
+  {
+    id: "card-visa-9120",
+    brand: "Visa",
+    last4: "9120",
+    expiry: "12/28",
+    holder: "Anna Kowalska",
+    issuer: "ING",
+    verified: true,
   },
 ]
 
@@ -195,6 +221,7 @@ export const TEN_SAVED_CARDS: SavedCard[] = [
     expiry: "12/28",
     holder: "Anna Kowalska",
     issuer: "ING",
+    verified: true,
   },
   {
     id: "card-mc-3348",
@@ -520,17 +547,8 @@ export function HistoryRow({ item, expanded, onToggle, onViewStatus, onContactSu
   const supportable = status === "failed" || status === "pending" || status === "unknown"
   const pendingFiat = isPending ? txn : null
   const canCancel = Boolean(pendingFiat && pendingFiat.status === "pending" && pendingFiat.cancelable === true && onCancel && onCheckCancel)
-  const statusLabel = status === "failed"
-    ? "Failed"
-    : status === "canceled"
-      ? "Canceled"
-      : status === "expired"
-        ? "Expired"
-        : status === "unknown"
-          ? "Checking"
-          : isPending
-            ? "Awaiting confirmation"
-            : null
+  const statusBottom = status === "failed" ? "Failed" : status === "canceled" ? "Canceled" : status === "expired" ? "Expired" : null
+  const statusBottomClass = status === "failed" ? "text-danger" : "text-muted-foreground"
 
   const methodForTxn = [...methods.fiat, ...plLicensedWithdrawalMethods, ...withdrawalMethods].find(
     (candidate) => candidate.name === txn.method,
@@ -538,6 +556,11 @@ export function HistoryRow({ item, expanded, onToggle, onViewStatus, onContactSu
   const flow = methodForTxn?.flow as "card" | "wallet" | "bank" | "blik" | undefined
   const isCardTxn = methodForTxn?.id === "card" || flow === "card"
   const destinationLine = txn.destination
+  const rowTitle = isWithdrawal && destinationLine
+    ? `Withdrawal · ${destinationLine}`
+    : isCardTxn
+      ? (destinationLine ?? "Visa •••• 4242")
+      : title
 
   if (isPending) {
     const pendingLabel = isWithdrawal
@@ -553,18 +576,10 @@ export function HistoryRow({ item, expanded, onToggle, onViewStatus, onContactSu
       <li>
         <ExtendableStatusBar
           mode="home"
-          title={`${rawAmount} ${isWithdrawal ? "withdrawal" : "deposit"}`}
-          subtitle={
-            <>
-              <span>{historyWhen(pendingFiat?.createdAt ?? item.createdAt)} · </span>
-              {isWithdrawal && pendingFiat?.destination ? (
-                <span>To {pendingFiat.destination} · </span>
-              ) : pendingFiat?.method ? (
-                <span>{pendingFiat.method} · </span>
-              ) : null}
-              <span className="font-medium text-warning">{pendingLabel}</span>
-            </>
-          }
+          title={isWithdrawal ? `Withdrawal · ${pendingFiat?.destination ?? pendingFiat?.method}` : `${pendingFiat?.method} deposit`}
+          subtitle={historyWhen(pendingFiat?.createdAt ?? item.createdAt)}
+          amountText={isWithdrawal ? `\u2212${rawAmount}` : rawAmount}
+          statusLabel={<span className="type-caption-1 font-medium text-warning-solid">{pendingLabel}</span>}
           ringTone="warning"
           expanded={expanded}
           onExpandChange={onToggle}
@@ -586,48 +601,40 @@ export function HistoryRow({ item, expanded, onToggle, onViewStatus, onContactSu
   return (
     <li>
       <Collapsible open={expanded} onOpenChange={onToggle}>
-        <CollapsibleTrigger className="group flex w-full items-center gap-3 rounded-card bg-surface-2 px-3 py-2.5 text-left transition-[background-color] duration-150 hover:bg-surface-3/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-3">
-          <span className="flex h-10 w-[52px] shrink-0 items-center justify-center" aria-hidden="true">
+        <CollapsibleTrigger className="group flex w-full items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color] duration-150 hover:bg-surface-3/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-3">
+          {/* 44px icon slot (+12px gap, 16px row padding) shared with the pending
+              rows so every history title starts on the same 72px axis (D9 polish). */}
+          <span className="flex h-9 w-11 shrink-0 items-center justify-center [&>span]:w-11" aria-hidden="true">
             {methodForTxn && !isCardTxn ? (
               <MethodMark method={methodForTxn} />
             ) : (
               <PaymentChip>
                 {destinationLine?.toLowerCase().includes("master") ? (
-                  <PaymentMastercard variant="light" size={23} className="shrink-0" />
+                  <MastercardMark className="h-[14px] w-auto shrink-0" />
                 ) : (
-                  <PaymentVisa variant="light" size={28} className="shrink-0" />
+                  <VisaMark className="h-[11px] w-auto shrink-0" />
                 )}
               </PaymentChip>
             )}
           </span>
           <span className="grid min-w-0 flex-1 gap-0.5">
-            <span className="type-body-medium truncate text-foreground">{title}</span>
-            {destinationLine && (
-              <span className="type-subtitle truncate">{destinationLine}</span>
-            )}
-            <span className="type-subtitle truncate">
-              {status === "failed" ? (
-                <>
-                  <span className="text-danger">{historyWhen(item.createdAt)} · Failed</span>
-                  {item.kind === "fiat" && item.transaction.chargeState === "not_charged" ? " · Not charged" : ""}
-                </>
-              ) : (
-                <>
-                  {historyWhen(item.createdAt)}
-                  {statusLabel ? ` · ${statusLabel}` : ""}
-                </>
-              )}
-            </span>
+            <span className="type-subheadline truncate font-semibold text-foreground">{rowTitle}</span>
+            <span className="type-caption-1 truncate font-normal text-muted-foreground">{historyWhen(item.createdAt)}</span>
           </span>
-          <span className={cn(
-            "shrink-0 text-right",
-            settledWithoutAmount
-              ? "text-muted-foreground line-through"
-              : settled && !isWithdrawal
-                ? "text-success"
-                : "text-foreground",
-          )}>
-            <MoneyText value={settledWithoutAmount ? rawAmount : signedAmount} size="inline" inheritColor />
+          <span className="flex shrink-0 flex-col items-end gap-0.5">
+            <span className={cn(
+              "tabular-nums",
+              settledWithoutAmount
+                ? "text-text-tertiary"
+                : settled && !isWithdrawal
+                  ? "text-success"
+                  : "text-foreground",
+            )}>
+              <MoneyText value={settledWithoutAmount ? rawAmount : signedAmount} size="inline" inheritColor />
+            </span>
+            {statusBottom ? (
+              <span className={cn("type-caption-1 font-medium tabular-nums", statusBottomClass)}>{statusBottom}</span>
+            ) : null}
           </span>
           <span className="sr-only">{expanded ? "Hide details" : "Show details"}</span>
         </CollapsibleTrigger>
@@ -731,7 +738,7 @@ function TransactionHistory({ transactions, historyState, onRetry, expandedId, o
               type="button"
               aria-pressed={selected}
               onClick={() => { setFilter(option.id); setVisible(10) }}
-              className={selected ? "h-9 rounded-[var(--radius-button,999px)] bg-primary px-3 text-[13px] font-semibold tracking-[-0.005em] leading-5 tabular-nums text-primary-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" : "h-9 rounded-[var(--radius-button,999px)] bg-surface-2 px-3 text-[13px] font-medium tracking-[-0.005em] leading-5 tabular-nums text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"}
+              className={selected ? "h-9 rounded-[var(--radius-button,999px)] bg-primary px-3.5 type-footnote font-semibold tabular-nums text-primary-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" : "h-9 rounded-[var(--radius-button,999px)] bg-surface-2 px-3.5 type-footnote font-semibold tabular-nums text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"}
             >
               {option.label}
             </button>
@@ -753,7 +760,7 @@ function TransactionHistory({ transactions, historyState, onRetry, expandedId, o
         <div className="grid gap-5">
           {pendingItems.length > 0 && (
             <section className="grid gap-2" aria-label="Pending transactions">
-              <h3 className="type-section-label">Pending</h3>
+              <h3 data-section-label className="type-footnote font-medium text-muted-foreground">Pending</h3>
               <ul className="grid gap-2">
                 {pendingItems.map(renderItem)}
               </ul>
@@ -761,7 +768,7 @@ function TransactionHistory({ transactions, historyState, onRetry, expandedId, o
           )}
           {groups.map((group) => (
             <section key={group.label} className="grid gap-2" aria-label={group.label}>
-              <h3 className="type-section-label">{group.label}</h3>
+              <h3 data-section-label className="type-footnote font-medium text-muted-foreground">{group.label}</h3>
               <ul className="grid gap-2">
                 {group.items.map(renderItem)}
               </ul>
@@ -1054,104 +1061,47 @@ function GenericMark({ Icon }: { Icon: ComponentType<LucideProps> }) {
   )
 }
 
-export function MethodMark({ method }: { method: Method }) {
-  // Brand marks sit centered inside the shared 46×28 full-round white PaymentChip.
-  // Tabler plates share one 100×60 viewBox but each wordmark covers a different
-  // fraction of it, so a single uniform `size` renders some logos tiny. Sizes are
-  // per logo (tuned so every glyph spans up to ~30px wide / ~14px tall inside the
-  // chip, leaving ≥6px breathing room to the pill edge); plates may exceed the
-  // pill and clip seamlessly on the white chip bg.
+export function MethodMark({ method, bare = false }: { method: Method; bare?: boolean }) {
+  // Brand marks sit centered inside the shared 44×28 full-round PaymentChip
+  // (white in Day, surface-3 in Night). Official wordmarks are clean inline
+  // SVGs (payment-icons.tsx): monochrome parts follow currentColor, accents
+  // stay brand-true. `bare` (header) drops the chip box entirely.
   // Keep in sync with the size table in DESIGN-SYSTEM.md.
+  const wrap = (node: ReactNode) => (bare ? <>{node}</> : <PaymentChip>{node}</PaymentChip>)
   switch (method.id) {
     case "blik":
-      return (
-        <PaymentChip>
-          <PaymentBlik variant="light" size={30} className="shrink-0" aria-hidden="true" />
-        </PaymentChip>
-      )
+      return wrap(<BlikMark className={bare ? "h-[24px] w-auto" : "h-[14px] w-auto"} />)
     case "p24":
-      return (
-        <PaymentChip>
-          <PaymentPrzelewy24 variant="light" size={25} className="shrink-0" aria-hidden="true" />
-        </PaymentChip>
-      )
+      return wrap(<Przelewy24Mark className={bare ? "h-[18px] w-auto" : "h-[12px] w-auto"} />)
     case "trustly":
-      return (
-        <PaymentChip>
-          <PaymentTrustly variant="light" size={25} className="shrink-0" aria-hidden="true" />
-        </PaymentChip>
-      )
+      return wrap(<><span className="dark:hidden"><PaymentTrustly variant="light" size={25} className="shrink-0" aria-hidden="true" /></span><span className="hidden dark:inline-flex"><PaymentTrustly variant="dark" size={25} className="shrink-0" aria-hidden="true" /></span></>)
     case "paysafecard":
-      return (
-        <PaymentChip>
-          <PaymentPaysafecard variant="light" size={26} className="shrink-0" aria-hidden="true" />
-        </PaymentChip>
-      )
+      return wrap(<><span className="dark:hidden"><PaymentPaysafecard variant="light" size={26} className="shrink-0" aria-hidden="true" /></span><span className="hidden dark:inline-flex"><PaymentPaysafecard variant="dark" size={26} className="shrink-0" aria-hidden="true" /></span></>)
     case "applepay":
-      return (
-        <PaymentChip>
-          <PaymentApplepay variant="light" size={27} className="shrink-0" aria-hidden="true" />
-        </PaymentChip>
-      )
+      return wrap(<ApplePayMark className={bare ? "h-[20px] w-auto" : "h-[13px] w-auto"} />)
     case "googlepay":
-      return (
-        <PaymentChip>
-          <PaymentGooglePay variant="light" size={25} className="shrink-0" aria-hidden="true" />
-        </PaymentChip>
-      )
+      return wrap(<GooglePayMark className={bare ? "h-[20px] w-auto" : "h-[13px] w-auto"} />)
     case "revolut":
-      return (
-        <PaymentChip>
-          <img src="/payment-logos/revolut.svg" alt="" className="h-[17px] w-auto shrink-0" aria-hidden="true" />
-        </PaymentChip>
-      )
+      return wrap(<img src="/payment-logos/revolut.svg" alt="" className="h-[17px] w-auto shrink-0 dark:invert" aria-hidden="true" />)
     case "skrill":
-      return (
-        <PaymentChip>
-          <PaymentSkrill variant="light" size={28} className="shrink-0" aria-hidden="true" />
-        </PaymentChip>
-      )
+      return wrap(<><span className="dark:hidden"><PaymentSkrill variant="light" size={28} className="shrink-0" aria-hidden="true" /></span><span className="hidden dark:inline-flex"><PaymentSkrill variant="dark" size={28} className="shrink-0" aria-hidden="true" /></span></>)
     case "neteller":
-      return (
-        <PaymentChip>
-          <PaymentNeteller variant="light" size={22} className="shrink-0" aria-hidden="true" />
-        </PaymentChip>
-      )
+      return wrap(<><span className="dark:hidden"><PaymentNeteller variant="light" size={22} className="shrink-0" aria-hidden="true" /></span><span className="hidden dark:inline-flex"><PaymentNeteller variant="dark" size={22} className="shrink-0" aria-hidden="true" /></span></>)
     case "card":
-      return (
-        <PaymentChip>
-          <CardSchemesMark />
-        </PaymentChip>
-      )
+      return wrap(<CardSchemesMark />)
     case "bank-transfer":
-      return (
-        <PaymentChip>
-          <BankTransferMark />
-        </PaymentChip>
-      )
+      return wrap(<BankTransferMark />)
     case "express-elixir":
-      return (
-        <PaymentChip>
-          <BankTransferMark instant />
-        </PaymentChip>
-      )
+      return wrap(<BankTransferMark instant />)
     case "sepa":
-      return (
-        <PaymentChip>
-          <PaymentSepa variant="light" size={25} className="shrink-0" aria-hidden="true" />
-        </PaymentChip>
-      )
+      return wrap(<><span className="dark:hidden"><PaymentSepa variant="light" size={25} className="shrink-0" aria-hidden="true" /></span><span className="hidden dark:inline-flex"><PaymentSepa variant="dark" size={25} className="shrink-0" aria-hidden="true" /></span></>)
     default:
       if (method.flow === "wallet") {
-        return (
-          <PaymentChip>
-            <WalletBadgeMark className="size-[24px] shrink-0" />
-          </PaymentChip>
-        )
+        return wrap(<WalletBadgeMark className="size-[24px] shrink-0" />)
       }
       {
         const Icon = method.Icon ?? Wallet
-        return <GenericMark Icon={Icon} />
+        return bare ? <Icon className="size-5 text-foreground" aria-hidden="true" /> : <GenericMark Icon={Icon} />
       }
   }
 }
@@ -1161,14 +1111,14 @@ export function MethodCircleMark({ method }: { method: Method }) {
   // optical weight matches the full-size MethodMark (see DESIGN-SYSTEM.md).
   switch (method.id) {
     case "blik":
-      return <PaymentBlik variant="light" size={20} className="shrink-0" aria-hidden="true" />
+      return <BlikMark className="h-[12px] w-auto" />
     case "p24":
-      return <PaymentPrzelewy24 variant="light" size={17} className="shrink-0" aria-hidden="true" />
+      return <Przelewy24Mark className="h-[9px] w-auto" />
     case "trustly":
       return (
-        <svg viewBox="15.5 23.5 17.5 14" className="size-3 shrink-0" fill="none" aria-hidden="true">
+        <svg viewBox="15.5 23.5 17.5 14" className="size-3 shrink-0 text-foreground" fill="none" aria-hidden="true">
           <path
-            fill="#000"
+            fill="currentColor"
             d="M16.77 29.86h5.18v-4.13l4.13 4.13L21.95 34v2.12h5.02v-6.25h4.6V25h-14.8z"
           />
         </svg>
@@ -1176,9 +1126,9 @@ export function MethodCircleMark({ method }: { method: Method }) {
     case "paysafecard":
       return <PaymentPaysafecard variant="light" size={14} className="shrink-0" aria-hidden="true" />
     case "applepay":
-      return <PaymentApplepay variant="light" size={18} className="shrink-0" aria-hidden="true" />
+      return <ApplePayMark className="h-[12px] w-auto" />
     case "googlepay":
-      return <PaymentGooglePay variant="light" size={17} className="shrink-0" aria-hidden="true" />
+      return <GooglePayMark className="h-[11px] w-auto" />
     case "revolut":
       return <img src="/payment-logos/revolut.svg" alt="" className="h-[13px] w-auto shrink-0" aria-hidden="true" />
     case "skrill":
@@ -1231,23 +1181,22 @@ export function CardFields({
       onSubmit={(event) => event.preventDefault()}
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="type-section-label">Card details</h3>
+        <h3 data-section-label className="type-footnote font-medium text-muted-foreground">Card details</h3>
         {canUseSavedCard && onUseSavedCard ? (
           <button
             type="button"
             onClick={onUseSavedCard}
-            className="rounded text-[13px] font-medium text-primary-text transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded type-footnote font-medium text-primary-text transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Use saved card
           </button>
         ) : null}
       </div>
       <div className="overflow-hidden rounded-card border border-hairline bg-surface-1 dark:border-hairline-strong">
-        <div className="relative border-b border-hairline dark:border-hairline">
+        <div className="border-b border-hairline dark:border-hairline">
           <FloatingInput
             id="card-number"
             label="Card number"
-            surface="card"
             inputMode="numeric"
             autoComplete="off"
             maxLength={19}
@@ -1257,35 +1206,37 @@ export function CardFields({
             value={details.number}
             onChange={(event) => onChange("number", formatCardNumber(event.target.value))}
             grouped
-            inputClassName="rounded-t-[calc(var(--radius-control)-1px)] rounded-b-none pr-14"
-          />
-          {cardBrand ? (
-            <span
-              className="pointer-events-none absolute right-3 top-1/2 inline-flex h-[22px] -translate-y-1/2 items-center justify-center rounded-badge border border-black/10 bg-white px-1.5"
-              aria-hidden="true"
-            >
-              {cardBrand === "Visa" ? (
-                <PaymentVisa variant="light" size={16} />
+            inputClassName="rounded-t-[calc(var(--radius-control)-1px)] rounded-b-none"
+            trailing={
+              cardBrand ? (
+                <span
+                  className="pointer-events-none inline-flex h-[22px] items-center justify-center rounded-badge border border-hairline bg-surface-1 px-1.5 dark:bg-surface-3"
+                  aria-hidden="true"
+                >
+                  {cardBrand === "Visa" ? (
+                    <VisaMark className="h-[9px] w-auto" />
+                  ) : (
+                    <MastercardMark className="h-[11px] w-auto" />
+                  )}
+                </span>
               ) : (
-                <PaymentMastercard variant="light" size={16} />
-              )}
-            </span>
-          ) : (
-            <button
-              type="button"
-              aria-label="Scan card"
-              title="Scan card"
-              onClick={() => {
-                onChange("number", "4242 4242 4242 4242")
-                onChange("expiry", "08/29")
-                onChange("holder", "Anna Kowalska")
-                window.requestAnimationFrame(() => document.getElementById("card-cvc")?.focus())
-              }}
-              className="absolute right-2.5 top-1/2 flex h-7 w-10 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Camera className="size-[18px]" aria-hidden="true" />
-            </button>
-          )}
+                <button
+                  type="button"
+                  aria-label="Scan card"
+                  title="Scan card"
+                  onClick={() => {
+                    onChange("number", "4242 4242 4242 4242")
+                    onChange("expiry", "08/29")
+                    onChange("holder", "Anna Kowalska")
+                    window.requestAnimationFrame(() => document.getElementById("card-cvc")?.focus())
+                  }}
+                  className="flex h-7 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Camera className="size-[18px]" aria-hidden="true" />
+                </button>
+              )
+            }
+          />
           <span className="sr-only" aria-live="polite">{cardBrand ? `${cardBrand} card detected` : ""}</span>
         </div>
         <div className="grid grid-cols-2 border-b border-hairline dark:border-hairline">
@@ -1293,7 +1244,6 @@ export function CardFields({
             <FloatingInput
               id="card-expiry"
               label="Expiry date"
-              surface="card"
               inputMode="numeric"
               autoComplete="off"
               maxLength={5}
@@ -1305,33 +1255,28 @@ export function CardFields({
               grouped
             />
           </div>
-          <div className="relative">
-            <FloatingInput
-              id="card-cvc"
-              label="CVV / CVC"
-            surface="card"
-              type="password"
-              inputMode="numeric"
-              autoComplete="cc-csc"
-              maxLength={3}
-              error={attempted && !cvcValid}
-              aria-invalid={attempted && !cvcValid}
-              aria-describedby={attempted && !cvcValid ? "card-cvc-error" : undefined}
-              value={details.cvc}
-              onChange={(event) => onChange("cvc", onlyDigits(event.target.value).slice(0, 3))}
-              grouped
-              inputClassName="pr-13"
-            />
-            <span className="absolute right-2.5 top-1/2 -translate-y-1/2">
+          <FloatingInput
+            id="card-cvc"
+            label="CVV / CVC"
+            type="password"
+            inputMode="numeric"
+            autoComplete="cc-csc"
+            maxLength={3}
+            error={attempted && !cvcValid}
+            aria-invalid={attempted && !cvcValid}
+            aria-describedby={attempted && !cvcValid ? "card-cvc-error" : undefined}
+            value={details.cvc}
+            onChange={(event) => onChange("cvc", onlyDigits(event.target.value).slice(0, 3))}
+            grouped
+            trailing={
               <Popover><PopoverTrigger render={<button type="button" aria-label="What is CVV / CVC?" className="flex h-7 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />}><CvcHintMark /></PopoverTrigger><PopoverContent side="top" align="end" className="w-56"><PopoverTitle>What is CVV / CVC?</PopoverTitle><PopoverDescription>The 3-digit security code on the back of your card.</PopoverDescription></PopoverContent></Popover>
-            </span>
-          </div>
+            }
+          />
         </div>
         <div>
           <FloatingInput
             id="card-holder"
             label="Name on card"
-            surface="card"
             autoComplete="off"
             error={attempted && !holderValid}
             aria-invalid={attempted && !holderValid}
@@ -1346,16 +1291,16 @@ export function CardFields({
       {((attempted && !numberValid) || (attempted && !expiryValid) || (attempted && !cvcValid) || (attempted && !holderValid)) && (
         <div className="grid gap-1 px-1">
           {attempted && !numberValid && (
-            <p id="card-number-error" className="type-caption text-danger" role="alert">Check your card number.</p>
+            <p id="card-number-error" className="type-caption-1 text-danger font-normal" role="alert">Check your card number.</p>
           )}
           {attempted && !expiryValid && (
-            <p id="card-expiry-error" className="type-caption text-danger" role="alert">Enter a valid date (MM/YY).</p>
+            <p id="card-expiry-error" className="type-caption-1 text-danger font-normal" role="alert">Enter a valid date (MM/YY).</p>
           )}
           {attempted && !cvcValid && (
-            <p id="card-cvc-error" className="type-caption text-danger" role="alert">Enter the 3-digit code.</p>
+            <p id="card-cvc-error" className="type-caption-1 text-danger font-normal" role="alert">Enter the 3-digit code.</p>
           )}
           {attempted && !holderValid && (
-            <p id="card-holder-error" className="type-caption text-danger" role="alert">Enter the name on your card.</p>
+            <p id="card-holder-error" className="type-caption-1 text-danger font-normal" role="alert">Enter the name on your card.</p>
           )}
         </div>
       )}
@@ -1380,54 +1325,55 @@ export function SavedCardSection({
 
   return (
     <div className="grid gap-2">
-      <div className="flex items-center justify-between">
-        <h3 className="type-section-label">Payment card</h3>
-      </div>
-      <button
+      <div className="grid gap-1">
+        <h3 data-section-label className="type-footnote font-medium text-muted-foreground">Payment card</h3>
+        <button
         type="button"
         onClick={onChangeCard}
         className="flex w-full items-center gap-3 rounded-control border border-hairline bg-surface-1 px-4 py-3 text-left transition-[border-color,background-color,transform] duration-150 hover:border-hairline-strong active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-hairline-strong"
       >
         <PaymentChip>
           {card.brand === "Visa" ? (
-            <PaymentVisa variant="light" size={28} className="shrink-0" aria-hidden="true" />
+            <VisaMark className="h-[11px] w-auto shrink-0" aria-hidden="true" />
           ) : (
-            <PaymentMastercard variant="light" size={23} className="shrink-0" aria-hidden="true" />
+            <MastercardMark className="h-[14px] w-auto shrink-0" aria-hidden="true" />
           )}
         </PaymentChip>
-        <div className="min-w-0 flex-1">
-          <p className="type-body-medium flex min-w-0 items-baseline gap-1.5 text-foreground tabular-nums">
+        <span className="min-w-0 flex-1">
+          <span className="type-callout flex min-w-0 items-baseline gap-1.5 text-foreground tabular-nums font-medium">
             <span className="truncate">{card.brand}</span>
             <span className="shrink-0">•••• {card.last4}</span>
-          </p>
-          <p className="type-caption mt-0.5 truncate tabular-nums">
+          </span>
+          <span className="type-caption-1 mt-0.5 block truncate tabular-nums text-muted-foreground font-normal">
             Exp {card.expiry}
             {card.issuer ? ` · ${card.issuer}` : ""}
-          </p>
-        </div>
-        <span className="inline-flex shrink-0 items-center gap-0.5 text-[13px] font-medium text-primary-text">
+          </span>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-0.5 type-footnote font-medium text-primary-text">
           <span>Change</span>
           <ChevronRight className="size-4" aria-hidden="true" />
         </span>
-      </button>
+        </button>
+      </div>
+      {card.verified ? (
+        <p className="type-caption-1 px-0.5 text-muted-foreground font-normal">
+          Verified card · Your bank may still ask to confirm.
+        </p>
+      ) : (
       <div className="grid gap-1.5">
-        <div className="relative">
-          <FloatingInput
-            id="saved-card-cvc"
-            label="CVV / CVC"
-            surface="card"
-            type="password"
-            inputMode="numeric"
-            autoComplete="cc-csc"
-            maxLength={3}
-            error={attempted && !cvcValid}
-            aria-invalid={attempted && !cvcValid}
-            aria-describedby={attempted && !cvcValid ? "saved-card-cvc-error" : undefined}
-            value={cvc}
-            onChange={(event) => onCvcChange(onlyDigits(event.target.value).slice(0, 3))}
-            inputClassName="pr-13"
-          />
-          <span className="absolute right-2.5 top-1/2 -translate-y-1/2">
+        <FloatingInput
+          id="saved-card-cvc"
+          label="CVV / CVC"
+          type="password"
+          inputMode="numeric"
+          autoComplete="cc-csc"
+          maxLength={3}
+          error={attempted && !cvcValid}
+          aria-invalid={attempted && !cvcValid}
+          aria-describedby={attempted && !cvcValid ? "saved-card-cvc-error" : undefined}
+          value={cvc}
+          onChange={(event) => onCvcChange(onlyDigits(event.target.value).slice(0, 3))}
+          trailing={
             <Popover>
               <PopoverTrigger
                 render={
@@ -1445,14 +1391,15 @@ export function SavedCardSection({
                 <PopoverDescription>The 3-digit security code on the back of your card.</PopoverDescription>
               </PopoverContent>
             </Popover>
-          </span>
-        </div>
+          }
+        />
         {attempted && !cvcValid ? (
-          <p id="saved-card-cvc-error" className="type-caption px-1 text-danger" role="alert">
+          <p id="saved-card-cvc-error" className="type-caption-1 px-1 text-danger font-normal" role="alert">
             Enter the 3-digit code.
           </p>
         ) : null}
       </div>
+      )}
     </div>
   )
 }
@@ -1483,19 +1430,15 @@ export function AmountPicker({
   const label = direction === "withdrawal" ? "Withdrawal amount" : "Deposit amount"
   const effectiveMax = direction === "withdrawal" && feeAwareMax !== undefined ? Math.min(maxAmount, feeAwareMax) : maxAmount
   const presets = getValidAmountPresets(minAmount, effectiveMax)
-  const isDeposit = direction !== "withdrawal"
-  /* Deposit limits live on the label row (right-aligned helper) instead of a
-     centred line under the field; withdrawals keep their hint under the field. */
-  const headerTrailing = isDeposit
-    ? (subline ?? `${formatNumber(minAmount, CASHIER_LOCALE)}–${formatNumber(effectiveMax, CASHIER_LOCALE)} ${currency}`)
-    : undefined
+  /* Limits sit on a helper line under the field (`Min … · Max …`) so they
+     read at the input, not only in the small label-row range. */
   const hintText =
     subline ??
     (direction === "withdrawal"
       ? maxAmount > 0
         ? `Available ${formatMoney(maxAmount, currency, CASHIER_LOCALE)}, minimum ${formatMoney(minAmount, currency, CASHIER_LOCALE)}`
         : "No balance available to withdraw"
-      : `Min ${formatMoney(minAmount, currency, CASHIER_LOCALE)}, max ${formatMoney(maxAmount, currency, CASHIER_LOCALE)}`)
+      : `Min ${formatMoney(minAmount, currency, CASHIER_LOCALE)} · Max ${formatMoney(effectiveMax, currency, CASHIER_LOCALE)}`)
 
   return (
     <div className="grid">
@@ -1503,31 +1446,24 @@ export function AmountPicker({
         <CurrencyAmountField
           id={amountId}
           label={label}
-          labelTrailing={
-            headerTrailing !== undefined ? (
-              <span id={`${amountId}-hint`} className="inline-flex items-center gap-1">
-                {headerTrailing}
-              </span>
-            ) : undefined
-          }
           value={amount}
           currency={currency}
           error={Boolean(error)}
-          variant="plain"
+          flat
           describedBy={error ? `${amountId}-error` : `${amountId}-hint`}
           onChange={onChange}
         />
         {error ? (
-          <p id={`${amountId}-error`} className="type-caption mt-2 px-0.5 text-left text-danger" role="alert">
+          <p id={`${amountId}-error`} className="type-caption-1 mt-2 px-0.5 text-left text-danger font-normal" role="alert">
             {error}
           </p>
-        ) : !isDeposit ? (
-          <div id={`${amountId}-hint`} className="type-caption mt-2 px-0.5 text-left tabular-nums">
+        ) : (
+          <p id={`${amountId}-hint`} className="type-caption-1 mt-2 px-0.5 text-left tabular-nums text-muted-foreground font-normal">
             {hintText}
-          </div>
-        ) : null}
+          </p>
+        )}
       </div>
-      {direction === "withdrawal" && feeAwareMax !== undefined && (feeAwareMax >= minAmount ? <button type="button" onClick={() => onChange(String(Number(feeAwareMax.toFixed(currencyExponent(currency)))))} className="mt-3 justify-self-start rounded text-[12px] font-medium leading-4 text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Use maximum {formatMoney(feeAwareMax, currency, CASHIER_LOCALE)}</button> : <p className="mt-3 text-[12px] leading-4 text-muted-foreground">Your balance does not cover the minimum withdrawal and fee. Add funds to continue.</p>)}
+      {direction === "withdrawal" && feeAwareMax !== undefined && (feeAwareMax >= minAmount ? <button type="button" onClick={() => onChange(String(Number(feeAwareMax.toFixed(currencyExponent(currency)))))} className="mt-3 justify-self-start rounded type-caption-1 font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Use maximum {formatMoney(feeAwareMax, currency, CASHIER_LOCALE)}</button> : <p className="mt-3 type-caption-1 text-muted-foreground">Your balance does not cover the minimum withdrawal and fee. Add funds to continue.</p>)}
       {presets.length > 0 && (
         <div className="mt-2.5">
           <QuickAmounts
@@ -1564,22 +1500,31 @@ export function PayDisclosureLine({
   const bonus = bonusReward ?? 0
   const hasBonus = bonus > 0
   /* The CTA label already carries the amount — this line renders only when it
-     adds information: a fee that changes the total, or an active bonus. */
+     adds information: a fee that changes the total, or an active bonus. The
+     amount is always spelled out ("You pay 100 PLN, plus 100 PLN bonus") so
+     the bonus figure never floats next to an unlabeled total. (Comma +
+     written "plus" — a "· +" separator reads as a bullet colliding with a
+     math sign.) */
   if (!hasFee && !hasBonus) return null
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-center text-[12px] font-medium leading-4 text-muted-foreground tabular-nums">
-      {hasFee ? (
-        <span>
-          You pay <span className="font-semibold text-foreground">{formatCurrency(amountValue + feeAmount, currency)}</span>
-          <span className="px-1 text-text-tertiary" aria-hidden="true">·</span>
-          Fee {formatCurrency(feeAmount, currency)}
-        </span>
-      ) : null}
-      {hasBonus ? (
-        <span className="font-semibold text-[var(--fee-free,var(--success))]">
-          +{formatCurrency(bonus, currency)} {bonusKind === "freebet" ? "Freebet" : "Bonus"}
-        </span>
-      ) : null}
+    <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-center type-caption-1 font-medium text-muted-foreground tabular-nums">
+      <span>
+        You pay <span className="font-semibold text-foreground">{formatCurrency(amountValue + feeAmount, currency)}</span>
+        {hasFee ? (
+          <>
+            <span className="px-1 text-text-tertiary" aria-hidden="true">·</span>
+            Fee {formatCurrency(feeAmount, currency)}
+          </>
+        ) : null}
+        {hasBonus ? (
+          <>
+            <span className="text-text-tertiary" aria-hidden="true">,</span>{" "}
+            <span className="font-semibold text-[var(--fee-free,var(--success))]">
+              plus {formatCurrency(bonus, currency)} {bonusKind === "freebet" ? "Freebet" : "bonus"}
+            </span>
+          </>
+        ) : null}
+      </span>
     </div>
   )
 }
@@ -1627,7 +1572,6 @@ function PayoutCardFields({
         <FloatingInput
           id="payout-card-number"
           label="Card number"
-          surface="card"
           inputMode="numeric"
           autoComplete="off"
           maxLength={19}
@@ -1637,9 +1581,9 @@ function PayoutCardFields({
           value={details.number}
           onChange={(event) => onChange("number", formatCardNumber(event.target.value))}
         />
-        <p id="payout-card-hint" className="type-caption text-muted-foreground">The card must be in your name and verified. We store only the last 4 digits.</p>
+        <p id="payout-card-hint" className="type-caption-1 text-muted-foreground font-normal">The card must be in your name and verified. We store only the last 4 digits.</p>
         {attempted && !numberValid && (
-          <p id="payout-card-number-error" className="type-caption text-danger" role="alert">Check your card number.</p>
+          <p id="payout-card-number-error" className="type-caption-1 text-danger font-normal" role="alert">Check your card number.</p>
         )}
       </div>
     </div>
@@ -1686,13 +1630,12 @@ function AddWithdrawalDestination({
             <FloatingInput
               id="withdrawal-wallet"
               label="Wallet email"
-              surface="card"
               type="email"
               autoComplete="off"
               value={walletEmail}
               onChange={(event) => onWalletEmailChange(event.target.value)}
             />
-            <p className="type-caption px-0.5 text-muted-foreground">Must match the email you used to deposit.</p>
+            <p className="type-caption-1 px-0.5 text-muted-foreground font-normal">Must match the email you used to deposit.</p>
           </div>
         ) : (
           <>
@@ -1708,16 +1651,15 @@ function AddWithdrawalDestination({
             <FloatingInput
               id="withdrawal-iban"
               label="Account number (IBAN)"
-              surface="card"
               autoComplete="off"
               value={iban}
               onChange={(event) => onIbanChange(event.target.value)}
-              inputClassName="font-mono text-[15px] uppercase"
+              inputClassName="font-numeric type-callout uppercase tabular-nums"
             />
           </>
         )}
         {error ? (
-          <p className="px-0.5 text-[12px] leading-4 text-danger" role="alert">
+          <p className="px-0.5 type-caption-1 text-danger" role="alert">
             {error}
           </p>
         ) : null}
@@ -1749,12 +1691,12 @@ export function QuickDepositSection({
   return (
     <section aria-labelledby="recent-deposits-title" className="grid min-w-0 gap-2">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="recent-deposits-title" className="type-section-label">Quick deposit</h2>
+        <h2 id="recent-deposits-title" data-section-label className="type-footnote font-medium text-muted-foreground">Quick deposit</h2>
         {recentDeposits.length > 1 ? (
           <button
             type="button"
             onClick={onOpenAll}
-            className="inline-flex min-h-6 shrink-0 items-center gap-0.5 rounded text-[12px] font-medium leading-4 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-6 shrink-0 items-center gap-0.5 rounded type-caption-1 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             All {recentDeposits.length}
             <ChevronRight className="size-3.5" aria-hidden="true" />
@@ -1762,7 +1704,7 @@ export function QuickDepositSection({
         ) : null}
       </div>
       <div
-        className="-mx-5 mb-[-12px] flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-px-5 px-5 pb-3 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent_100%)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 mb-[-12px] flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-px-4 px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {recentDeposits.map((transaction, tileIndex) => {
           const method = methods.fiat.find(
@@ -1796,20 +1738,20 @@ export function QuickDepositSection({
                 {method.id === "card" ? (
                   <PaymentChip>
                     {transaction.destination?.toLowerCase().includes("master") ? (
-                      <PaymentMastercard variant="light" size={23} className="shrink-0" aria-hidden="true" />
+                      <MastercardMark className="h-[14px] w-auto shrink-0" aria-hidden="true" />
                     ) : (
-                      <PaymentVisa variant="light" size={28} className="shrink-0" aria-hidden="true" />
+                      <VisaMark className="h-[11px] w-auto shrink-0" aria-hidden="true" />
                     )}
                   </PaymentChip>
                 ) : (
                   <MethodMark method={method} />
                 )}
-                <span className="truncate text-[12px] font-medium leading-4 text-muted-foreground tabular-nums">
+                <span className="truncate type-caption-1 font-medium text-muted-foreground tabular-nums">
                   {tileTag}
                 </span>
               </span>
               <span className="flex w-full items-center justify-between gap-1.5 tabular-nums">
-                <span className="truncate text-[15px] font-[var(--weight-semibold)] leading-5 tracking-[-0.006em] text-foreground">
+                <span className="min-w-0 truncate type-callout font-semibold text-foreground">
                   {formatMoney(transaction.amount, transaction.currency, CASHIER_LOCALE)}
                 </span>
                 {tileReward > 0 && (
@@ -1834,13 +1776,9 @@ export function MethodList({ methods: options, label, onSelect, bonusGiftIds }: 
           description={method.detail}
           badge={
             method.badge ? (
-              <span className="inline-flex items-center whitespace-nowrap rounded-full bg-primary/14 px-2.5 py-1 text-[12px] font-semibold leading-3.5 text-primary tabular-nums dark:bg-primary/20">
-                {method.badge}
-              </span>
-            ) : bonusGiftIds?.includes(method.id) ? (
-              <span aria-hidden="true" title="Bonus available" className="inline-flex size-5 items-center justify-center rounded-full bg-success-solid text-white">
-                <Gift className="size-3 stroke-[2.25]" aria-hidden="true" />
-              </span>
+              <MetaBadge tone="info" label={method.badge} />
+            ) : bonusGiftIds ? (
+              bonusGiftIds.includes(method.id) ? <MetaBadge tone="active" /> : <MetaBadge tone="default" />
             ) : undefined
           }
           variant="navigate"
@@ -1872,13 +1810,13 @@ export function BlikOneClickActiveCard({
     <div className={cn("flex items-start gap-3 rounded-card px-4 py-3 ring-1 ring-primary/50", surface)}>
       <SelectionIndicator selected className="mt-0.5" />
       <div className="grid min-w-0 flex-1 gap-1">
-        <p className="type-body-medium text-foreground">BLIK 1-Click active</p>
-        <p className="type-caption">Approve the prompt in your bank app — no code needed.</p>
+        <p className="type-callout text-foreground font-medium">BLIK 1-Click active</p>
+        <p className="type-caption-1 text-muted-foreground font-normal">Approve the prompt in your bank app — no code needed.</p>
         {onUseCodeInstead && (
           <button
             type="button"
             onClick={onUseCodeInstead}
-            className="mt-1.5 inline-flex min-h-6 items-center justify-self-start rounded text-[12px] font-medium leading-4 text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-1.5 inline-flex min-h-6 items-center justify-self-start rounded type-caption-1 font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Use a 6-digit code instead
           </button>
@@ -1922,14 +1860,21 @@ export function ReceiptSummary({
       collapsible
       collapsedLabel={
         <>
-          <span className="shrink-0 text-[12px] font-medium leading-4 text-muted-foreground">Payment summary</span>
-          {hasBonus ? (
-            <span className="truncate font-semibold text-[var(--fee-free,var(--success))]">
-              +{formatCurrency(bonusAmount, currency)} {bonusLabel === "Freebet" ? "Freebet" : "bonus"}
-            </span>
-          ) : null}
-          <span className="ml-auto shrink-0 font-bold text-foreground">
-            {total === null ? "Calculated by provider" : formatCurrency(total, currency)}
+          <span className="shrink-0 type-caption-1 font-medium text-muted-foreground">Payment summary</span>
+          {/* Right group: bonus segment sits with the total (and the chevron
+              after it), not stranded next to the label. */}
+          <span className="ml-auto inline-flex shrink-0 items-center gap-2">
+            {hasBonus ? (
+              /* Collapsed row names the applied bonus credit only; the
+                 deposit/fee/total breakdown lives in the expanded rows. */
+              <span className="font-semibold text-[var(--fee-free,var(--success))]">
+                +{formatCurrency(bonusAmount, currency)} {bonusLabel === "Freebet" ? "Freebet" : "bonus"} applied
+              </span>
+            ) : (
+              <span className="shrink-0 font-bold text-foreground">
+                {total === null ? "Calculated by provider" : formatCurrency(total, currency)}
+              </span>
+            )}
           </span>
         </>
       }
@@ -2040,7 +1985,7 @@ export function MethodDetails({
     !isWithdrawal && dailyDepositLimit !== undefined && remainingDailyLimit !== undefined ? (
       <span className="inline-flex flex-wrap items-center gap-x-1">
         <span>
-          {formatNumber(minAmount, CASHIER_LOCALE)}–{formatNumber(effectiveDepositMax, CASHIER_LOCALE)} {currency}
+          Min {formatMoney(minAmount, currency, CASHIER_LOCALE)} · Max {formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)}
         </span>
         <Popover>
           <PopoverTrigger
@@ -2063,7 +2008,7 @@ export function MethodDetails({
         </Popover>
       </span>
     ) : effectiveDepositMax >= minAmount ? (
-      `${formatNumber(minAmount, CASHIER_LOCALE)}–${formatNumber(effectiveDepositMax, CASHIER_LOCALE)} ${currency}`
+      `Min ${formatMoney(minAmount, currency, CASHIER_LOCALE)} · Max ${formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)}`
     ) : (
       `Daily limit reached (${formatMoney(effectiveDepositMax, currency, CASHIER_LOCALE)} left today)`
     )
@@ -2160,7 +2105,7 @@ export function MethodDetails({
             )
           )}
           {method.flow === "wallet" && (
-            <p className="type-caption px-0.5">
+            <p className="type-caption-1 px-0.5 text-muted-foreground font-normal">
               {method.id === "applepay"
                 ? "Confirm with Face ID, Touch ID, or device passcode on the next step."
                 : method.id === "googlepay"
@@ -2180,7 +2125,7 @@ export function MethodDetails({
                 surface="card"
                 onChange={setBank}
               />
-              <p className="type-caption">
+              <p className="type-caption-1 text-muted-foreground font-normal">
                 {method.id === "p24" ? `You’ll continue to Przelewy24${bank ? ` with ${bank}` : ""} to confirm your ${isWithdrawal ? "withdrawal" : "payment"}.` : `Continue to your bank to confirm your ${isWithdrawal ? "withdrawal" : "payment"}.`}
               </p>
             </div>
@@ -2202,7 +2147,7 @@ export function MethodDetails({
           description={
             saveCardDisabled
               ? "10 saved cards limit reached. Remove a card in Saved cards to save this one."
-              : "Faster deposits next time. CVV still required."
+              : "Save card for faster deposits. You'll only need your CVV."
           }
           checked={Boolean(saveCard)}
           disabled={saveCardDisabled}
@@ -2213,7 +2158,7 @@ export function MethodDetails({
         <ToggleCard
           id="blik-one-click-toggle"
           label="Save BLIK 1-Click"
-          description="Pay without a 6-digit code next time. Confirm once in your bank app."
+          description="One tap next time. Your bank confirms."
           checked={blikOneClick}
           onCheckedChange={onBlikOneClickChange}
         />
@@ -2296,10 +2241,10 @@ export function SegmentedTabs<T extends string>({
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(option.value)}
             className={cn(
-              "relative z-10 h-full min-w-0 truncate rounded-[calc(var(--radius-button,999px)-2px)] bg-transparent px-4 text-[13px] leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "relative z-10 h-full min-w-0 truncate rounded-[calc(var(--radius-button,999px)-2px)] bg-transparent px-4 type-subheadline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               active
                 ? cn("font-semibold", variant === "neutral" ? "text-foreground" : "text-[var(--button-text-primary)]")
-                : "font-medium text-muted-foreground hover:text-foreground",
+                : "font-normal text-muted-foreground hover:text-foreground",
             )}
           >
             {option.label}
@@ -2419,7 +2364,7 @@ function CancelDepositAction({
         variant={variant}
         size={size}
         fullWidth={fullWidth}
-        className={cn(compact && "px-3 text-[13px]", className)}
+        className={cn(compact && "px-3 type-footnote", className)}
         onClick={start}
       >
         {openLabel}
@@ -2450,34 +2395,10 @@ function CancelDepositAction({
         </div>
       }
     >
-      {!error && <p className="type-subhead text-muted-foreground">{body}</p>}
+      {!error && <p className="type-subheadline text-muted-foreground font-normal">{body}</p>}
       {error && <InlineNotice tone="danger" title={errorLabel} className="mt-3" />}
     </CashierSheet>
   </>
-}
-
-type StatusRingTone = "warning" | "success" | "error" | "neutral"
-
-/** 24px tone ring leading status rows: green check, orange clock, red x,
- *  neutral x on surface-3. Shared by the activity rows and the transaction card. */
-function StatusRingGlyph({ tone }: { tone: StatusRingTone }) {
-  const Icon = tone === "success" ? Check : tone === "warning" ? Clock : X
-  const badge =
-    tone === "success"
-      ? "bg-success-solid text-white"
-      : tone === "warning"
-        ? "bg-warning-solid text-white"
-        : tone === "error"
-          ? "bg-danger-solid text-white"
-          : "bg-neutral-solid text-white"
-  return (
-    <span
-      className={cn("flex size-6 shrink-0 items-center justify-center rounded-full", badge)}
-      aria-hidden="true"
-    >
-      <Icon className="size-3.5 stroke-[2.5]" />
-    </span>
-  )
 }
 
 /** MoonPay-style transaction card for the payment-status screen: one surface
@@ -2518,6 +2439,8 @@ export function TransactionTabsCard({
 export function ExtendableStatusBar({
   title,
   subtitle,
+  amountText,
+  statusLabel,
   ringTone,
   timeline,
   cancelable,
@@ -2535,6 +2458,10 @@ export function ExtendableStatusBar({
 }: {
   title: ReactNode
   subtitle?: ReactNode
+  /** Right-column amount (top-right, tabular). Rendered only when provided. */
+  amountText?: string
+  /** Right-column status (bottom-right, under the amount) for pending rows. */
+  statusLabel?: ReactNode
   ringTone: "warning" | "success" | "error" | "neutral"
   timeline: ReactNode
   reference?: string
@@ -2559,7 +2486,16 @@ export function ExtendableStatusBar({
     onExpandChange?.(next)
   }
 
-  const statusGlyph = <StatusRingGlyph tone={ringTone} />
+  // 44×28 status pill matching the payment-chip marks (same slot width and
+  // radius as settled HistoryRow rows), tone surface fill + 16px tone glyph.
+  const statusPill =
+    ringTone === "success"
+      ? { pill: "bg-success-surface", badge: "bg-success-solid", glyph: <Check className="size-3.5 stroke-[2.5] text-white" aria-hidden="true" /> }
+      : ringTone === "error"
+        ? { pill: "bg-danger-surface", badge: "bg-danger-solid", glyph: <X className="size-3.5 stroke-[2.5] text-white" aria-hidden="true" /> }
+        : ringTone === "neutral"
+          ? { pill: "bg-surface-3", badge: "bg-neutral-solid", glyph: <X className="size-3.5 stroke-[2.5] text-white" aria-hidden="true" /> }
+          : { pill: "bg-warning-surface", badge: "bg-warning-solid", glyph: <Clock className="size-3.5 stroke-[2.25] text-white" aria-hidden="true" /> }
 
   return (
     <div
@@ -2577,22 +2513,35 @@ export function ExtendableStatusBar({
           expanded ? "dark:bg-surface-3/45" : "dark:hover:bg-surface-3/30",
         )}
       >
-        <div className="flex items-center justify-between gap-3">
-          <span className="flex min-w-0 items-center gap-3">
-            {statusGlyph}
-            <span className="min-w-0">
-              <span className="type-body-medium block truncate text-foreground tabular-nums">{title}</span>
-              {subtitle ? (
-                <span className="type-subtitle mt-0.5 block truncate">{subtitle}</span>
-              ) : null}
-            </span>
+        <div className="flex items-center gap-3">
+          {/* 44px icon slot (+12px gap, 16px row padding) shared with the settled
+              HistoryRow so every title starts on the same 72px axis (D9 polish);
+              the uniform gap also puts the chevron 12px from the amount block. */}
+          {/* Solid badge docked at the pill's left edge: its center sits on the
+              28px axis shared with the timeline stepper icons below. */}
+          <span className={cn("flex h-7 w-11 shrink-0 items-center rounded-[var(--radius-payment-chip,999px)]", statusPill.pill)} aria-hidden="true">
+            <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full", statusPill.badge)}>{statusPill.glyph}</span>
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-[var(--weight-medium)] text-primary">
-            <span>{expanded ? "Hide" : "View"}</span>
+          <span className="min-w-0 flex-1">
+            <span className="type-subheadline block truncate font-semibold text-foreground">{title}</span>
+            {subtitle ? (
+              <span className="type-caption-1 mt-0.5 block truncate font-normal text-muted-foreground">{subtitle}</span>
+            ) : null}
+          </span>
+          {amountText || statusLabel ? (
+            <span className="flex shrink-0 flex-col items-end gap-0.5">
+              {amountText ? (
+                <span className="type-subheadline font-semibold tabular-nums text-foreground">{amountText}</span>
+              ) : null}
+              {statusLabel}
+            </span>
+          ) : null}
+          <span className="inline-flex shrink-0 items-center">
             <ChevronDown
-              className={cn("size-4 transition-transform duration-150", expanded && "rotate-180")}
+              className={cn("size-4 text-text-tertiary transition-transform duration-150", expanded && "rotate-180")}
               aria-hidden="true"
             />
+            <span className="sr-only">{expanded ? "Hide details" : "Show details"}</span>
           </span>
         </div>
       </button>
@@ -2617,13 +2566,20 @@ export function ExtendableStatusBar({
                     onConfirm={onCancel}
                   />
                 ) : null}
-                {onContactSupport ? (
-                  <SupportButton variant="secondary" size="md" onClick={onContactSupport} />
-                ) : null}
                 {onOpenFull && direction !== "withdrawal" ? (
                   <ActionButton variant="secondary" size="md" onClick={onOpenFull}>
                     View full status
                   </ActionButton>
+                ) : null}
+                {onContactSupport ? (
+                  <button
+                    type="button"
+                    onClick={onContactSupport}
+                    className="mx-auto inline-flex h-9 items-center gap-1.5 type-footnote font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <MessageCircleQuestionMark className="size-4 shrink-0" aria-hidden="true" />
+                    Contact support
+                  </button>
                 ) : null}
               </div>
             ) : null}
@@ -2654,14 +2610,14 @@ export function CopyReference({ reference, copy, className, inline = false }: { 
     {copied ? <Check className="size-4 text-success" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
   </button>
   if (inline) return <span className={cn("flex min-w-0 items-center gap-1", className)}>
-    <span className="type-mono text-foreground">{reference}</span>
+    <span className="type-numeric text-foreground">{reference}</span>
     {button}
     <span role="status" className="sr-only">{copyStatus}</span>
   </span>
   return <div className={cn("grid gap-1", className)}>
-    <span className="text-[12px] leading-4 text-muted-foreground">{copy.reference}</span>
+    <span className="type-caption-1 text-muted-foreground">{copy.reference}</span>
     <span className="flex min-w-0 items-center gap-2">
-      <span className="type-mono min-w-0 flex-1 break-all text-foreground">{reference}</span>
+      <span className="type-numeric min-w-0 flex-1 break-all text-foreground">{reference}</span>
       {button}
     </span>
     <span role="status" className="sr-only">{copyStatus}</span>
@@ -2693,7 +2649,7 @@ function WithdrawalTimeline({
   const currentIndex = completed ? 2 : 1
   const confirmedDetail =
     flow === "card"
-      ? "Released to your card issuer."
+      ? "Released to your bank."
       : flow === "wallet"
         ? "Delivered to your wallet."
         : "Transferred to your bank."
@@ -2724,7 +2680,7 @@ function WithdrawalTimeline({
         ? declineReason === "card"
           ? "This card doesn't support payouts."
           : declineReason === "provider"
-            ? "The payment provider couldn't complete this transfer."
+            ? "We couldn't complete this transfer."
             : "The payout couldn't be completed."
         : expired
           ? "No confirmation received in time."
@@ -2733,7 +2689,7 @@ function WithdrawalTimeline({
             : cancelable
               ? "You can still cancel before it's sent."
               : flow === "card"
-                ? "Waiting for your card issuer to post the funds."
+                ? "Waiting for your bank to post the funds."
                 : flow === "wallet"
                   ? `Transferring${destination ? ` to ${destination}` : " to your wallet"}.`
                   : `Transferring${destination ? ` to ${destination}` : " to your bank"}.`
@@ -2873,7 +2829,7 @@ export function PaymentStatusPanel({
               : copy.failedGenericBody
   const checkingDepositBody =
     method?.flow === "card"
-      ? "Confirming with your card issuer. Please don't pay again yet."
+      ? "Confirming with your bank. Please don't pay again yet."
       : method?.flow === "wallet"
         ? `Confirming with ${providerName}. Please don't pay again yet.`
         : copy.checkingBody
@@ -2984,23 +2940,23 @@ export function PaymentStatusPanel({
           ref={headingRef}
           tabIndex={-1}
           aria-describedby={isBlikCountdown ? "blik-approval-countdown" : undefined}
-          className="mt-3 text-[22px] font-[var(--weight-semibold)] leading-7 tracking-[-0.015em] text-foreground tabular-nums outline-none"
+          className="mt-3 type-title-2 font-bold text-foreground tabular-nums outline-none"
         >
           {heroTitle}
         </h2>
         <div className="mt-1.5 flex min-h-[40px] flex-col items-center justify-start">
           {isBlikCountdown ? (
-            <p id="blik-approval-countdown" className="max-w-[32ch] text-[15px] leading-5 text-muted-foreground">
+            <p id="blik-approval-countdown" className="max-w-[32ch] type-subheadline text-muted-foreground">
               Approve in your bank app ·{" "}
-              <span className="font-[var(--weight-semibold)] text-foreground tabular-nums">{blikCountdownFormatted}</span>
+              <span className="font-semibold text-foreground tabular-nums">{blikCountdownFormatted}</span>
             </p>
           ) : heroDescription ? (
-            <p className="max-w-[32ch] text-[15px] leading-5 text-pretty text-muted-foreground">
+            <p className="max-w-[32ch] type-subheadline text-pretty text-muted-foreground">
               {heroDescription}
             </p>
           ) : null}
           {!isWithdrawal && status === "pending" && notCharged ? (
-            <p className="type-caption mt-1 text-muted-foreground">
+            <p className="type-caption-1 mt-1 text-muted-foreground font-normal">
               {delayed ? "No charge confirmed yet — still checking." : "Not charged yet — updates automatically."}
             </p>
           ) : null}
@@ -3051,6 +3007,7 @@ export function PaymentStatusPanel({
               <SummaryRow
                 label={`${transaction.bonusLabel ?? "Bonus"} added`}
                 value={`+${formatCurrency(transaction.bonusAwarded, currency)}`}
+                positive
               />
             ) : null}
             {status === "success" && transaction?.oneClickSaved ? (
@@ -3206,7 +3163,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
   const [view, setView] = useState<"deposit" | "transactions">(initialView)
   const [historyState, setHistoryState] = useState<"ready" | "loading" | "error">(initialHistoryState)
   const hasInitialTransaction = initialStatus !== "idle"
-  const [transactions, setTransactions] = useState<Transaction[]>(() => initialTransactions ?? (hasInitialTransaction ? [{ id: 1, reference: "TXN-4F82B1C9", createdAt: new Date().toISOString(), method: initialMethod === "card" ? "Card" : "BLIK", amount: initialMethod === "card" ? 50 : 100, fee: 0, currency: "PLN", status: initialStatus as Exclude<PaymentStatus, "idle">, delayed: initialDelayed, chargeState: initialStatus === "success" ? "charged" : initialChargeState, declineReason: initialDeclineReason, cancelable: initialStatus === "pending" && Boolean(onCancelDeposit && onCheckCancelDeposit), expiresAt: initialMethod === "blik" && initialStatus === "pending" ? new Date(Date.now() + BLIK_APPROVAL_WINDOW_MS).toISOString() : undefined }] : []))
+  const [transactions, setTransactions] = useState<Transaction[]>(() => initialTransactions ?? (hasInitialTransaction ? [{ id: 1, reference: "TXN-4F82B1C9", createdAt: new Date().toISOString(), method: initialMethod === "card" ? "Card" : "BLIK", amount: 100, fee: 0, currency: "PLN", status: initialStatus as Exclude<PaymentStatus, "idle">, delayed: initialDelayed, chargeState: initialStatus === "success" ? "charged" : initialChargeState, declineReason: initialDeclineReason, bonusAwarded: initialStatus === "success" && bonusOffer && initialBonusOptedIn && !activeBonus ? (calculateBonusReward(bonusOffer, 100) || undefined) : undefined, bonusLabel: initialStatus === "success" && bonusOffer && initialBonusOptedIn && !activeBonus ? (bonusOffer.kind === "freebet" ? "Freebet" : "Bonus") : undefined, cancelable: initialStatus === "pending" && Boolean(onCancelDeposit && onCheckCancelDeposit), expiresAt: initialMethod === "blik" && initialStatus === "pending" ? new Date(Date.now() + BLIK_APPROVAL_WINDOW_MS).toISOString() : undefined }] : []))
   const transactionsRef = useRef(transactions)
   useEffect(() => { transactionsRef.current = transactions }, [transactions])
   // `initialBalance` is the player's balance when the widget opened. The
@@ -3371,11 +3328,23 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
     openRepeatTransaction && openRepeatMethod && openRepeatAmountValid && openRepeatFeeRate !== undefined
       ? formatMoney(openRepeatParsed + openRepeatFeeAmount, openRepeatTransaction.currency, CASHIER_LOCALE)
       : null
+  /* Repeat deposits on a verified card skip the CVV entry, same rule as the
+     main SavedCardSection — matched by the destination's last 4 digits. */
+  const openRepeatVerifiedCard = Boolean(
+    openRepeatTransaction &&
+      openRepeatMethod?.flow === "card" &&
+      savedCards.some(
+        (card) =>
+          !card.expired &&
+          card.verified &&
+          openRepeatTransaction.destination?.endsWith(card.last4),
+      ),
+  )
   const openRepeatConfirmationReady = Boolean(
     repeatForm &&
       openRepeatMethod &&
       (openRepeatMethod.flow === "card"
-        ? repeatForm.cvc.length === 3
+        ? openRepeatVerifiedCard || repeatForm.cvc.length === 3
         : openRepeatMethod.flow === "blik"
           ? blikOneClickReady || repeatForm.code.length === 6
           : openRepeatMethod.flow === "bank"
@@ -3447,7 +3416,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
   const usingSavedCard = Boolean(activeSavedCard) && !useNewCard
 
   const cardReady = usingSavedCard
-    ? savedCardCvc.length === 3
+    ? Boolean(activeSavedCard?.verified) || savedCardCvc.length === 3
     : passesLuhn(cardDetails.number) &&
       hasValidExpiry(cardDetails.expiry) &&
       cardDetails.cvc.length === 3 &&
@@ -4070,7 +4039,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
         >
           <Clock className="size-3.5 stroke-[2.5]" />
         </span>
-        <span className="min-w-0 truncate text-[12px] leading-5 text-muted-foreground tabular-nums">
+        <span className="min-w-0 truncate type-caption-1 text-muted-foreground tabular-nums">
           <span className="font-medium text-foreground">
             {pendingWithdrawals.length === 1
               ? "1 pending withdrawal"
@@ -4080,7 +4049,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
           {formatMoney(pendingWithdrawalsTotal, currency, CASHIER_LOCALE)}
         </span>
       </span>
-      <span className="inline-flex shrink-0 items-center gap-0.5 text-[13px] font-medium text-primary">
+      <span className="inline-flex shrink-0 items-center gap-0.5 type-footnote font-medium text-primary">
         <span>View</span>
         <ChevronRight className="size-4" aria-hidden="true" />
       </span>
@@ -4092,20 +4061,20 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
       ? calculateBonusReward(bonusOffer, parsedAmount)
       : 0
 
-  /* Summary breakdown label: a first deposit (welcome offer, or a zero balance
-     with no reload offer in play) reads "100% first deposit bonus" — never the
-     reload title. Reload offers keep their own title for returning players. */
+  /* Summary breakdown label: a first deposit (welcome offer, or a zero
+     balance) reads "100% first deposit bonus" — never the reload title.
+     Reload offers keep their own title for returning players (balance > 0). */
   const step2BonusLabel = !bonusOffer
     ? "Bonus"
     : bonusOffer.kind === "freebet"
       ? "Freebet"
-      : bonusOffer.kind === "welcome" || (balance === 0 && bonusOffer.kind !== "reload")
+      : bonusOffer.kind === "welcome" || balance === 0
         ? `${bonusOffer.matchPercent}% first deposit bonus`
         : bonusOffer.title ?? "Bonus"
 
   const inProgressSection = pendingWithdrawals.length > 0 ? (
     <section aria-label="Pending withdrawals" className="grid gap-2">
-      <h2 className="type-section-label">Pending withdrawals</h2>
+      <h2 data-section-label className="type-footnote font-medium text-muted-foreground">Pending withdrawals</h2>
       <div className="grid gap-2">
         {pendingWithdrawals.map((txn) => {
           const amt = formatCurrency(txn.amount, txn.currency)
@@ -4116,15 +4085,10 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
             <ExtendableStatusBar
               key={txn.id}
               mode="home"
-              title={<MoneyText value={amt} size="card" />}
-              subtitle={
-                <>
-                  {destLabel ? <span>To {destLabel} · </span> : null}
-                  <span className="font-medium text-warning">
-                    {statusLabel}
-                  </span>
-                </>
-              }
+              title={`Withdrawal · ${destLabel}`}
+              subtitle={historyWhen(txn.createdAt)}
+              amountText={`\u2212${amt}`}
+              statusLabel={<span className="type-caption-1 font-medium text-warning">{statusLabel}</span>}
               ringTone="warning"
               reference={txn.reference}
               cancelable={txn.status === "pending" && Boolean(txn.cancelable)}
@@ -4155,7 +4119,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
   const dailyLimitBlockedAlert = dailyLimitBlocked ? (
     <div
       role="status"
-      className="type-caption flex items-center gap-2 rounded-control border border-warning/20 bg-warning-surface px-3 py-2 text-warning"
+      className="type-caption-1 flex items-center gap-2 rounded-control border border-warning/20 bg-warning-surface px-3 py-2 text-warning font-normal"
     >
       <Info className="size-3.5 shrink-0 text-warning" aria-hidden="true" />
       <span className="min-w-0 tabular-nums">
@@ -4185,7 +4149,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
   if (!isOpen) {
     return (
       <main lang="en-GB" className="flex min-h-svh flex-col items-center justify-center gap-4 bg-muted/40 px-4 text-foreground">
-        <h1 className="text-lg font-semibold">Game</h1>
+        <h1 className="type-headline font-semibold">Game</h1>
         <Button type="button" onClick={() => setIsOpen(true)} className="bg-primary text-primary-foreground hover:bg-primary/90">Open payment methods</Button>
       </main>
     )
@@ -4208,7 +4172,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
           onClick={() => setBalanceVisible((visible) => !visible)}
           aria-label={balanceVisible ? "Hide balance" : "Show balance"}
           aria-pressed={!balanceVisible}
-          className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-medium leading-4 text-muted-foreground transition-colors hover:bg-foreground/[0.04] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 type-caption-1 font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.04] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           <span>Balance</span>
           {balanceVisible ? (
@@ -4220,7 +4184,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
         {balanceVisible ? (
           <MoneyText value={formatCurrency(balance, currency)} size="hero" className="max-w-full" />
         ) : (
-          <span className="type-money-lg tracking-[0.06em] text-money-secondary" aria-label="Balance hidden">
+          <span className="type-large-title text-money-secondary font-bold" aria-label="Balance hidden">
             ••••
           </span>
         )}
@@ -4242,7 +4206,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
             paymentStatus === "idle" &&
             selectedMethod.id !== "card" &&
             selectedMethod.id !== "bank-transfer" ? (
-              <MethodMark method={selectedMethod} />
+              <MethodMark method={selectedMethod} bare />
             ) : undefined
           }
           seamless={isHomeHub && !headerScrolled}
@@ -4259,9 +4223,14 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
           className={headerScrolled ? "shadow-[var(--shadow-scrim)]" : undefined}
           leading={
             view === "deposit" && !selectedMethod && paymentStatus === "idle" ? (
-              <IconButton label="Transaction history" onClick={() => { resetScrollFlags(); setDetailTransaction(null); setView("transactions") }}>
-                <History className="size-[15px]" aria-hidden="true" />
-              </IconButton>
+              <span className="relative inline-flex">
+                <IconButton label="Transaction history" onClick={() => { resetScrollFlags(); setDetailTransaction(null); setView("transactions") }}>
+                  <History className="size-[15px]" aria-hidden="true" />
+                </IconButton>
+                {transactions.some((transaction) => transaction.status === "pending" || transaction.status === "unknown") ? (
+                  <span aria-hidden="true" className="pointer-events-none absolute -right-0.5 -top-0.5 size-1.5 rounded-full bg-warning-solid ring-[1.5px] ring-background" />
+                ) : null}
+              </span>
             ) : undefined
           }
         />
@@ -4275,7 +4244,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
 
         <div className="flex min-h-0 flex-1 flex-col">
           {view === "transactions" ? (
-            <div onScroll={onContentScroll} className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-5 py-4">
+            <div onScroll={onContentScroll} className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 py-4">
               <TransactionHistory
                 transactions={transactions}
                 historyState={historyState}
@@ -4291,7 +4260,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
               />
             </div>
           ) : emptyWithdrawal ? (
-            <div onScroll={onContentScroll} className={cn("flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-5", isHomeHub ? "pb-5 pt-5" : "py-4")}>
+            <div onScroll={onContentScroll} className={cn("flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-4", isHomeHub ? "pb-4 pt-4" : "py-4")}>
               <div className="mx-auto flex min-h-full w-full max-w-[440px] flex-col gap-8">
                 {heroSection}
                 {inProgressSection}
@@ -4310,7 +4279,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
             </div>
           ) : selectedMethod ? (
             paymentStatus !== "idle" ? (
-              <div onScroll={onContentScroll} className="cashier-push flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-5 pb-4">
+              <div onScroll={onContentScroll} className="cashier-push flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 pb-4">
                   {bankRedirectPhase === "active" ? (
                     /* Transient handoff — auto margins center it without relying on percentage heights. */
                     <div className="m-auto w-full max-w-[440px]">
@@ -4383,7 +4352,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                 />
               </div>
             ) : (
-              <div onScroll={onContentScroll} className="cashier-push flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-5 pb-4">
+              <div onScroll={onContentScroll} className="cashier-push flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 pb-4">
                 <div className="mx-auto grid w-full max-w-[440px] gap-4">
                   {dailyLimitBlockedAlert}
                   {isPlTempAccount && (
@@ -4438,7 +4407,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                     bonusSlot={
                       bonusOffer && !activeBonus ? (
                         <WelcomeBonusOffer
-                          variant="compact"
+                          variant="mini"
                           offer={bonusOffer}
                           optedIn={bonusOptedIn}
                           depositAmount={parsedAmount}
@@ -4495,7 +4464,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
             <div
               onScroll={onContentScroll}
               className={cn(
-                "flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-5",
+                "flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-4",
                 isHomeHub ? "pt-5" : "py-4",
               )}
             >
@@ -4571,7 +4540,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
 
                           return (
                             <section aria-labelledby="withdrawal-to-title" className="grid gap-2">
-                              <h2 id="withdrawal-to-title" className="type-section-label">
+                              <h2 id="withdrawal-to-title" data-section-label className="type-footnote font-medium text-muted-foreground">
                                 Withdraw to
                               </h2>
                               <div className="grid gap-2">
@@ -4581,9 +4550,9 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                                     icon={
                                       <PaymentChip>
                                         {primaryCardDestination?.title.toLowerCase().includes("master") ? (
-                                          <PaymentMastercard variant="light" size={23} className="shrink-0" aria-hidden="true" />
+                                          <MastercardMark className="h-[14px] w-auto shrink-0" aria-hidden="true" />
                                         ) : primaryCardDestination?.title.toLowerCase().includes("visa") ? (
-                                          <PaymentVisa variant="light" size={28} className="shrink-0" aria-hidden="true" />
+                                          <VisaMark className="h-[11px] w-auto shrink-0" aria-hidden="true" />
                                         ) : (
                                           <CardSchemesMark />
                                         )}
@@ -4593,9 +4562,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                                     description={formatCompactEta(cardWithdrawalMethod.eta, cardWithdrawalMethod.detail) || "1–2 days"}
                                     badge={
                                       eligibleCardDestinations.length > 1 ? (
-                                        <span className="inline-flex items-center whitespace-nowrap rounded-full bg-primary/14 px-2.5 py-1 text-[12px] font-semibold leading-3.5 text-primary tabular-nums dark:bg-primary/20">
-                                          {eligibleCardDestinations.length} saved cards
-                                        </span>
+                                        <MetaBadge tone="info" label={`${eligibleCardDestinations.length} saved cards`} />
                                       ) : undefined
                                     }
                                     onClick={() => selectMethod(cardWithdrawalMethod.id)}
@@ -4693,7 +4660,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                             {dailyLimitBlockedAlert}
                             {popularGroup ? (
                               <section key={popularGroup.id} aria-labelledby={`fiat-group-${popularGroup.id}`} className="grid gap-2">
-                                <h2 id={`fiat-group-${popularGroup.id}`} className="type-section-label">
+                                <h2 id={`fiat-group-${popularGroup.id}`} data-section-label className="type-footnote font-medium text-muted-foreground">
                                   {`Popular in ${regionNames[region]}`}
                                 </h2>
                                 <MethodList
@@ -4751,7 +4718,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
             resolveAction !== null ||
             (statusScreen && Boolean(activeTxn) && paymentStatus === "pending")) &&
           (selected !== null || paymentStatus !== "idle") && (
-          <div className={cn("relative z-10 shrink-0 border-t border-hairline bg-background/85 px-5 pt-3 backdrop-blur-xl", paymentStatus === "idle" && selectedMethod ? "pb-5" : "pb-6")}>
+          <div className={cn("relative z-10 shrink-0 border-t border-hairline bg-background/85 px-4 pt-3 backdrop-blur-xl", paymentStatus === "idle" && selectedMethod ? "pb-5" : "pb-6")}>
             <div className={cn("mx-auto grid w-full max-w-[440px]", paymentStatus === "idle" && mode === "deposit" ? "gap-0" : "gap-2.5")}>
               {paymentStatus === "idle" && mode === "deposit" && selectedMethod && amountValid && (feeRate === undefined || estimatedFee > 0 || step2BonusReward > 0) && (
                 <div className="mb-3">
@@ -4837,7 +4804,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                   <button
                     type="button"
                     onClick={() => triggerSupport({ kind: "fiat", transaction: activeTxn })}
-                    className="inline-flex min-h-6 items-center justify-center justify-self-center rounded px-1.5 py-1 text-[13px] font-[var(--weight-medium)] leading-4 text-primary-text transition-opacity hover:opacity-80 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex min-h-6 items-center justify-center justify-self-center rounded px-1.5 py-1 type-footnote font-medium text-primary-text transition-opacity hover:opacity-80 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {copy.contactSupport}
                   </button>
@@ -4859,7 +4826,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                         <button
                           type="button"
                           onClick={statusTertiary.run}
-                          className="inline-flex min-h-6 items-center justify-center justify-self-center rounded px-1.5 py-1 text-[13px] font-[var(--weight-medium)] leading-4 text-primary-text transition-opacity hover:opacity-80 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="inline-flex min-h-6 items-center justify-center justify-self-center rounded px-1.5 py-1 type-footnote font-medium text-primary-text transition-opacity hover:opacity-80 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           {statusTertiary.label}
                         </button>
@@ -4897,15 +4864,15 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                 {openRepeatMethod.id === "card" ? (
                   <PaymentChip>
                     {openRepeatTransaction.destination?.toLowerCase().includes("master") ? (
-                      <PaymentMastercard variant="light" size={23} className="shrink-0" aria-hidden="true" />
+                      <MastercardMark className="h-[14px] w-auto shrink-0" aria-hidden="true" />
                     ) : (
-                      <PaymentVisa variant="light" size={28} className="shrink-0" aria-hidden="true" />
+                      <VisaMark className="h-[11px] w-auto shrink-0" aria-hidden="true" />
                     )}
                   </PaymentChip>
                 ) : (
                   <MethodMark method={openRepeatMethod} />
                 )}
-                <span className="truncate text-[13px] font-medium leading-4 tabular-nums text-muted-foreground">
+                <span className="truncate type-footnote font-medium tabular-nums text-muted-foreground">
                   {openRepeatMethod.id === "card" && openRepeatTransaction.destination
                     ? openRepeatTransaction.destination.replace(/^(Visa|Mastercard)\s+/i, "")
                     : openRepeatMethod.name}
@@ -4954,54 +4921,53 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                     <CurrencyAmountField
                       id={`repeat-amount-${openRepeatTransaction.id}`}
                       label="Deposit amount"
-                      labelTrailing={
-                        <span id={`repeat-amount-hint-${openRepeatTransaction.id}`} className="inline-flex items-center gap-1">
-                          {dailyDepositLimit !== undefined && remainingDailyLimit !== undefined ? (
-                            <>
-                              <span>
-                                {formatNumber(openRepeatLimits.min, CASHIER_LOCALE)}–{formatNumber(openRepeatEffectiveMax, CASHIER_LOCALE)} {openRepeatTransaction.currency}
-                              </span>
-                              <Popover>
-                                <PopoverTrigger
-                                  render={
-                                    <button
-                                      type="button"
-                                      aria-label="Daily deposit limit details"
-                                      className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                    />
-                                  }
-                                >
-                                  <Info className="size-3" aria-hidden="true" />
-                                </PopoverTrigger>
-                                <PopoverContent side="bottom" className="w-60">
-                                  <PopoverTitle>Daily deposit limit</PopoverTitle>
-                                  <PopoverDescription>
-                                    Your daily responsible play limit resets at midnight. You have {formatMoney(remainingDailyLimit, openRepeatTransaction.currency, CASHIER_LOCALE)} remaining out of {formatMoney(dailyDepositLimit, openRepeatTransaction.currency, CASHIER_LOCALE)} today.
-                                  </PopoverDescription>
-                                </PopoverContent>
-                              </Popover>
-                            </>
-                          ) : openRepeatEffectiveMax >= openRepeatLimits.min ? (
-                            `${formatNumber(openRepeatLimits.min, CASHIER_LOCALE)}–${formatNumber(openRepeatEffectiveMax, CASHIER_LOCALE)} ${openRepeatTransaction.currency}`
-                          ) : (
-                            `Daily limit reached (${formatMoney(openRepeatEffectiveMax, openRepeatTransaction.currency, CASHIER_LOCALE)} left today)`
-                          )}
-                        </span>
-                      }
                       value={repeatForm.amount}
                       currency={openRepeatTransaction.currency}
                       error={openRepeatOutOfRange || (repeatForm.attempted && !openRepeatAmountValid)}
-                      variant="plain"
+                      flat
                       describedBy={openRepeatOutOfRange ? `repeat-amount-error-${openRepeatTransaction.id}` : `repeat-amount-hint-${openRepeatTransaction.id}`}
                       onChange={(nextAmount) => setRepeatForm({ ...repeatForm, amount: nextAmount })}
                     />
                     {openRepeatOutOfRange ? (
-                      <p id={`repeat-amount-error-${openRepeatTransaction.id}`} className="type-caption mt-2 px-0.5 text-left text-danger" role="alert">
+                      <p id={`repeat-amount-error-${openRepeatTransaction.id}`} className="type-caption-1 mt-2 px-0.5 text-left text-danger font-normal" role="alert">
                         {openRepeatExceedsDailyLimit
                           ? `Exceeds your daily deposit limit (${formatMoney(remainingDailyLimit!, openRepeatTransaction.currency, CASHIER_LOCALE)} remaining today).`
                           : `Enter an amount between ${formatMoney(openRepeatLimits.min, openRepeatTransaction.currency, CASHIER_LOCALE)} and ${formatMoney(openRepeatEffectiveMax, openRepeatTransaction.currency, CASHIER_LOCALE)}.`}
                       </p>
-                    ) : null}
+                    ) : (
+                      <p id={`repeat-amount-hint-${openRepeatTransaction.id}`} className="type-caption-1 mt-2 px-0.5 tabular-nums text-muted-foreground font-normal">
+                        {dailyDepositLimit !== undefined && remainingDailyLimit !== undefined ? (
+                          <span className="inline-flex flex-wrap items-center gap-x-1">
+                            <span>
+                              Min {formatMoney(openRepeatLimits.min, openRepeatTransaction.currency, CASHIER_LOCALE)} · Max {formatMoney(openRepeatEffectiveMax, openRepeatTransaction.currency, CASHIER_LOCALE)}
+                            </span>
+                            <Popover>
+                              <PopoverTrigger
+                                render={
+                                  <button
+                                    type="button"
+                                    aria-label="Daily deposit limit details"
+                                    className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                  />
+                                }
+                              >
+                                <Info className="size-3" aria-hidden="true" />
+                              </PopoverTrigger>
+                              <PopoverContent side="bottom" className="w-60">
+                                <PopoverTitle>Daily deposit limit</PopoverTitle>
+                                <PopoverDescription>
+                                  Your daily responsible play limit resets at midnight. You have {formatMoney(remainingDailyLimit, openRepeatTransaction.currency, CASHIER_LOCALE)} remaining out of {formatMoney(dailyDepositLimit, openRepeatTransaction.currency, CASHIER_LOCALE)} today.
+                                </PopoverDescription>
+                              </PopoverContent>
+                            </Popover>
+                          </span>
+                        ) : openRepeatEffectiveMax >= openRepeatLimits.min ? (
+                          `Min ${formatMoney(openRepeatLimits.min, openRepeatTransaction.currency, CASHIER_LOCALE)} · Max ${formatMoney(openRepeatEffectiveMax, openRepeatTransaction.currency, CASHIER_LOCALE)}`
+                        ) : (
+                          `Daily limit reached (${formatMoney(openRepeatEffectiveMax, openRepeatTransaction.currency, CASHIER_LOCALE)} left today)`
+                        )}
+                      </p>
+                    )}
                   </div>
                 {openRepeatPresets.length > 0 && (
                   <QuickAmounts
@@ -5041,7 +5007,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                       onChange={(code) => setRepeatForm({ ...repeatForm, code })}
                     />
                     {repeatForm.attempted && repeatForm.code.length !== 6 ? (
-                      <p id={`repeat-code-hint-${openRepeatTransaction.id}`} className="type-caption px-0.5 text-danger" role="alert">
+                      <p id={`repeat-code-hint-${openRepeatTransaction.id}`} className="type-caption-1 px-0.5 text-danger font-normal" role="alert">
                         Enter the 6-digit code.
                       </p>
                     ) : null}
@@ -5049,26 +5015,26 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                 )
               )}
 
-              {openRepeatMethod.flow === "card" && (
+              {openRepeatMethod.flow === "card" && openRepeatVerifiedCard ? (
+                <p className="type-caption-1 px-0.5 text-muted-foreground font-normal">
+                  Verified card · Your bank may still ask to confirm.
+                </p>
+              ) : openRepeatMethod.flow === "card" ? (
                 <div className="grid gap-1.5">
-                  <div className="relative">
-                    <FloatingInput
-                      id={`repeat-cvc-${openRepeatTransaction.id}`}
-                      label="CVV / CVC"
-                      type="password"
-                      inputMode="numeric"
-                      autoComplete="cc-csc"
-                      maxLength={3}
-                      data-autofocus=""
-                      surface="card"
-                      error={repeatForm.attempted && repeatForm.cvc.length !== 3}
-                      aria-invalid={repeatForm.attempted && repeatForm.cvc.length !== 3}
-                      aria-describedby={repeatForm.attempted && repeatForm.cvc.length !== 3 ? `repeat-cvc-error-${openRepeatTransaction.id}` : undefined}
-                      value={repeatForm.cvc}
-                      onChange={(event) => setRepeatForm({ ...repeatForm, cvc: onlyDigits(event.target.value).slice(0, 3) })}
-                      inputClassName="pr-13"
-                    />
-                    <span className="absolute right-2.5 top-1/2 -translate-y-1/2">
+                  <FloatingInput
+                    id={`repeat-cvc-${openRepeatTransaction.id}`}
+                    label="CVV / CVC"
+                    type="password"
+                    inputMode="numeric"
+                    autoComplete="cc-csc"
+                    maxLength={3}
+                    data-autofocus=""
+                    error={repeatForm.attempted && repeatForm.cvc.length !== 3}
+                    aria-invalid={repeatForm.attempted && repeatForm.cvc.length !== 3}
+                    aria-describedby={repeatForm.attempted && repeatForm.cvc.length !== 3 ? `repeat-cvc-error-${openRepeatTransaction.id}` : undefined}
+                    value={repeatForm.cvc}
+                    onChange={(event) => setRepeatForm({ ...repeatForm, cvc: onlyDigits(event.target.value).slice(0, 3) })}
+                    trailing={
                       <Popover>
                         <PopoverTrigger render={<button type="button" aria-label="What is CVV / CVC?" className="flex h-7 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />}>
                           <CvcHintMark />
@@ -5078,15 +5044,15 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                           <PopoverDescription>The 3-digit security code on the back of your card.</PopoverDescription>
                         </PopoverContent>
                       </Popover>
-                    </span>
-                  </div>
+                    }
+                  />
                   {repeatForm.attempted && repeatForm.cvc.length !== 3 && (
-                    <p id={`repeat-cvc-error-${openRepeatTransaction.id}`} className="type-caption px-1 text-danger" role="alert">
+                    <p id={`repeat-cvc-error-${openRepeatTransaction.id}`} className="type-caption-1 px-1 text-danger font-normal" role="alert">
                       Enter the 3-digit code.
                     </p>
                   )}
                 </div>
-              )}
+              ) : null}
 
               {openRepeatMethod.flow === "bank" && (
                 <div className="grid gap-1.5">
@@ -5102,7 +5068,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                     error={repeatForm.attempted && !repeatForm.bank}
                   />
                   {repeatForm.attempted && !repeatForm.bank && (
-                    <p className="type-caption text-danger" role="alert">Choose your bank.</p>
+                    <p className="type-caption-1 text-danger font-normal" role="alert">Choose your bank.</p>
                   )}
                 </div>
               )}
@@ -5132,10 +5098,10 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
           {supportSent ? (
             <div className="grid place-items-center gap-2 rounded-card bg-surface-2 p-5 text-center">
               <StatusBadge compact tone="success" />
-              <p className="type-body-medium text-foreground">Live chat opened</p>
+              <p className="type-callout text-foreground font-medium">Live chat opened</p>
               {supportContext?.kind === "fiat" && (
-                <p className="type-caption text-muted-foreground">
-                  Transaction ID <span className="type-mono text-foreground">{supportContext.transaction.reference}</span> is attached for our payments team.
+                <p className="type-caption-1 text-muted-foreground font-normal">
+                  Transaction ID <span className="type-numeric text-foreground">{supportContext.transaction.reference}</span> is attached for our payments team.
                 </p>
               )}
             </div>
@@ -5143,7 +5109,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
             <div className="grid gap-4">
               {supportContext?.kind === "fiat" ? (
                 <SummaryList>
-                  <SummaryRow label="Transaction ID" value={<span className="type-mono">{supportContext.transaction.reference}</span>} />
+                  <SummaryRow label="Transaction ID" value={<span className="type-numeric">{supportContext.transaction.reference}</span>} />
                   <SummaryRow label="Amount" value={formatCurrency(supportContext.transaction.amount, supportContext.transaction.currency)} />
                   <SummaryRow label="Method" value={supportContext.transaction.method} />
                   <SummaryRow
@@ -5266,23 +5232,23 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                     {isCard ? (
                       <PaymentChip>
                         {transaction.destination?.toLowerCase().includes("master") ? (
-                          <PaymentMastercard variant="light" size={23} className="shrink-0" aria-hidden="true" />
+                          <MastercardMark className="h-[14px] w-auto shrink-0" aria-hidden="true" />
                         ) : (
-                          <PaymentVisa variant="light" size={28} className="shrink-0" aria-hidden="true" />
+                          <VisaMark className="h-[11px] w-auto shrink-0" aria-hidden="true" />
                         )}
                       </PaymentChip>
                     ) : (
                       <MethodMark method={method} />
                     )}
                     <span className="min-w-0 flex-1">
-                      <span className="type-body-medium block truncate text-foreground">
+                      <span className="type-callout block truncate text-foreground font-medium">
                         {title}
                       </span>
-                      <span className="type-caption mt-0.5 block tabular-nums">
+                      <span className="type-caption-1 mt-0.5 block tabular-nums text-muted-foreground font-normal">
                         {index === 0 ? `Last used · ${dateLabel}` : dateLabel}
                       </span>
                     </span>
-                    <span className="type-body-medium shrink-0 font-semibold tabular-nums text-foreground">
+                    <span className="type-callout shrink-0 font-semibold tabular-nums text-foreground">
                       {formatMoney(transaction.amount, transaction.currency, CASHIER_LOCALE)}
                     </span>
                     <ChevronRight className="size-4 shrink-0 text-text-tertiary" aria-hidden="true" />
@@ -5307,7 +5273,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                 >
                   <ChevronLeft className="size-[15px]" aria-hidden="true" />
                 </IconButton>
-                <h2 className="type-title truncate">Manage cards</h2>
+                <h2 className="type-title-3 truncate font-semibold">Manage cards</h2>
               </div>
             ) : undefined
           }
@@ -5360,9 +5326,9 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
             const renderCardChip = (brand: SavedCard["brand"]) => (
               <PaymentChip>
                 {brand === "Visa" ? (
-                  <PaymentVisa variant="light" size={28} className="shrink-0" aria-hidden="true" />
+                  <VisaMark className="h-[11px] w-auto shrink-0" aria-hidden="true" />
                 ) : (
-                  <PaymentMastercard variant="light" size={23} className="shrink-0" aria-hidden="true" />
+                  <MastercardMark className="h-[14px] w-auto shrink-0" aria-hidden="true" />
                 )}
               </PaymentChip>
             )
@@ -5410,10 +5376,10 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                       {renderCardChip(card.brand)}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="type-body-medium block truncate text-foreground tabular-nums">
+                      <span className="type-callout block truncate text-foreground tabular-nums font-medium">
                         {isPendingRemove ? `Remove ${card.brand} •••• ${card.last4}?` : `${card.brand} •••• ${card.last4}`}
                       </span>
-                      <span className="type-subtitle mt-0.5 block truncate tabular-nums">
+                      <span className="type-footnote mt-0.5 block truncate tabular-nums text-muted-foreground font-normal">
                         {getCardDescription(card)}
                       </span>
                     </span>
@@ -5484,7 +5450,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
 
                 {expiredSavedCards.length > 0 ? (
                   <div className={cn("grid gap-2", activeValidSavedCards.length > 0 && "mt-1")}>
-                    <p className="type-section-label">Expired</p>
+                    <p data-section-label className="type-footnote font-medium text-muted-foreground">Expired</p>
                     {expiredSavedCards.map((card) =>
                       editingSavedCards ? (
                         renderManageCardRow(card)
@@ -5498,14 +5464,14 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                             {renderCardChip(card.brand)}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="type-body-medium block text-foreground tabular-nums">
+                            <span className="type-callout block text-foreground tabular-nums font-medium">
                               {card.brand} •••• {card.last4}
                             </span>
-                            <span className="type-subtitle mt-0.5 block truncate tabular-nums">
+                            <span className="type-footnote mt-0.5 block truncate tabular-nums text-muted-foreground font-normal">
                               {getCardDescription(card)}
                             </span>
                           </span>
-                          <span className="shrink-0 text-[12px] font-medium text-danger">
+                          <span className="shrink-0 type-caption-1 font-medium text-danger">
                             Expired
                           </span>
                         </div>

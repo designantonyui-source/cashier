@@ -11,15 +11,14 @@
 /* 1. NovaBet (Default) — Modern Sportsbook / Consumer Violet                 */
 /* ========================================================================== */
 [data-brand="novabet"] {
-  --brand-font-display: "Geist Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --brand-font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: var(--brand-font-display);
-  --font-sans: var(--brand-font-sans);
-  --brand-radius-sheet: 24px;
-  --brand-radius-card: 16px;
-  --brand-radius-control: 16px;
-  --brand-radius-chip: 8px;
-  --brand-radius-badge: 6px;
+  --brand-font-body: var(--family-geist);
+  --brand-font-display: var(--family-geist);
+  --brand-font-mono: var(--family-mono);
+  --brand-radius-sheet: var(--radius-24);
+  --brand-radius-card: var(--radius-16);
+  --brand-radius-control: var(--radius-16);
+  --brand-radius-chip: var(--radius-8);
+  --brand-radius-badge: var(--radius-6);
   --radius-sheet: var(--brand-radius-sheet);
   --radius-card: var(--brand-radius-card);
   --radius-control: var(--brand-radius-control);
@@ -37,15 +36,14 @@
 /* 3. VoltPlay — Esports / High-Energy Gaming (Acid Lime + AA Dark Ink, Pill UI) */
 /* ========================================================================== */
 [data-brand="voltplay"] {
-  --brand-font-display: "Chakra Petch", "Space Grotesk", sans-serif;
-  --brand-font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: var(--brand-font-display);
-  --font-sans: var(--brand-font-sans);
-  --brand-radius-sheet: 28px;
-  --brand-radius-card: 20px;
-  --brand-radius-control: 16px;
-  --brand-radius-chip: 10px;
-  --brand-radius-badge: 999px;
+  --brand-font-body: var(--family-space-grotesk);
+  --brand-font-display: var(--family-chakra-petch);
+  --brand-font-mono: var(--family-mono);
+  --brand-radius-sheet: var(--radius-28);
+  --brand-radius-card: var(--radius-20);
+  --brand-radius-control: var(--radius-16);
+  --brand-radius-chip: var(--radius-10);
+  --brand-radius-badge: var(--radius-999);
   --radius-sheet: var(--brand-radius-sheet);
   --radius-card: var(--brand-radius-card);
   --radius-control: var(--brand-radius-control);
@@ -53,22 +51,22 @@
   --radius-badge: var(--brand-radius-badge);
   --radius-button: 999px;
   --brand-promo-border: linear-gradient(135deg, rgba(163, 230, 53, 0.65) 0%, rgba(34, 211, 238, 0.45) 100%);
-  --brand-promo-gradient: linear-gradient(90deg, #a3e635 0%, #4ade80 100%);
-  --brand-promo-text: #090d04;
+  --brand-promo-gradient: linear-gradient(90deg, var(--lime-400) 0%, #4ade80 100%);
+  --brand-promo-text: var(--lime-1000);
   --brand-promo-plus: #14532d;
-  --brand-gift-start: #bef264;
-  --brand-gift-mid: #a3e635;
+  --brand-gift-start: var(--lime-300);
+  --brand-gift-mid: var(--lime-400);
   --brand-gift-end: #16a34a;
 }
 
 [data-brand="voltplay"].cashier-ds,
 .dark [data-brand="voltplay"].cashier-ds {
   --background: #090b08;
-  --foreground: #f4f7f2;
+  --foreground: var(--sage-50);
   --card: #121611;
-  --card-foreground: #f4f7f2;
+  --card-foreground: var(--sage-50);
   --popover: #1a2018;
-  --popover-foreground: #f4f7f2;
+  --popover-foreground: var(--sage-50);
 
   --surface-1: #121611;
   --surface-2: #1a2018;
@@ -76,82 +74,82 @@
   --hairline: rgb(220 232 214 / 0.08);
   --hairline-strong: rgb(220 232 214 / 0.14);
 
-  --muted-foreground: #9ca896;
-  --text-tertiary: #6b7866;
+  --muted-foreground: var(--sage-400);
+  --text-tertiary: var(--sage-600);
   --money-secondary: var(--muted-foreground);
 
-  --primary: #a3e635;
-  --primary-text: #bef264;
-  --primary-foreground: #090d04;
-  --accent-hover: #bef264;
-  --accent-pressed: #84cc16;
+  --primary: var(--lime-400);
+  --primary-text: var(--lime-300);
+  --primary-foreground: var(--lime-1000);
+  --accent-hover: var(--lime-300);
+  --accent-pressed: var(--lime-500);
   --accent-soft: rgb(163 230 53 / 0.16);
-  --ring: #a3e635;
+  --ring: var(--lime-400);
 
-  --button-bg-primary: #a3e635;
-  --button-bg-primary-hover: #bef264;
-  --button-text-primary: #090d04;
+  --button-bg-primary: var(--lime-400);
+  --button-bg-primary-hover: var(--lime-300);
+  --button-text-primary: var(--lime-1000);
   --button-bg-secondary: #1f271c;
   --button-bg-secondary-hover: #293425;
-  --button-text-secondary: #ecf3e8;
+  --button-text-secondary: var(--sage-100);
   --button-bg-disabled: #1c221a;
 }
 
 [data-brand="voltplay"].cashier-paper {
   --background: #fafafa;
-  --foreground: #11160d;
+  --foreground: var(--olive-950);
   --card: #ffffff;
-  --card-foreground: #11160d;
+  --card-foreground: var(--olive-950);
   --popover: #ffffff;
-  --popover-foreground: #11160d;
+  --popover-foreground: var(--olive-950);
 
   --surface-1: #ffffff;
-  --surface-2: #f1f5ec;
-  --surface-3: #e3ebd9;
+  --surface-2: var(--olive-50);
+  --surface-3: var(--olive-200);
   --hairline: rgb(17 22 13 / 0.08);
   --hairline-strong: rgb(17 22 13 / 0.16);
 
-  --muted-foreground: #526149;
-  --text-tertiary: #87967d;
+  --muted-foreground: var(--sage-700);
+  --text-tertiary: var(--sage-500);
   --money-secondary: var(--text-tertiary);
 
-  --primary: #4d7c0f;
-  --primary-text: #3f6212;
+  --primary: var(--lime-700);
+  --primary-text: var(--lime-800);
   --primary-foreground: #ffffff;
-  --accent-hover: #3f6212;
-  --accent-pressed: #365314;
+  --accent-hover: var(--lime-800);
+  --accent-pressed: var(--lime-900);
   --accent-soft: rgb(101 163 13 / 0.14);
-  --ring: #65a30d;
+  --ring: var(--lime-600);
 
-  --button-bg-primary: #a3e635;
-  --button-bg-primary-hover: #84cc16;
-  --button-text-primary: #090d04;
-  --button-bg-secondary: #edf2e6;
-  --button-bg-secondary-hover: #e1ead6;
-  --button-text-secondary: #11160d;
-  --button-bg-disabled: #eef2e9;
+  --button-bg-primary: var(--lime-400);
+  --button-bg-primary-hover: var(--lime-500);
+  --button-text-primary: var(--lime-1000);
+  --button-bg-secondary: var(--olive-75);
+  --button-bg-secondary-hover: var(--olive-250);
+  --button-text-secondary: var(--olive-950);
+  --button-bg-disabled: var(--olive-75);
+  --bonus-card-bg: color-mix(in srgb, var(--lime-600) 8%, transparent);
 }
 
 /* ========================================================================== */
 /* 4. ArenaBet — High-Contrast Stadium Sportsbook (Obsidian + Violet + Orange) */
 /* ========================================================================== */
 [data-brand="arenabet"] {
-  --brand-font-display: "Barlow Condensed", "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif;
-  --brand-font-sans: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--brand-font-display);
-  --font-sans: var(--brand-font-sans);
-  --brand-radius-sheet: 2px;
-  --brand-radius-card: 2px;
-  --brand-radius-control: 2px;
-  --brand-radius-chip: 2px;
-  --brand-radius-badge: 2px;
+  --brand-font-body: var(--family-barlow);
+  --brand-font-display: var(--family-barlow-condensed);
+  --brand-font-mono: var(--family-mono);
+  --brand-radius-sheet: var(--radius-2);
+  --brand-radius-card: var(--radius-2);
+  --brand-radius-control: var(--radius-2);
+  --brand-radius-chip: var(--radius-2);
+  --brand-radius-badge: var(--radius-2);
   --radius-sheet: var(--brand-radius-sheet);
   --radius-card: var(--brand-radius-card);
   --radius-control: var(--brand-radius-control);
   --radius-chip: var(--brand-radius-chip);
   --radius-badge: var(--brand-radius-badge);
   --radius-button: 2px;
-  --radius-payment-chip: 3px;
+  --radius-payment-chip: var(--radius-2);
   --brand-gift-start: #00f078;
   --brand-gift-mid: #7c3aed;
   --brand-gift-end: #450f75;
@@ -174,21 +172,21 @@
   --well: rgb(255 255 255 / 0.06);
   --well-strong: rgb(255 255 255 / 0.12);
 
-  --muted-foreground: #a1a1aa;
-  --text-tertiary: #71717a;
+  --muted-foreground: var(--zinc-400);
+  --text-tertiary: var(--zinc-500);
   --money-secondary: #00e676;
 
-  --primary: #ff5500;
-  --primary-text: #ff7a2e;
-  --primary-foreground: #ffffff;
-  --accent-hover: #ff6a1a;
-  --accent-pressed: #e64800;
+  --primary: var(--orange-500);
+  --primary-text: var(--orange-400);
+  --primary-foreground: var(--zinc-950);
+  --accent-hover: var(--orange-450);
+  --accent-pressed: var(--orange-600);
   --accent-soft: rgb(255 85 0 / 0.16);
-  --ring: #ff5500;
+  --ring: var(--orange-500);
 
-  --button-bg-primary: #ff5500;
-  --button-bg-primary-hover: #ff6e24;
-  --button-text-primary: #ffffff;
+  --button-bg-primary: var(--orange-500);
+  --button-bg-primary-hover: var(--orange-425);
+  --button-text-primary: var(--zinc-950);
   --button-bg-secondary: #242429;
   --button-bg-secondary-hover: #303037;
   --button-text-secondary: #ffffff;
@@ -202,44 +200,47 @@
 
 [data-brand="arenabet"].cashier-paper {
   --background: #ffffff;
-  --foreground: #111113;
+  --foreground: var(--zinc-950);
   --card: #ffffff;
-  --card-foreground: #111113;
+  --card-foreground: var(--zinc-950);
   --popover: #ffffff;
-  --popover-foreground: #111113;
+  --popover-foreground: var(--zinc-950);
 
   --surface-1: #ffffff;
-  --surface-2: #f5f5f7;
-  --surface-3: #e9e9ee;
+  --surface-2: var(--fog-50);
+  --surface-3: var(--fog-200);
   --hairline: rgb(17 17 19 / 0.08);
   --hairline-strong: rgb(17 17 19 / 0.16);
   --well: rgb(17 17 19 / 0.055);
   --well-strong: rgb(17 17 19 / 0.1);
 
-  --muted-foreground: #52525b;
-  --text-tertiary: #71717a;
-  --money-secondary: #a1a1aa;
+  --muted-foreground: var(--zinc-550);
+  --text-tertiary: var(--zinc-500);
+  --money-secondary: var(--zinc-400);
 
-  --primary: #ff5500;
-  --primary-text: #d94100;
-  --primary-foreground: #ffffff;
-  --accent-hover: #ff3d00;
-  --accent-pressed: #c93b00;
+  --primary: var(--orange-500);
+  --primary-text: var(--orange-650);
+  --primary-foreground: var(--zinc-950);
+  --accent-hover: var(--orange-550);
+  --accent-pressed: var(--orange-700);
   --accent-soft: rgb(255 85 0 / 0.1);
-  --ring: #ff5500;
+  --ring: var(--orange-500);
 
-  --button-bg-primary: #ff5500;
-  --button-bg-primary-hover: #ff3d00;
-  --button-text-primary: #ffffff;
-  --button-bg-secondary: #f0f0f3;
-  --button-bg-secondary-hover: #e4e4e9;
-  --button-text-secondary: #111113;
-  --button-bg-disabled: #f3f3f5;
+  --button-bg-primary: var(--orange-500);
+  --button-bg-primary-hover: var(--orange-550);
+  --button-text-primary: var(--zinc-950);
+  --button-bg-secondary: var(--fog-100);
+  --button-bg-secondary-hover: var(--fog-300);
+  --button-text-secondary: var(--zinc-950);
+  --button-bg-disabled: var(--fog-75);
 
   --success: #009e4f;
   --success-solid: #00d964;
   --success-surface: rgb(0 217 100 / 0.14);
   --surface-glow: none;
+  --bonus-card-bg: color-mix(in srgb, var(--orange-500) 6%, transparent);
+  --bonus-footer-text: var(--orange-700);
+  --bonus-terms-text: var(--orange-700);
 }
 
 [data-brand="arenabet"] [data-icon-button] {
@@ -252,22 +253,31 @@
   background-color: var(--well);
 }
 
-[data-brand="arenabet"] .type-money-xl {
-  letter-spacing: -0.01em;
+[data-brand="arenabet"] .type-large-title {
+  letter-spacing: var(--tracking-tight);
   font-weight: 700;
 }
 
 [data-brand="arenabet"] .type-headline,
-[data-brand="arenabet"] .type-title {
+[data-brand="arenabet"] .type-title-2,
+[data-brand="arenabet"] .type-title-3 {
   font-family: var(--font-display);
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: var(--tracking-wide);
   font-weight: 700;
 }
 
-[data-brand="arenabet"] .type-section-label {
+/* Numeric text never takes the display face — the single-numeric-family rule
+   (font/numeric = font/body in every brand) outranks the title-2 display
+   override above, so money/code values stay Barlow in ArenaBet. */
+[data-brand="arenabet"] .font-numeric,
+[data-brand="arenabet"] .type-numeric {
+  font-family: var(--brand-font-body, var(--family-geist));
+}
+
+[data-brand="arenabet"] [data-section-label] {
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 11px;
+  letter-spacing: var(--tracking-wide);
+  font-size: var(--size-11);
   font-weight: 700;
 }

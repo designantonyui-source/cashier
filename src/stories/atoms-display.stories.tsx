@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { PaymentBlik, PaymentMastercard, PaymentPrzelewy24, PaymentVisa } from "@tabler/payments-react"
+import { BlikMark, MastercardMark, Przelewy24Mark, VisaMark } from "@/components/cashier-ds/payment-icons"
 import { CopyReference, MethodCircleMark, methods as cashierMethods } from "@/App"
 import { blikCopy } from "@/blik-copy"
-import { StatusBadge as PaymentStatusPill } from "@/components/status-badge"
 import {
   AmountDisplay,
+  MetaBadge,
+  MethodRow,
   MoneyText,
   PaymentChip,
   RewardPill,
@@ -26,25 +27,6 @@ const meta: Meta = {
 }
 export default meta
 type Story = StoryObj
-
-export const PaymentStatuses: Story = {
-  name: "Payment Status Pills",
-  render: () => (
-    <StoryPage>
-      <StorySection
-        title="Payment Status Pills"
-        description="State-only pills for deposit and withdrawal rows, sharing the unified emerald/amber/rose-coral palette."
-      >
-        <StorySpecimen className="flex flex-wrap gap-3">
-          <PaymentStatusPill status="pending" />
-          <PaymentStatusPill status="success" />
-          <PaymentStatusPill status="failed" />
-          <PaymentStatusPill status="canceled" />
-        </StorySpecimen>
-      </StorySection>
-    </StoryPage>
-  ),
-}
 
 export const StatusBadges: Story = {
   name: "Status Hero Badges",
@@ -83,7 +65,7 @@ export const MoneyAndRewards: Story = {
       >
         <div className="grid gap-5 sm:grid-cols-2">
           <StorySpecimen className="grid gap-4">
-            <MoneyText value="1 250,50 PLN" size="xl" />
+            <MoneyText value="1 250,50 PLN" size="display" />
             <MoneyText value="700,50 PLN" size="hero" />
             <AmountDisplay value="250 PLN" label="Withdrawal amount" />
           </StorySpecimen>
@@ -115,16 +97,16 @@ export const PaymentChips: Story = {
         <div className="grid gap-5 sm:grid-cols-2">
           <StorySpecimen className="flex flex-wrap items-center gap-3">
             <PaymentChip>
-              <PaymentBlik variant="light" size={30} className="shrink-0" aria-hidden="true" />
+              <BlikMark className="h-[14px] w-auto shrink-0" aria-hidden="true" />
             </PaymentChip>
             <PaymentChip>
-              <PaymentVisa variant="light" size={28} className="shrink-0" aria-hidden="true" />
+              <VisaMark className="h-[11px] w-auto shrink-0" aria-hidden="true" />
             </PaymentChip>
             <PaymentChip>
-              <PaymentMastercard variant="light" size={23} className="shrink-0" aria-hidden="true" />
+              <MastercardMark className="h-[14px] w-auto shrink-0" aria-hidden="true" />
             </PaymentChip>
             <PaymentChip>
-              <PaymentPrzelewy24 variant="light" size={25} className="shrink-0" aria-hidden="true" />
+              <Przelewy24Mark className="h-[10px] w-auto shrink-0" aria-hidden="true" />
             </PaymentChip>
           </StorySpecimen>
           <StorySpecimen className="flex flex-wrap items-center gap-3">
@@ -133,6 +115,61 @@ export const PaymentChips: Story = {
             ))}
           </StorySpecimen>
         </div>
+      </StorySection>
+    </StoryPage>
+  ),
+}
+
+export const MetaBadges: Story = {
+  name: "Meta Badge",
+  render: () => (
+    <StoryPage>
+      <StorySection
+        title="Meta Badge"
+        description="Trailing bonus indicator on payment method rows: Active (green) = a bonus is available on this method, Default (grey) = a deposit with this method earns no bonus, Info (blue) = informational count such as saved cards."
+      >
+        <StorySpecimen className="grid gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <MetaBadge tone="active" />
+            <MetaBadge tone="default" />
+            <MetaBadge tone="info" />
+          </div>
+          <div className="grid gap-2">
+            <MethodRow
+              variant="navigate"
+              icon={
+                <PaymentChip>
+                  <BlikMark className="h-[14px] w-auto shrink-0" aria-hidden="true" />
+                </PaymentChip>
+              }
+              title="BLIK"
+              description="Pay via bank app"
+              badge={<MetaBadge tone="active" />}
+            />
+            <MethodRow
+              variant="navigate"
+              icon={
+                <PaymentChip>
+                  <VisaMark className="h-[11px] w-auto shrink-0" aria-hidden="true" />
+                </PaymentChip>
+              }
+              title="Card"
+              description="Visa •••• 4242"
+              badge={<MetaBadge tone="info" label="2 saved cards" />}
+            />
+            <MethodRow
+              variant="navigate"
+              icon={
+                <PaymentChip>
+                  <Przelewy24Mark className="h-[10px] w-auto shrink-0" aria-hidden="true" />
+                </PaymentChip>
+              }
+              title="Paysafecard"
+              description="Prepaid voucher"
+              badge={<MetaBadge tone="default" />}
+            />
+          </div>
+        </StorySpecimen>
       </StorySection>
     </StoryPage>
   ),

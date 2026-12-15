@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 import { CreditCard, Landmark } from "lucide-react"
-import { PaymentBlik, PaymentVisa } from "@tabler/payments-react"
+import { BlikMark, VisaMark } from "@/components/cashier-ds/payment-icons"
 import {
   AmountPicker,
   BlikOneClickActiveCard,
   DEFAULT_SAVED_CARDS,
   SavedCardSection,
+  VERIFIED_SAVED_CARDS,
 } from "@/App"
 import {
   FormCard,
@@ -89,7 +90,7 @@ function SavedAndOneClickExample() {
     <StoryPage>
       <StorySection
         title="Saved Instrument Molecules"
-        description="SavedCardSection (Card with CVV check & switcher) and BlikOneClickActiveCard (pre-authorized 1-Click prompt)."
+        description="SavedCardSection standard state (CVV check & switcher), verified-card alternate state (no CVV field — the bank may still ask to confirm), and BlikOneClickActiveCard (pre-authorized 1-Click prompt)."
       >
         <div className="grid max-w-md gap-4">
           <FormCard>
@@ -102,12 +103,21 @@ function SavedAndOneClickExample() {
             />
           </FormCard>
           <FormCard>
+            <SavedCardSection
+              card={VERIFIED_SAVED_CARDS[0]}
+              cvc=""
+              attempted={false}
+              onCvcChange={() => {}}
+              onChangeCard={() => {}}
+            />
+          </FormCard>
+          <FormCard>
             <BlikOneClickActiveCard
               surface="bg-surface-1 dark:bg-surface-3"
               onUseCodeInstead={() => setUseCode((v) => !v)}
             />
             {useCode ? (
-              <p className="type-caption px-0.5 text-muted-foreground">
+              <p className="type-caption-1 px-0.5 text-muted-foreground font-normal">
                 Switched to 6-digit code entry in widget.
               </p>
             ) : null}
@@ -130,20 +140,20 @@ function ToggleCardsExample() {
     <StoryPage>
       <StorySection
         title="ToggleCard"
-        description="Single source of truth for preference switch cards (type-body-medium title + type-caption description)."
+        description="Single source of truth for preference switch cards (footnote semibold label + caption-1 muted description)."
       >
         <div className="grid max-w-md gap-3">
           <ToggleCard
             id="mol-save-card"
             label="Save card for later"
-            description="Faster deposits next time. CVV still required."
+            description="Save card for faster deposits. You'll only need your CVV."
             checked={saveCard}
             onCheckedChange={setSaveCard}
           />
           <ToggleCard
             id="mol-save-blik"
             label="Save BLIK 1-Click"
-            description="Pay without a 6-digit code next time. Confirm once in your bank app."
+            description="One tap next time. Your bank confirms."
             checked={saveBlik}
             onCheckedChange={setSaveBlik}
           />
@@ -174,12 +184,12 @@ function MethodRowsExample() {
       >
         <div className="grid max-w-md gap-5">
           <div className="grid gap-2">
-            <p className="type-section-label">Home Hub (navigate)</p>
+            <p data-section-label className="type-footnote font-medium text-muted-foreground">Home Hub (navigate)</p>
             <MethodRow
               variant="navigate"
               icon={
                 <PaymentChip>
-                  <PaymentBlik variant="light" size={30} className="shrink-0" aria-hidden="true" />
+                  <BlikMark className="h-[14px] w-auto shrink-0" aria-hidden="true" />
                 </PaymentChip>
               }
               title="BLIK"
@@ -190,7 +200,7 @@ function MethodRowsExample() {
               variant="navigate"
               icon={
                 <PaymentChip>
-                  <PaymentVisa variant="light" size={28} className="shrink-0" aria-hidden="true" />
+                  <VisaMark className="h-[11px] w-auto shrink-0" aria-hidden="true" />
                 </PaymentChip>
               }
               title="Card"

@@ -130,19 +130,19 @@ export const AllStates: Story = {
       >
         <div className="grid max-w-4xl gap-5 md:grid-cols-2">
           <div className="grid gap-1.5">
-            <span className="type-section-label">Flash Boost · On</span>
+            <span data-section-label className="type-footnote font-medium text-muted-foreground">Flash Boost · On</span>
             <WelcomeBonusOffer offer={flashBoostOffer} variant="compact" initialOptedIn depositAmount={100} />
           </div>
           <div className="grid gap-1.5">
-            <span className="type-section-label">Flash Boost · Off (Timer Hidden)</span>
+            <span data-section-label className="type-footnote font-medium text-muted-foreground">Flash Boost · Off (Timer Hidden)</span>
             <WelcomeBonusOffer offer={flashBoostOffer} variant="compact" initialOptedIn={false} depositAmount={100} />
           </div>
           <div className="grid gap-1.5">
-            <span className="type-section-label">Welcome Match · 3× Wagering</span>
+            <span data-section-label className="type-footnote font-medium text-muted-foreground">Welcome Match · 3× Wagering</span>
             <WelcomeBonusOffer offer={welcomeOffer} initialOptedIn depositAmount={200} />
           </div>
           <div className="grid gap-1.5">
-            <span className="type-section-label">Below Minimum Deposit Upsell</span>
+            <span data-section-label className="type-footnote font-medium text-muted-foreground">Below Minimum Deposit Upsell</span>
             <WelcomeBonusOffer
               offer={weekendFreebetOffer}
               variant="compact"
@@ -152,19 +152,33 @@ export const AllStates: Story = {
             />
           </div>
           <div className="grid gap-1.5">
-            <span className="type-section-label">Weekend Freebet · On</span>
+            <span data-section-label className="type-footnote font-medium text-muted-foreground">Weekend Freebet · On</span>
             <WelcomeBonusOffer offer={weekendFreebetOffer} variant="compact" initialOptedIn depositAmount={100} />
           </div>
           <div className="grid gap-1.5">
-            <span className="type-section-label">Casino Reload · 25× Wagering</span>
+            <span data-section-label className="type-footnote font-medium text-muted-foreground">Casino Reload · 25× Wagering</span>
             <WelcomeBonusOffer offer={casinoReloadOffer} variant="compact" initialOptedIn depositAmount={200} />
           </div>
           <div className="grid gap-1.5">
-            <span className="type-section-label">Locked Offer (Gate)</span>
+            <span data-section-label className="type-footnote font-medium text-muted-foreground">Step 2 Mini · On</span>
+            <WelcomeBonusOffer offer={welcomeOffer} variant="mini" initialOptedIn depositAmount={100} />
+          </div>
+          <div className="grid gap-1.5">
+            <span data-section-label className="type-footnote font-medium text-muted-foreground">Step 2 Mini · Below Minimum</span>
+            <WelcomeBonusOffer
+              offer={weekendFreebetOffer}
+              variant="mini"
+              initialOptedIn
+              depositAmount={50}
+              onApplyAmount={() => {}}
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <span data-section-label className="type-footnote font-medium text-muted-foreground">Locked Offer (Gate)</span>
             <WelcomeBonusOffer offer={lockedVipOffer} initialOptedIn={false} />
           </div>
           <div className="grid gap-1.5">
-            <span className="type-section-label">Active Rollover Progress</span>
+            <span data-section-label className="type-footnote font-medium text-muted-foreground">Active Rollover Progress</span>
             <WelcomeBonusOffer
               offer={welcomeOffer}
               initialOptedIn

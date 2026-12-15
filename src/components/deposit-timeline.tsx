@@ -42,7 +42,7 @@ export function DepositTimelineStep({ title, detail, state, connector = false, c
         <span className="size-5 rounded-full border-[1.5px] border-hairline-strong bg-surface-1 dark:bg-surface-2" />
       )}
     </span>
-    <span className="grid min-w-0 pt-0.5"><span className={`text-[13px] font-medium leading-[18px] tracking-[-0.005em] ${mutedTitle ? "text-muted-foreground" : "text-foreground"}`}>{title}</span>{detail ? <span className="type-caption mt-0.5">{detail}</span> : null}</span>
+    <span className="grid min-w-0 pt-0.5"><span className={`type-footnote font-medium ${mutedTitle ? "text-muted-foreground" : "text-foreground"}`}>{title}</span>{detail ? <span className="type-caption-1 mt-0.5 text-muted-foreground font-normal">{detail}</span> : null}</span>
   </li>
 }
 
@@ -61,7 +61,7 @@ export function DepositTimeline(props: { kind?: "fiat"; status: FiatStatus; meth
 
   const startedDetail =
     props.flow === "card"
-      ? "Sent to your card issuer for approval."
+      ? "Sent to your bank for approval."
       : props.flow === "bank"
         ? "Transfer request sent to your bank."
         : props.flow === "wallet"
@@ -70,7 +70,7 @@ export function DepositTimeline(props: { kind?: "fiat"; status: FiatStatus; meth
 
   const confirmedDetail =
     props.flow === "card"
-      ? "Approved by your card issuer."
+      ? "Approved by your bank."
       : props.flow === "bank"
         ? "Transfer confirmed by your bank."
         : props.flow === "wallet"
@@ -97,14 +97,14 @@ export function DepositTimeline(props: { kind?: "fiat"; status: FiatStatus; meth
 
   const checkingTitle =
     props.flow === "card"
-      ? "Confirming with card issuer"
+      ? "Confirming with your bank"
       : props.flow === "wallet"
         ? `Confirming with ${providerLabel}`
         : copy.checkingStep
 
   const checkingDetail =
     props.flow === "card"
-      ? "Waiting for a final update from your card issuer."
+      ? "Waiting for a final update from your bank."
       : props.flow === "wallet"
         ? `Waiting for a final update from ${providerLabel}.`
         : copy.checkingDetail
@@ -120,9 +120,9 @@ export function DepositTimeline(props: { kind?: "fiat"; status: FiatStatus; meth
       : props.declineReason === "funds"
         ? "Not enough funds in your account."
         : props.declineReason === "card"
-          ? "Declined by your card issuer."
+          ? "Declined by your bank."
           : props.declineReason === "provider"
-            ? "The payment provider couldn't process this."
+            ? "We couldn't process this payment."
             : props.declineReason === "technical"
               ? "Lost connection before confirmation."
               : copy.failedDetail

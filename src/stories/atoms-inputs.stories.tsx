@@ -17,7 +17,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          "Bare atomic input and selection primitives used across the cashier: CurrencyAmountField, FloatingInput, single formatted CodeInput, QuickAmounts pills, Switch, and SelectionIndicator.",
+          "One field system with four kinds on a shared FieldShell box: Text (FloatingInput), Money (CurrencyAmountField), Code (single formatted CodeInput), and Picker (SheetPickerField). Kinds own only their value anatomy; FieldShell owns the label row, box chrome, focus ring, and error treatment. Also shown: QuickAmounts pills, Switch, and SelectionIndicator.",
       },
     },
   },
@@ -34,17 +34,16 @@ function BareInputsSpecimen() {
   return (
     <StoryPage>
       <StorySection
-        title="Bare Input Atoms"
-        description="Single primitives without card wrappers — composed into Molecules such as AmountPicker and Payment Forms."
+        title="Field System — Kinds"
+        description="Text, Money, and Code kinds on the shared FieldShell box, without card wrappers — composed into Molecules such as AmountPicker and Payment Forms. Heights are shell tokens (text 56px, grouped 54px); the focus ring and error treatment are defined once in fieldBoxClassName."
       >
         <div className="grid max-w-md gap-5">
           <StorySpecimen className="grid gap-4">
             <CurrencyAmountField
-              id="atom-amount-plain"
-              label="CurrencyAmountField (plain)"
+              id="atom-amount"
+              label="Deposit amount"
               value={amount}
               currency="PLN"
-              variant="plain"
               onChange={setAmount}
             />
             <QuickAmounts
@@ -58,14 +57,12 @@ function BareInputsSpecimen() {
             <FloatingInput
               id="atom-iban"
               label="Account number (IBAN)"
-              surface="card"
               value={iban}
               onChange={(e) => setIban(e.target.value)}
             />
             <FloatingInput
               id="atom-error"
               label="CVV / CVC (error)"
-              surface="card"
               value=""
               error
               onChange={() => {}}
@@ -103,7 +100,7 @@ function SelectionSpecimen() {
         <StorySpecimen className="flex flex-wrap items-center gap-6">
           <div className="flex items-center gap-2">
             <Switch checked={switchOn} onCheckedChange={setSwitchOn} aria-label="Toggle switch" />
-            <span className="type-caption">Switch</span>
+            <span className="type-caption-1 text-muted-foreground font-normal">Switch</span>
           </div>
           <button
             type="button"
@@ -111,7 +108,7 @@ function SelectionSpecimen() {
             className="flex items-center gap-2"
           >
             <SelectionIndicator selected={selected} />
-            <span className="type-caption">
+            <span className="type-caption-1 text-muted-foreground font-normal">
               Selection indicator ({selected ? "selected" : "unselected"})
             </span>
           </button>

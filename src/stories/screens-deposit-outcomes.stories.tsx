@@ -12,13 +12,13 @@ function SupportDestinationStory(props: ComponentProps<typeof App>) {
       {context && (
         <main className="flex min-h-svh items-center justify-center bg-muted/40 p-4 text-foreground">
           <div className="grid w-full max-w-sm gap-3 rounded-xl border border-border bg-card p-5">
-            <h1 className="text-base font-semibold">Support destination</h1>
-            <p className="text-sm text-muted-foreground">
+            <h1 className="type-headline font-semibold">Support destination</h1>
+            <p className="type-footnote text-muted-foreground">
               {context.transaction.method} · {context.transaction.reference}
             </p>
             <button
               type="button"
-              className="min-h-11 rounded-md border border-border px-4 text-sm"
+              className="min-h-11 rounded-md border border-border px-4 type-footnote"
               onClick={() => setContext(null)}
             >
               Back to cashier
@@ -189,8 +189,38 @@ export const BlikUnknown: Story = {
 export const CardAwaitingConfirmation: Story = {
   args: { initialMethod: "card", initialStatus: "pending" },
 }
+const returningReloadOffer = {
+  id: "returning-reload-100",
+  title: "100% reload bonus",
+  kind: "reload" as const,
+  matchPercent: 100,
+  cap: 100,
+  currency: "PLN" as const,
+  wageringMultiplier: 35,
+  wageringBasis: "bonus" as const,
+  minDeposit: 100,
+  maxBet: 5,
+  maxCashout: 500,
+  expiryDays: 30,
+}
+
 export const CardSuccessful: Story = {
-  args: { initialMethod: "card", initialStatus: "success" },
+  name: "Card Success (Returning)",
+  args: {
+    initialMethod: "card",
+    initialStatus: "success",
+    initialBalance: 850,
+    bonusOffer: returningReloadOffer,
+    initialBonusOptedIn: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Returning D7: the 100 PLN deposit lands on the 850 PLN Home Hub balance, so the header reads 950 PLN — and the +100 PLN reload bonus shows in the details tab (bonus funds, not cash balance).",
+      },
+    },
+  },
 }
 export const CardFailed: Story = {
   args: { initialMethod: "card", initialStatus: "failed" },

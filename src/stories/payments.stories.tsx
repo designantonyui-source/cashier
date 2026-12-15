@@ -19,7 +19,10 @@ const meta: Meta = { title: 'Organisms/Payment Forms' }
 export default meta
 type Story = StoryObj
 
-const methods = ['blik', 'bank-transfer', 'card'].map(id => cashierMethods.fiat.find(method => method.id === id)!)
+const methods = ['blik', 'bank-transfer', 'card'].map(id => {
+  const method = cashierMethods.fiat.find(method => method.id === id)!
+  return id === 'card' ? { ...method, badge: '2 saved cards' } : method
+})
 const p24Method = cashierMethods.fiat.find(method => method.id === 'p24')!
 const applePayMethod = cashierMethods.fiat.find(method => method.id === 'applepay')!
 
@@ -27,8 +30,8 @@ function ChoicesExample() {
   const [selected, setSelected] = useState('')
   return (
     <div className="grid max-w-xl gap-3">
-      <MethodList methods={methods} label="Payment methods" onSelect={setSelected} />
-      {selected && <p className="text-sm text-muted-foreground">Selected: {selected}</p>}
+      <MethodList methods={methods} label="Payment methods" onSelect={setSelected} bonusGiftIds={['blik']} />
+      {selected && <p className="type-footnote text-muted-foreground">Selected: {selected}</p>}
     </div>
   )
 }
@@ -49,7 +52,7 @@ function CardExample({ attempted = false }: { attempted?: boolean }) {
       <ToggleCard
         id={attempted ? 'story-save-card-errors' : 'story-save-card'}
         label="Save card for later"
-        description="Faster deposits next time. CVV still required."
+        description="Save card for faster deposits. You'll only need your CVV."
         checked={saveCard}
         onCheckedChange={setSaveCard}
       />
@@ -60,7 +63,7 @@ export const CardDetails: Story = { render: () => <CardExample /> }
 export const CardErrors: Story = { render: () => <CardExample attempted /> }
 
 function SavedCardDepositExample() {
-  const [amount, setAmount] = useState('250')
+  const [amount, setAmount] = useState('100')
   const [cvc, setCvc] = useState('')
   const [bank, setBank] = useState('')
   const [code, setCode] = useState('')

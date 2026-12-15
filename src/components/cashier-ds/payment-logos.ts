@@ -1,6 +1,5 @@
 import type { ComponentType } from "react"
 import { CreditCard, Landmark, Wallet } from "lucide-react"
-import { PaymentBlik } from "@tabler/payments-react"
 
 /**
  * Payment-method logos for the Polish market.
@@ -36,7 +35,7 @@ type Logo = {
 }
 
 const logos: Record<PaymentLogoId, Logo> = {
-  blik: { src: "/payment-logos/blik.svg", component: PaymentBlik, fallback: Landmark, wide: true },
+  blik: { src: "/payment-logos/blik.svg", fallback: Landmark, wide: true },
   p24: { src: "/payment-logos/przelewy24.svg", fallback: Landmark, wide: true },
   tpay: { src: "/payment-logos/tpay.svg", fallback: Landmark, wide: true },
   dotpay: { src: "/payment-logos/dotpay.svg", fallback: Landmark, wide: true },

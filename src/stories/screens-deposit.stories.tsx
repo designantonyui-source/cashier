@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import App from "@/App"
+import App, { VERIFIED_SAVED_CARDS } from "@/App"
 
 const welcomeOffer = {
   id: "welcome-100",
@@ -83,7 +83,63 @@ export const BlikDepositCodeFilledFtd: Story = {
     },
   },
 }
-export const CardDeposit: Story = { args: { initialMethod: "card" } }
+/**
+ * Returning D5 in the canonical journey: Home Hub (AllElementsHome) balance
+ * 850 PLN + the same 100% reload bonus (up to 100 PLN) carries into Card
+ * Deposit — never the first-deposit welcome offer. Amount 100 PLN, so the
+ * pre-CTA summary reads "+100 PLN bonus applied".
+ */
+export const CardDeposit: Story = {
+  args: {
+    initialMethod: "card",
+    initialBalance: 850,
+    bonusOffer: reloadOffer,
+    initialBonusOptedIn: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Returning player: 850 PLN balance, standard saved card asks for CVV / CVC, and the reload bonus from Home Hub continues here (100 PLN deposit → +100 PLN bonus).",
+      },
+    },
+  },
+}
+export const CardDepositVerifiedCard: Story = {
+  name: "Card Deposit — Verified Card (1-Tap)",
+  args: {
+    initialMethod: "card",
+    initialBalance: 850,
+    initialSavedCards: VERIFIED_SAVED_CARDS,
+    bonusOffer: reloadOffer,
+    initialBonusOptedIn: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Alternate state of the returning card deposit: a different saved card (Visa •••• 9120 · ING) already verified with the bank, so no CVV field — the note says the bank may still ask to confirm. Same 850 PLN balance and reload bonus as the standard returning screen.",
+      },
+    },
+  },
+}
+export const CardDepositNewCardFtd: Story = {
+  name: "Card Deposit — New Card (FTD)",
+  args: {
+    initialMethod: "card",
+    initialSavedCards: [],
+    bonusOffer: welcomeOffer,
+    initialBonusOptedIn: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "First deposit with no saved cards: the card form asks for the full card details (number, expiry, CVV/CVC, name on card) with the save-card toggle below, and the welcome bonus applies to the first deposit.",
+      },
+    },
+  },
+}
 export const P24Deposit: Story = { args: { initialMethod: "p24" } }
 export const TrustlyDeposit: Story = { args: { initialMethod: "trustly" } }
 export const PaysafecardDeposit: Story = { args: { initialMethod: "paysafecard" } }

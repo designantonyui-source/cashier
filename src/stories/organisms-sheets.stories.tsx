@@ -94,15 +94,15 @@ export const MethodPickerSheet: Story = {
     <StoryPage>
       <StorySection
         title="Bottom Sheet with Description"
-        description="Header holds both title (20px type-title) and optional helper description (13px type-subtitle) above the hairline divider — never floating inside the body."
+        description="Header holds both title (20px type-title-3 semibold) and optional description (13px type-footnote muted) above the hairline divider — never floating inside the body."
       >
         <div className="flex flex-wrap items-start gap-8">
           <SheetSpecimen />
           <StorySpecimen className="grid max-w-sm gap-3">
-            <p className="type-body-medium">Anatomy</p>
-            <ul className="grid gap-2 text-[13px] leading-5 text-muted-foreground">
-              <li>Title: 20px semibold (type-title), left aligned.</li>
-              <li>Description: optional 13px muted (type-subtitle) tucked under the title inside the header, above the divider.</li>
+            <p className="type-callout font-medium">Anatomy</p>
+            <ul className="grid gap-2 type-footnote text-muted-foreground">
+              <li>Title: 20px semibold (type-title-3), left aligned.</li>
+              <li>Description: optional 13px muted (type-footnote) tucked under the title inside the header, above the divider.</li>
               <li>Close: 36px circle on surface 2, top-right aligned.</li>
               <li>Sheet body: 20px side gutters, 16px top inset, 24px bottom inset.</li>
               <li>Maximum height: 86% of the widget.</li>
@@ -151,7 +151,6 @@ function PayoutAccountSheetExample() {
               <FloatingInput
                 id="org-payout-iban"
                 label="Account number (IBAN)"
-                surface="card"
                 value={iban}
                 onChange={(e) => setIban(e.target.value)}
               />

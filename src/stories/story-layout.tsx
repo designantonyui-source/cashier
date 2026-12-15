@@ -21,9 +21,9 @@ export function StorySection({
   return (
     <section className="grid gap-5">
       <div className="max-w-2xl">
-        <h1 className="text-[28px] font-semibold tracking-[-0.02em]">{title}</h1>
+        <h1 className="type-large-title font-bold">{title}</h1>
         {description ? (
-          <p className="mt-1 text-[15px] leading-6 text-muted-foreground">{description}</p>
+          <p className="mt-1 type-subheadline text-muted-foreground">{description}</p>
         ) : null}
       </div>
       {children}

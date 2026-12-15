@@ -12,7 +12,7 @@ An end-to-end payments cashier built with **React 19, TypeScript, Tailwind CSS v
 - **Portfolio Embed Mode:** Append `?embed=1` (with optional `&switcher=1` for featured flow tabs or `&controls=0` for frameless capture) to embed the live widget cleanly inside a case study or documentation page.
 - **Localized Polish Regulated Fiat Rails:** BLIK 6-digit & 1-Click flow, Przelewy24, Apple Pay (iOS), Google Pay (Android), Visa/Mastercard, Express Elixir & Standard Elixir bank payouts, plus PL IBAN KYC verification.
 - **Closed-Loop AML & Compliance Flows:** Withdrawal eligibility gated by KYC verification and own-name saved destinations in PL mode (and by region plus prior deposit history in international mode), pending withdrawal bars (cancelable vs. locked), active bonus/wagering transparency, deposit limits, a responsible-play sheet with player-protection tools (deposit limits, time-out, self-exclusion, session reminders), 18+ / PCI-DSS trust cues, and a multi-step KYC verification flow.
-- **White-Label Multi-Brand Token Layer (`data-brand`):** Switch live between 4 distinct partner brands (**NovaBet**, **NordBank**, **VoltPlay**, **Aurelia**) × Dark & Light modes (**8 complete skins**)—adapting color palettes, AA contrast-safe button ink, typography (`Inter`, `IBM Plex Sans`, `Space Grotesk`, `Instrument Serif`), and corner-radius geometry with zero component forks.
+- **White-Label Multi-Brand Token Layer (`data-brand`):** Switch live between 3 white-label brands (**NovaBet**, **VoltPlay**, **ArenaBet**) × Dark & Light modes (**6 complete skins**)—adapting color palettes, AA contrast-safe button ink, typography (Geist Variable, Space Grotesk, Chakra Petch, Barlow, Barlow Condensed, IBM Plex Mono), and corner-radius geometry with zero component forks.
 - **Scoped Design System (`.cashier-ds`):** Reusable primitives (`CashierSurface`, `CashierHeader`, `OptionCard`, `MethodRow`, `AmountDisplay`, `SummaryList`, `StatusToast`, `ActionButton`), Dark & Light modes, and full Storybook documentation with `@storybook/addon-a11y`.
 
 ---
@@ -42,7 +42,7 @@ An end-to-end payments cashier built with **React 19, TypeScript, Tailwind CSS v
 | Parameter | Values | Purpose |
 | :--- | :--- | :--- |
 | `scenario` | Any of the 46 scenario IDs (e.g. `home-all-elements`, `deposit-blik`, `blik-failed-funds`, `withdrawal-in-progress-both`, `kyc-checklist`) | Loads a specific state |
-| `brand` | `novabet` \| `nordbank` \| `voltplay` \| `aurelia` | Switches white-label brand theme (colors, button ink, typography, corner radii) |
+| `brand` | `novabet` \| `voltplay` \| `arenabet` | Switches white-label brand theme (colors, button ink, typography, corner radii) |
 | `theme` | `dark` \| `light` | Switches `.cashier-ds` dark and `.cashier-paper` light themes |
 | `os` | `ios` \| `android` | Switches native wallet availability (Apple Pay vs. Google Pay) |
 | `width` | `375` \| `560` | Sets preview container width (`375px` mobile or `560px` modal) |
@@ -76,9 +76,9 @@ The Storybook toolbar switches two globals on every cashier story:
 | Global | Values | Effect |
 | :--- | :--- | :--- |
 | **Theme** | `dark` \| `light` | Switches `.cashier-ds` and `.cashier-paper` scoped themes |
-| **Brand** | `novabet` \| `nordbank` \| `voltplay` \| `aurelia` | Reskins the story with the white-label token layer: palette, AA button ink, typography, and radius geometry |
+| **Brand** | `novabet` \| `voltplay` \| `arenabet` | Reskins the story with the white-label token layer: palette, AA button ink, typography, and radius geometry |
 
-`Design System / White-Label Brands` renders all four partner skins side by side in both themes.
+`Design System / White-Label Brands` renders all three partner skins side by side in both themes.
 
 ### Verification & Production Build (Vercel)
 

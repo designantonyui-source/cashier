@@ -6,6 +6,120 @@
  * current theme until it is deliberately migrated.
  */
 
+/* Typography Primitives (Layer 1) — physical values only, whole numbers,
+   domain-agnostic. Mirrors Figma collection `Typography Primitives` 1:1:
+   size / line / tracking / weight / family. No money-*, card-* or fractional
+   values live here; sizes 42/56 were audited unused across src/ and removed.
+   Semantic roles (Layer 2, below) alias these variables, never raw numbers. */
+:root {
+  --size-11: 11px;
+  --size-12: 12px;
+  --size-13: 13px;
+  --size-15: 15px;
+  --size-16: 16px;
+  --size-17: 17px;
+  --size-20: 20px;
+  --size-22: 22px;
+  --size-28: 28px;
+  --size-34: 34px;
+
+  --line-13: 13px;
+  --line-16: 16px;
+  --line-18: 18px;
+  --line-20: 20px;
+  --line-21: 21px;
+  --line-22: 22px;
+  --line-25: 25px;
+  --line-28: 28px;
+  --line-34: 34px;
+  --line-41: 41px;
+
+  --tracking-tighter: -0.02em;
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.01em;
+
+  --weight-400: 400;
+  --weight-500: 500;
+  --weight-600: 600;
+  --weight-700: 700;
+
+  --family-geist: "Geist Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --family-space-grotesk: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --family-chakra-petch: "Chakra Petch", "Space Grotesk", sans-serif;
+  --family-barlow: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --family-barlow-condensed: "Barlow Condensed", "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+  --family-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Colour primitives (Figma `Primitives` collection) — corrected scales:
+     zinc/450 (lighter than 400) renamed zinc/300; sage 400/500 un-swapped
+     (400 is now the lighter var(--sage-400)); olive/90 consolidated into olive/75;
+     fog normalized so 50 is lightest (var(--fog-50)) ascending to 300 darkest. */
+  --zinc-50: #f4f4f5;
+  --zinc-300: #c6c9cc;
+  --zinc-350: #b4b4bd;
+  --zinc-400: #a1a1aa;
+  --zinc-500: #71717a;
+  --zinc-550: #52525b;
+  --zinc-900: #18181b;
+  --zinc-950: #111113;
+
+  --blue-300: #7cb8ff;
+  --blue-400: #3385ff;
+  --blue-500: #006eff;
+  --blue-600: #0053d6;
+
+  --orange-400: #ff7a2e;
+  --orange-425: #ff6e24;
+  --orange-450: #ff6a1a;
+  --orange-500: #ff5500;
+  --orange-550: #ff3d00;
+  --orange-600: #e64800;
+  --orange-650: #d94100;
+  --orange-700: #c93b00;
+
+  --lime-300: #bef264;
+  --lime-400: #a3e635;
+  --lime-500: #84cc16;
+  --lime-600: #65a30d;
+  --lime-700: #4d7c0f;
+  --lime-800: #3f6212;
+  --lime-900: #365314;
+  --lime-1000: #090d04;
+
+  --sage-50: #f4f7f2;
+  --sage-100: #ecf3e8;
+  --sage-400: #9ca896;
+  --sage-500: #87967d;
+  --sage-600: #6b7866;
+  --sage-700: #526149;
+
+  --olive-50: #f1f5ec;
+  --olive-75: #edf2e6;
+  --olive-200: #e3ebd9;
+  --olive-250: #e1ead6;
+  --olive-950: #11160d;
+
+  --fog-50: #f5f5f7;
+  --fog-75: #f3f3f5;
+  --fog-100: #f0f0f3;
+  --fog-200: #e9e9ee;
+  --fog-300: #e4e4e9;
+
+  /* Radius primitives (Figma `Radius` collection, incl. new radius/12). */
+  --radius-0: 0px;
+  --radius-2: 2px;
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --radius-10: 10px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-20: 20px;
+  --radius-24: 24px;
+  --radius-28: 28px;
+  --radius-999: 999px;
+}
+
 /* Breakpoints — single source for widget responsive behavior.
    The cashier widget is 400px max; its only meaningful breakpoint is 560px (mobile 375 / desktop 560)
    where it switches from full-bleed mobile (h-svh, no radius) to a centered
@@ -18,10 +132,6 @@
 }
 
 @theme inline {
-  --font-display: var(--brand-font-display, "Geist Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
-  --font-sans: var(--brand-font-sans, "Geist Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
   --color-surface-1: var(--surface-1);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
@@ -40,13 +150,25 @@
   --color-neutral-solid: var(--neutral-solid);
   --color-text-tertiary: var(--text-tertiary);
   --color-money-secondary: var(--money-secondary);
+  --color-bg-scrim: var(--bg-scrim);
+  --color-status-info: var(--status-info);
+  --color-status-info-surface: var(--status-info-surface);
+  --color-accent-ring: var(--accent-ring);
+  --color-accent-selected-ring: var(--accent-selected-ring);
+  --color-bonus-footer-text: var(--bonus-footer-text);
+  --color-bonus-terms-text: var(--bonus-terms-text);
+  --color-bonus-card-bg: var(--bonus-card-bg);
+  --color-bonus-badge-bg: var(--bonus-badge-bg);
+  --color-bonus-footer-border: var(--bonus-footer-border);
+  --color-bonus-terms-bg: var(--bonus-terms-bg);
+  --color-bonus-progress-track: var(--bonus-progress-track);
 
   /* Unified radius ladder (brand-overridable concentric scale) */
-  --radius-sheet: var(--brand-radius-sheet, 24px);
-  --radius-card: var(--brand-radius-card, 16px);
-  --radius-control: var(--brand-radius-control, 16px);
-  --radius-chip: var(--brand-radius-chip, 8px);
-  --radius-badge: var(--brand-radius-badge, 6px);
+  --radius-sheet: var(--brand-radius-sheet, var(--radius-24));
+  --radius-card: var(--brand-radius-card, var(--radius-16));
+  --radius-control: var(--brand-radius-control, var(--radius-16));
+  --radius-chip: var(--brand-radius-chip, var(--radius-8));
+  --radius-badge: var(--brand-radius-badge, var(--radius-6));
 }
 
 .cashier-ds,
@@ -56,11 +178,11 @@
 
   /* Base — Electric Violet: navy-black canvas with calm zinc ink */
   --background: #0a0a14;
-  --foreground: #f4f4f5;
+  --foreground: var(--zinc-50);
   --card: #14141f;
-  --card-foreground: #f4f4f5;
+  --card-foreground: var(--zinc-50);
   --popover: #1e1e2e;
-  --popover-foreground: #f4f4f5;
+  --popover-foreground: var(--zinc-50);
 
   /* Surfaces — blue-violet undertones give depth and hierarchy */
   --surface-1: #14141f;
@@ -74,26 +196,26 @@
   --well-strong: rgb(255 255 255 / 0.08);
 
   /* Text */
-  --muted-foreground: #a1a1aa;
-  --text-tertiary: #71717a;
+  --muted-foreground: var(--zinc-400);
+  --text-tertiary: var(--zinc-500);
   /* Quiet parts of hero money (decimals + currency): colour-only step back */
-  --money-secondary: #a1a1aa;
+  --money-secondary: var(--zinc-400);
 
   /* Action — electric blue accent + Figma button tokens */
-  --primary: #006eff;
+  --primary: var(--blue-500);
   /* Blue that keeps AA on the blue selection tints (a lighter tint in
      dark, a darker one in light). `text-primary` stays the raw accent. */
-  --primary-text: #7cb8ff;
+  --primary-text: var(--blue-300);
   --primary-foreground: #ffffff;
-  --accent-hover: #3385ff;
-  --accent-pressed: #0053d6;
+  --accent-hover: var(--blue-400);
+  --accent-pressed: var(--blue-600);
   --accent-soft: rgb(0 110 255 / 0.18);
   --accent: var(--surface-2);
   --accent-foreground: var(--foreground);
 
-  /* Button tokens (Brand electric blue, solid fill #006EFF) */
-  --button-bg-primary: #006eff;
-  --button-bg-primary-hover: #0053d6;
+  /* Button tokens (Brand electric blue, solid fill var(--blue-500)) */
+  --button-bg-primary: var(--blue-500);
+  --button-bg-primary-hover: var(--blue-600);
   --button-text-primary: #ffffff;
   --button-bg-secondary: #242538;
   --button-bg-secondary-hover: #2e3047;
@@ -106,7 +228,7 @@
   --muted: var(--surface-2);
   --border: var(--hairline);
   --input: var(--hairline-strong);
-  --ring: #006eff;
+  --ring: var(--blue-500);
 
   /* Status — fresh luminous emerald, amber, coral-rose */
   --success: #34d399;
@@ -121,6 +243,18 @@
   --destructive: var(--danger);
   --danger-surface: rgb(244 63 94 / 0.15);
   --error-surface: var(--danger-surface);
+  --bg-scrim: rgb(0 0 0 / 0.36);
+  --status-info: var(--blue-300);
+  --status-info-surface: color-mix(in srgb, var(--blue-500) 14%, transparent);
+  --accent-ring: color-mix(in srgb, var(--ring) 25%, transparent);
+  --accent-selected-ring: color-mix(in srgb, var(--ring) 35%, transparent);
+  --bonus-footer-text: color-mix(in srgb, var(--foreground) 80%, transparent);
+  --bonus-terms-text: color-mix(in srgb, var(--foreground) 80%, transparent);
+  --bonus-card-bg: color-mix(in srgb, var(--primary) 14%, transparent);
+  --bonus-badge-bg: color-mix(in srgb, var(--primary) 14%, transparent);
+  --bonus-footer-border: color-mix(in srgb, var(--foreground) 12%, transparent);
+  --bonus-terms-bg: color-mix(in srgb, var(--surface-2) 50%, transparent);
+  --bonus-progress-track: rgb(255 255 255 / 0.15);
   --neutral-solid: #6b7280;
 
   --radius: 1rem;
@@ -137,9 +271,10 @@
   --shadow-scrim: 0 -6px 20px rgb(0 0 0 / 0.28);
 
   /* Typography weight tokens */
-  --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
+  --weight-regular: var(--weight-400);
+  --weight-medium: var(--weight-500);
+  --weight-semibold: var(--weight-600);
+  --weight-bold: var(--weight-700);
 
   background: var(--background);
   color: var(--foreground);
@@ -163,13 +298,13 @@
 .cashier-paper {
   color-scheme: light;
 
-  /* Base — white canvas, unified zinc ink palette (#18181B / #71717A / #A1A1AA) */
+  /* Base — white canvas, unified zinc ink palette (var(--zinc-900) / var(--zinc-500) / var(--zinc-400)) */
   --background: #ffffff;
-  --foreground: #18181b;
+  --foreground: var(--zinc-900);
   --card: #f4f7fa;
-  --card-foreground: #18181b;
+  --card-foreground: var(--zinc-900);
   --popover: #ffffff;
-  --popover-foreground: #18181b;
+  --popover-foreground: var(--zinc-900);
 
   /* Surfaces */
   --surface-1: #ffffff;
@@ -185,29 +320,29 @@
   --well-strong: rgb(24 24 27 / 0.09);
 
   /* Text */
-  --muted-foreground: #71717a;
-  --text-tertiary: #a1a1aa;
+  --muted-foreground: var(--zinc-500);
+  --text-tertiary: var(--zinc-400);
   /* Quiet parts of hero money (decimals + currency): cool-blue gray, hue 210 */
-  --money-secondary: #c6c9cc;
+  --money-secondary: var(--zinc-300);
 
   /* Action — electric blue accent + Figma Light button tokens */
-  --primary: #006eff;
+  --primary: var(--blue-500);
   /* Blue that keeps AA on the blue selection tints. */
-  --primary-text: #0053d6;
+  --primary-text: var(--blue-600);
   --primary-foreground: #ffffff;
-  --accent-hover: #006eff;
-  --accent-pressed: #0053d6;
+  --accent-hover: var(--blue-600);
+  --accent-pressed: var(--blue-600);
   --accent-soft: rgb(0 110 255 / 0.12);
   --accent: var(--surface-2);
   --accent-foreground: var(--foreground);
 
-  /* Button tokens (Brand electric blue, solid fill #006EFF) */
-  --button-bg-primary: #006eff;
-  --button-bg-primary-hover: #0053d6;
+  /* Button tokens (Brand electric blue, solid fill var(--blue-500)) */
+  --button-bg-primary: var(--blue-500);
+  --button-bg-primary-hover: var(--blue-600);
   --button-text-primary: #ffffff;
   --button-bg-secondary: #eff3f7;
   --button-bg-secondary-hover: #e9eff5;
-  --button-text-secondary: #18181b;
+  --button-text-secondary: var(--zinc-900);
   --button-bg-disabled: #f4f7fa;
 
   /* Supporting shadcn tokens */
@@ -216,14 +351,14 @@
   --muted: var(--surface-2);
   --border: var(--hairline);
   --input: var(--hairline-strong);
-  --ring: #006eff;
+  --ring: var(--blue-500);
 
-  /* Status — fresh emerald, amber, rose-coral (ink >= 4.5:1 AA, vivid solid badges) */
-  --success: #0b8756;
+  /* Status — fresh emerald, amber, rose-coral (Day ink = green/700 per Figma status/success) */
+  --success: #16a34a;
   --success-solid: #16a34a;
   --fee-free: var(--success);
   --success-surface: rgb(22 163 74 / 0.12);
-  --warning: #b85d00;
+  --warning: #f97316;
   --warning-surface: rgb(249 115 22 / 0.12);
   --warning-solid: #f97316;
   --danger: #e11d48;
@@ -231,6 +366,18 @@
   --destructive: var(--danger);
   --danger-surface: rgb(244 63 94 / 0.11);
   --error-surface: var(--danger-surface);
+  --bg-scrim: rgb(0 0 0 / 0.18);
+  --status-info: var(--blue-600);
+  --status-info-surface: color-mix(in srgb, var(--blue-500) 9%, transparent);
+  --accent-ring: color-mix(in srgb, var(--ring) 20%, transparent);
+  --accent-selected-ring: color-mix(in srgb, var(--ring) 35%, transparent);
+  --bonus-footer-text: var(--primary-text);
+  --bonus-terms-text: var(--primary-text);
+  --bonus-card-bg: color-mix(in srgb, var(--primary) 7%, transparent);
+  --bonus-badge-bg: color-mix(in srgb, var(--primary) 14%, transparent);
+  --bonus-footer-border: color-mix(in srgb, var(--primary) 12%, transparent);
+  --bonus-terms-bg: color-mix(in srgb, var(--surface-2) 50%, transparent);
+  --bonus-progress-track: var(--surface-1);
   --neutral-solid: #64748b;
 
   --radius: 1rem;
@@ -247,9 +394,10 @@
   --shadow-scrim: 0 -6px 24px rgb(13 13 20 / 0.07);
 
   /* Light-surface optical weights */
-  --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
+  --weight-regular: var(--weight-400);
+  --weight-medium: var(--weight-500);
+  --weight-semibold: var(--weight-600);
+  --weight-bold: var(--weight-700);
 
   background: var(--background);
   color: var(--foreground);
@@ -261,144 +409,114 @@
   font-kerning: normal;
 }
 
-/* Swiss-minimalist typography scale — World App-inspired calm hierarchy */
-@utility type-money-xl {
-  font-family: var(--font-display);
-  font-size: clamp(42px, 12vw, 56px);
-  line-height: 1.05;
-  letter-spacing: -0.025em;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums lining-nums;
+/* Semantic Typography (Layer 2) — iOS HIG roles aliasing Typography
+   Primitives variables above. Never raw numbers: every size/line/tracking
+   below is a var(--size-*)/var(--line-*)/var(--tracking-*) reference, so
+   Figma Variables and code stay 1:1 (see DESIGN-SYSTEM.md § Typography).
+   Each role utility owns size / line-height / tracking ONLY: weight always
+   comes from a font-* utility at the call site, colour from ink tokens.
+   Note: Tailwind emits @utility classes alphabetically, so a larger rung
+   paired with a smaller one (e.g. a type-title-2 inputClassName override
+   over the type-callout field base) wins on equal specificity. */
+@utility type-caption-2 {
+  font-size: var(--size-11);
+  line-height: var(--line-13);
+  letter-spacing: var(--tracking-wide);
 }
 
-@utility type-money-lg {
-  font-family: var(--font-display);
-  font-size: 34px;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-weight: 600;
-  font-variant-numeric: proportional-nums lining-nums;
+@utility type-caption-1 {
+  font-size: var(--size-12);
+  line-height: var(--line-16);
+  letter-spacing: var(--tracking-normal);
 }
 
-@utility type-title {
-  font-size: 20px;
-  line-height: 26px;
-  letter-spacing: -0.015em;
-  font-weight: 600;
-  text-wrap: balance;
+@utility type-footnote {
+  font-size: var(--size-13);
+  line-height: var(--line-18);
+  letter-spacing: var(--tracking-normal);
+}
+
+@utility type-subheadline {
+  font-size: var(--size-15);
+  line-height: var(--line-20);
+  letter-spacing: var(--tracking-normal);
+}
+
+@utility type-callout {
+  font-size: var(--size-16);
+  line-height: var(--line-21);
+  letter-spacing: var(--tracking-normal);
 }
 
 @utility type-headline {
-  font-size: 17px;
-  line-height: 22px;
-  letter-spacing: -0.01em;
-  font-weight: 600;
+  font-size: var(--size-17);
+  line-height: var(--line-22);
+  letter-spacing: var(--tracking-tight);
 }
 
-@utility type-body {
-  font-size: 15px;
-  line-height: 20px;
-  letter-spacing: -0.006em;
-  font-weight: 400;
+@utility type-title-3 {
+  font-size: var(--size-20);
+  line-height: var(--line-25);
+  letter-spacing: var(--tracking-tight);
 }
 
-@utility type-body-medium {
-  font-size: 15px;
-  line-height: 20px;
-  letter-spacing: -0.006em;
-  font-weight: 500;
+@utility type-title-2 {
+  font-size: var(--size-22);
+  line-height: var(--line-28);
+  letter-spacing: var(--tracking-tight);
 }
 
-@utility type-subhead {
-  font-size: 15px;
-  line-height: 20px;
-  letter-spacing: -0.006em;
-  font-weight: 400;
+@utility type-title-1 {
+  font-size: var(--size-28);
+  line-height: var(--line-34);
+  letter-spacing: var(--tracking-tighter);
 }
 
-@utility type-subhead-medium {
-  font-size: 15px;
-  line-height: 20px;
-  letter-spacing: -0.006em;
-  font-weight: 500;
+@utility type-large-title {
+  font-size: var(--size-34);
+  line-height: var(--line-41);
+  letter-spacing: var(--tracking-tighter);
 }
 
-@utility type-section-label {
-  font-size: 13px;
-  line-height: 18px;
-  letter-spacing: 0em;
-  font-weight: 500;
-  color: var(--muted-foreground);
+/* The one numeric face: transaction IDs, IBANs, PESEL and every other digit
+   string ride the caption-1 rung in the single numeric family (font/numeric
+   in Figma = font/body per brand) with tabular figures. No mono/display face
+   is ever used for numbers. */
+@utility type-numeric {
+  font-family: var(--brand-font-body, var(--family-geist));
+  font-size: var(--size-12);
+  line-height: var(--line-16);
+  letter-spacing: var(--tracking-normal);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1;
 }
 
-@utility type-subtitle {
-  font-size: 13px;
-  line-height: 1.35;
-  letter-spacing: 0em;
-  font-weight: 400;
-  color: var(--muted-foreground);
+/* Money part aliases (MoneyText anatomy) — whole-number rungs replacing the
+   former fractional em scalings. money.fraction.xl
+   was removed with the unused 42/56 display sizes; display/hero fractions
+   stay full-size in money-secondary. */
+@utility type-money-fraction-sm {
+  font-size: var(--size-11);
+  line-height: var(--line-13);
+  letter-spacing: var(--tracking-normal);
 }
 
-@utility type-caption {
-  font-size: 12px;
-  line-height: 1.4;
-  letter-spacing: 0em;
-  font-weight: 400;
-  color: var(--muted-foreground);
+@utility type-money-currency-card {
+  font-size: var(--size-13);
+  line-height: var(--line-18);
+  letter-spacing: var(--tracking-normal);
 }
 
-/* Semantic text roles for deposit form fields (D1 / D1b / D7). One role per
-   job, identical across every brand skin and theme:
-   - field label: names the control, left-aligned, full foreground ink;
-   - helper copy: constraints and secondary explanation, muted, never black;
-   - positive status: short confirmation feedback in the success token. */
-@utility type-field-label {
-  font-size: 14px;
-  line-height: 20px;
-  letter-spacing: 0em;
-  font-weight: 600;
-  color: var(--foreground);
-  text-align: left;
+@utility type-money-currency-inline {
+  font-size: var(--size-13);
+  line-height: var(--line-18);
+  letter-spacing: var(--tracking-normal);
 }
 
-@utility type-helper-copy {
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0em;
-  font-weight: 400;
-  color: var(--muted-foreground);
-}
-
-@utility type-positive-status {
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0em;
-  font-weight: 500;
-  color: var(--success);
-}
-
-@utility type-micro {
-  font-size: 11px;
-  line-height: 14px;
-  letter-spacing: 0.02em;
-  font-weight: 500;
-}
-
-@utility type-overline {
-  font-size: 11px;
-  line-height: 14px;
-  letter-spacing: 0.06em;
-  font-weight: 500;
-  text-transform: uppercase;
-}
-
-@utility type-mono {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 18px;
-  letter-spacing: 0.01em;
-  font-variant-numeric: tabular-nums lining-nums slashed-zero;
-  font-feature-settings: "zero" 1, "tnum" 1;
+@utility type-money-currency-xl {
+  font-size: var(--size-28);
+  line-height: var(--line-34);
+  letter-spacing: var(--tracking-tighter);
 }
 
 .cashier-ds .font-mono,
@@ -420,6 +538,10 @@
 .cashier-ds .font-semibold,
 .cashier-paper .font-semibold {
   font-weight: var(--weight-semibold);
+}
+.cashier-ds .font-bold,
+.cashier-paper .font-bold {
+  font-weight: var(--weight-bold);
 }
 
 .cashier-paper ::selection {

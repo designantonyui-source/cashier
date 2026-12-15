@@ -1,7 +1,8 @@
-import { useRef, type ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import { Check } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { FieldShell, fieldBoxClassName, fieldHeights } from "@/components/cashier-ds/field-shell"
 
 export type CodeInputProps = {
   id: string
@@ -32,6 +33,12 @@ export function formatCodeValue(digits: string, groupSize = 3) {
 
 const onlyDigits = (value: string) => value.replace(/\D/g, "")
 
+/** Caret offset in the grouped display for a caret sitting after `digitIndex` digits. */
+function formattedCaretPosition(digitIndex: number, groupSize: number) {
+  if (digitIndex <= 0 || groupSize <= 0) return Math.max(0, digitIndex)
+  return digitIndex + Math.floor((digitIndex - 1) / groupSize)
+}
+
 export function CodeInput({
   id,
   label,
@@ -48,7 +55,26 @@ export function CodeInput({
   className,
 }: CodeInputProps) {
   const inputRef = useRef<HTMLInputElement>(null)
+  /* Desired caret (in digit units) for the next render. The display value is
+     grouped (`428 913`) while state stays plain digits, so React re-setting
+     the value would otherwise teleport the caret to the end after any
+     mid-string edit; the effect below restores it from this ref. */
+  const pendingCaretRef = useRef<{ digits: string; caretDigits: number } | null>(null)
   const digits = onlyDigits(value).slice(0, length)
+
+  useEffect(() => {
+    const pending = pendingCaretRef.current
+    if (!pending) return
+    pendingCaretRef.current = null
+    const input = inputRef.current
+    if (!input || document.activeElement !== input) return
+    if (onlyDigits(input.value).slice(0, length) !== pending.digits) return
+    const position = Math.min(
+      formattedCaretPosition(pending.caretDigits, groupSize),
+      input.value.length,
+    )
+    input.setSelectionRange(position, position)
+  }, [value, groupSize, length])
   const resolvedLabel = label ?? `${length}-digit code`
   const hasDigits = digits.length > 0
   const isComplete = digits.length === length
@@ -67,6 +93,7 @@ export function CodeInput({
         inputRef.current?.focus()
         return
       }
+      pendingCaretRef.current = { digits: extracted, caretDigits: extracted.length }
       onChange(extracted)
       inputRef.current?.focus()
     } catch {
@@ -76,6 +103,7 @@ export function CodeInput({
 
   const handleClear = () => {
     if (disabled) return
+    pendingCaretRef.current = { digits: "", caretDigits: 0 }
     onChange("")
     inputRef.current?.focus()
   }
@@ -83,41 +111,38 @@ export function CodeInput({
   const resolvedStatus =
     status ??
     (isComplete ? (
-      <span className="type-positive-status inline-flex items-center gap-1">
+      <span className="type-caption-1 inline-flex items-center gap-1 text-success font-medium">
         <Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
         Code ready
       </span>
     ) : (
-      <span className="type-helper-copy">Valid 2 min</span>
+      <span className="type-caption-1 text-muted-foreground font-normal">Valid 2 min</span>
     ))
 
   return (
-    <div className={cn("grid w-full gap-2", className)}>
-      {/* Label row — field label left, validity/ready status right */}
-      <div className="flex h-5 items-center justify-between gap-3">
-        <label
-          htmlFor={id}
-          className={cn("type-field-label", error && "text-danger")}
-        >
-          {resolvedLabel}
-        </label>
-        {!disabled ? (
+    <FieldShell
+      htmlFor={id}
+      label={resolvedLabel}
+      labelTrailing={
+        disabled ? undefined : (
           <span id={statusId} className="shrink-0 tabular-nums">
             {resolvedStatus}
           </span>
-        ) : null}
-      </div>
-
-      {/* Single formatted field mirroring the amount input geometry. The value
-          stays a plain digit string in state; only the display is grouped
-          (`428 913`), so typing, backspace and space-containing pastes all
-          round-trip through the same handler without losing focus. */}
+        )
+      }
+      error={error}
+      className={cn("w-full", className)}
+    >
+      {/* Single formatted field on the shared FieldShell box (56px text
+          rung, like every other standalone field). The value stays a plain digit
+          string in state; only the display is grouped (`428 913`), so typing,
+          backspace and space-containing pastes all round-trip through the
+          same handler without losing focus or caret position. */}
       <div
         className={cn(
-          "flex h-[52px] items-center justify-between gap-3 rounded-control border border-hairline bg-surface-1 px-3.5 transition-[border-color,box-shadow] duration-150 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/12 dark:border-hairline-strong",
-          surface === "default" && "bg-well dark:bg-well",
-          error && "border-danger/70 focus-within:border-danger focus-within:ring-danger/15 dark:border-danger/60",
-          disabled && "pointer-events-none opacity-50",
+          "flex items-center justify-between gap-3 px-3",
+          fieldHeights.text,
+          fieldBoxClassName({ tone: surface === "card" ? "surface" : "well", error, disabled }),
         )}
         onClick={() => inputRef.current?.focus()}
       >
@@ -137,16 +162,58 @@ export function CodeInput({
           aria-invalid={error || undefined}
           aria-describedby={[ariaDescribedBy, statusId].filter(Boolean).join(" ") || undefined}
           onPaste={(event) => {
-            const pasted = onlyDigits(event.clipboardData.getData("text")).slice(0, length)
-            if (pasted) {
-              event.preventDefault()
-              onChange(pasted)
+            const pasted = onlyDigits(event.clipboardData.getData("text"))
+            if (!pasted) return
+            event.preventDefault()
+            /* Insert the pasted digits at the caret (replacing any selection)
+               instead of replacing the whole value, then clamp to length. */
+            const input = event.currentTarget
+            const startDigits = onlyDigits(
+              formatCodeValue(digits, groupSize).slice(0, input.selectionStart ?? 0),
+            ).length
+            const endDigits = onlyDigits(
+              formatCodeValue(digits, groupSize).slice(0, input.selectionEnd ?? startDigits),
+            ).length
+            const next = (digits.slice(0, startDigits) + pasted + digits.slice(endDigits)).slice(0, length)
+            pendingCaretRef.current = {
+              digits: next,
+              caretDigits: Math.min(startDigits + pasted.length, next.length),
             }
+            onChange(next)
           }}
           onChange={(event) => {
-            onChange(onlyDigits(event.target.value).slice(0, length))
+            const raw = event.target.value
+            const rawDigits = onlyDigits(raw)
+            const prevFormatted = formatCodeValue(digits, groupSize)
+            /* Backspace/Delete on the group separator itself: the browser
+               removed only the space, leaving the digit string unchanged.
+               Treat it as deleting the digit on the caret side of the space
+               (before it for Backspace, after it for forward-Delete) so the
+               boundary never becomes a dead key. */
+            if (rawDigits === digits && digits.length > 0 && raw.length < prevFormatted.length) {
+              const caret = event.target.selectionStart ?? raw.length
+              const before = onlyDigits(raw.slice(0, caret)).length
+              const isForwardDelete =
+                "nativeEvent" in event &&
+                event.nativeEvent instanceof InputEvent &&
+                event.nativeEvent.inputType === "deleteContentForward"
+              const index = isForwardDelete ? before : before - 1
+              if (index >= 0 && index < digits.length) {
+                const next = digits.slice(0, index) + digits.slice(index + 1)
+                pendingCaretRef.current = { digits: next, caretDigits: index }
+                onChange(next)
+                return
+              }
+            }
+            const next = rawDigits.slice(0, length)
+            const caretRaw = event.target.selectionStart ?? raw.length
+            pendingCaretRef.current = {
+              digits: next,
+              caretDigits: Math.min(onlyDigits(raw.slice(0, caretRaw)).length, next.length),
+            }
+            onChange(next)
           }}
-          className="min-w-0 flex-1 bg-transparent text-[22px] font-bold leading-7 tracking-[0.14em] tabular-nums text-foreground caret-primary outline-none placeholder:text-text-tertiary"
+          className="min-w-0 flex-1 bg-transparent type-callout font-numeric font-medium tabular-nums text-foreground caret-primary outline-none placeholder:text-text-tertiary"
         />
         {!disabled &&
           (hasDigits ? (
@@ -154,7 +221,7 @@ export function CodeInput({
               type="button"
               aria-label="Clear code"
               onClick={handleClear}
-              className="inline-flex h-7 shrink-0 items-center rounded px-2 text-[12px] font-medium leading-4 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-7 shrink-0 items-center rounded px-2 type-footnote font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Clear
             </button>
@@ -162,12 +229,12 @@ export function CodeInput({
             <button
               type="button"
               onClick={handlePasteClick}
-              className="inline-flex h-7 shrink-0 items-center rounded-full bg-accent-soft px-3 text-[12px] font-semibold leading-4 text-primary-text transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-7 shrink-0 items-center rounded px-2 type-footnote font-medium text-primary-text transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Paste
             </button>
           ))}
       </div>
-    </div>
+    </FieldShell>
   )
 }

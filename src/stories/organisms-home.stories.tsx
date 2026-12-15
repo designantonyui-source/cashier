@@ -68,8 +68,10 @@ export const InProgressBar: Story = {
       >
         <div className="grid max-w-md gap-4">
           <ExtendableStatusBar
-            title="Pending deposit · 250 PLN"
-            subtitle="BLIK · Approve in your bank app"
+            title="BLIK deposit"
+            subtitle="Today, 18:20"
+            amountText="250 PLN"
+            statusLabel={<span className="type-caption-1 font-medium text-warning">Awaiting approval</span>}
             ringTone="warning"
             expanded
             cancelable
@@ -82,8 +84,10 @@ export const InProgressBar: Story = {
             onCancel={async () => true}
           />
           <ExtendableStatusBar
-            title="Pending withdrawal · 200 PLN"
-            subtitle="Standard Elixir · mBank"
+            title="Withdrawal · mBank"
+            subtitle="Today, 17:45"
+            amountText="−200 PLN"
+            statusLabel={<span className="type-caption-1 font-medium text-warning">In review</span>}
             ringTone="warning"
             cancelable
             direction="withdrawal"

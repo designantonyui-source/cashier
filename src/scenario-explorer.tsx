@@ -16,7 +16,7 @@ import {
   X,
   Zap,
 } from "lucide-react"
-import App, { DEFAULT_SAVED_CARDS, TEN_SAVED_CARDS } from "@/App"
+import App, { DEFAULT_SAVED_CARDS, TEN_SAVED_CARDS, VERIFIED_SAVED_CARDS } from "@/App"
 import { ExpressCashierCopy, type ExpressCashierCopyProps } from "@/components/express-cashier-copy"
 import { cn } from "@/lib/utils"
 import {
@@ -72,6 +72,27 @@ const reloadOffer = {
   availabilityNote: "Available Fri–Sun on any qualifying deposit of 100 PLN or more.",
   gameWeightsNote: "Use on any sports event (single or combo) with min. odds 1.75.",
   excludedGamesNote: "Winnings paid as cash; Freebet stake not returned. Cashed-out and void bets excluded.",
+}
+
+/**
+ * Canonical returning-player reload — the same offer on Home Hub (D0), Card
+ * Deposit (D5) and Success (D7) so the returning flow never swaps to the
+ * first-deposit welcome offer. Mirrors screens-deposit.stories reloadOffer:
+ * 100% match up to 100 PLN, min 100 PLN, 35× bonus wagering, 30 days.
+ */
+const returningReloadOffer = {
+  id: "returning-reload-100",
+  title: "100% reload bonus",
+  kind: "reload" as const,
+  matchPercent: 100,
+  cap: 100,
+  currency: "PLN" as const,
+  wageringMultiplier: 35,
+  wageringBasis: "bonus" as const,
+  minDeposit: 100,
+  maxBet: 5,
+  maxCashout: 500,
+  expiryDays: 30,
 }
 
 const boostedWelcomeOffer = {
@@ -162,10 +183,10 @@ const SCENARIOS: ScenarioItem[] = [
     id: "home-all-elements",
     group: "Deposit",
     label: "All Elements · Home Hub",
-    description: "Returning player home: collapsed pending withdrawals bar, reload Freebet, quick deposit strip, daily limit, and methods.",
+    description: "Returning player home: collapsed pending withdrawals bar, 100% reload bonus (up to 100 PLN), quick deposit strip, daily limit, and methods.",
     badge: "All",
     props: {
-      bonusOffer: reloadOffer,
+      bonusOffer: returningReloadOffer,
       initialBonusOptedIn: true,
       dailyDepositLimit: 1000,
       initialTransactions: [
@@ -217,8 +238,22 @@ const SCENARIOS: ScenarioItem[] = [
     id: "deposit-card",
     group: "Deposit",
     label: "Card (Visa / Mastercard)",
-    description: "Card deposit with saved cards picker, CVV / CVC confirmation, and new card entry.",
-    props: { initialMethod: "card", initialTransactions: [fundedDeposit] },
+    description: "Returning card deposit: 850 PLN balance, standard saved card with CVV / CVC confirmation, and the same 100% reload bonus as Home Hub (not the welcome offer).",
+    props: { initialMethod: "card", initialTransactions: [fundedDeposit], bonusOffer: returningReloadOffer, initialBonusOptedIn: true },
+  },
+  {
+    id: "card-verified-1tap",
+    group: "Deposit",
+    label: "Card · Verified Card (1-Tap)",
+    description: "Alternate saved-card state, not a step after the CVV screen: a different card (Visa •••• 9120) already verified with the bank, so we don't ask for CVV — your bank may still ask you to confirm.",
+    badge: "Verified",
+    props: {
+      initialMethod: "card",
+      initialTransactions: [fundedDeposit],
+      initialSavedCards: VERIFIED_SAVED_CARDS,
+      bonusOffer: returningReloadOffer,
+      initialBonusOptedIn: true,
+    },
   },
   {
     id: "deposit-card-saved-many",
@@ -743,10 +778,24 @@ const SCENARIOS: ScenarioItem[] = [
     props: { initialMethod: "p24", initialStatus: "pending", initialRedirecting: true },
   },
   {
+    id: "card-success-returning",
+    group: "Deposit Outcomes",
+    label: "Card · Success (Returning)",
+    description: "+100 PLN deposit on top of the 850 PLN returning balance reads 950 PLN in the header, with the +100 PLN reload bonus shown in the details.",
+    badge: "Success",
+    props: {
+      initialMethod: "card",
+      initialStatus: "success",
+      initialBalance: 850,
+      bonusOffer: returningReloadOffer,
+      initialBonusOptedIn: true,
+    },
+  },
+  {
     id: "redirect-3ds",
     group: "Deposit Outcomes",
     label: "Redirect · 3D Secure (Card)",
-    description: "Card 3DS challenge interstitial before the provider confirms.",
+    description: "Bank security-check interstitial before your bank confirms.",
     props: { initialMethod: "card", initialStatus: "pending", initialRedirecting: true },
   },
   {
@@ -1150,7 +1199,7 @@ export function ScenarioExplorer() {
       initial.chrome === "ios" ? (
         <div
           aria-hidden="true"
-          className="flex h-8 w-full shrink-0 items-center justify-between px-6 font-sans text-[12px] font-semibold text-foreground select-none"
+          className="flex h-8 w-full shrink-0 items-center justify-between px-6 font-sans type-caption-1 font-semibold text-foreground select-none"
         >
           <span>9:41</span>
           <span className="inline-flex items-center gap-1.5">
@@ -1175,7 +1224,7 @@ export function ScenarioExplorer() {
             {initial.showSwitcher ? (
               <div
                 className={cn(
-                  "flex flex-wrap items-center justify-center gap-1 rounded-xl border p-1 text-[12px]",
+                  "flex flex-wrap items-center justify-center gap-1 rounded-xl border p-1 type-caption-1",
                   isDark ? "border-white/10 bg-[#111118]" : "border-black/10 bg-white",
                 )}
                 role="tablist"
@@ -1215,7 +1264,7 @@ export function ScenarioExplorer() {
               {/* Brand switcher */}
               <div
                 className={cn(
-                  "inline-flex items-center rounded-lg border p-0.5 text-[12px]",
+                  "inline-flex items-center rounded-lg border p-0.5 type-caption-1",
                   isDark ? "border-white/10 bg-white/5" : "border-black/10 bg-white",
                 )}
                 role="group"
@@ -1252,7 +1301,7 @@ export function ScenarioExplorer() {
 
               <div
                 className={cn(
-                  "inline-flex items-center rounded-lg border p-0.5 text-[12px]",
+                  "inline-flex items-center rounded-lg border p-0.5 type-caption-1",
                   isDark ? "border-white/10 bg-white/5" : "border-black/10 bg-white",
                 )}
                 role="group"
@@ -1292,7 +1341,7 @@ export function ScenarioExplorer() {
                 onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
                 aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
                 className={cn(
-                  "inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[12px] font-medium transition-colors",
+                  "inline-flex h-7 items-center gap-1 rounded-lg border px-2 type-caption-1 font-medium transition-colors",
                   isDark ? "border-white/10 bg-white/5 text-white hover:bg-white/10" : "border-black/10 bg-white text-black hover:bg-black/5",
                 )}
               >
@@ -1305,7 +1354,7 @@ export function ScenarioExplorer() {
                 onClick={() => setResetCount((c) => c + 1)}
                 aria-label="Reset scenario"
                 className={cn(
-                  "inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[12px] font-medium transition-colors",
+                  "inline-flex h-7 items-center gap-1 rounded-lg border px-2 type-caption-1 font-medium transition-colors",
                   isDark ? "border-white/10 bg-white/5 text-white hover:bg-white/10" : "border-black/10 bg-white text-black hover:bg-black/5",
                 )}
               >
@@ -1317,7 +1366,7 @@ export function ScenarioExplorer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(
-                  "inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[12px] font-medium transition-colors",
+                  "inline-flex h-7 items-center gap-1 rounded-lg border px-2 type-caption-1 font-medium transition-colors",
                   isDark ? "border-white/10 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white" : "border-black/10 bg-white text-black/80 hover:bg-black/5 hover:text-black",
                 )}
               >
@@ -1384,10 +1433,10 @@ export function ScenarioExplorer() {
             isDark ? "border-white/10 bg-[#111118]" : "border-black/10 bg-white",
           )}
         >
-          <div className={cn("flex items-center justify-between gap-2 border-b px-4 py-3.5", isDark ? "border-white/10" : "border-black/10")}>
+          <div className={cn("flex items-center justify-between gap-2 border-b px-4 py-3", isDark ? "border-white/10" : "border-black/10")}>
             <div>
-              <h1 className="text-[14px] font-semibold leading-5">Cashier Scenarios</h1>
-              <p className={cn("text-[12px] leading-4", isDark ? "text-white/50" : "text-black/50")}>
+              <h1 className="type-headline font-semibold">Cashier Scenarios</h1>
+              <p className={cn("type-caption-1", isDark ? "text-white/50" : "text-black/50")}>
                 {SCENARIOS.length} interactive flows
               </p>
             </div>
@@ -1414,7 +1463,7 @@ export function ScenarioExplorer() {
                 placeholder="Search scenarios..."
                 aria-label="Search scenarios"
                 className={cn(
-                  "h-9 w-full rounded-lg border pl-8 pr-8 text-[13px] outline-none transition-colors",
+                  "h-9 w-full rounded-lg border pl-8 pr-8 type-footnote outline-none transition-colors",
                   isDark
                     ? "border-white/10 bg-white/5 text-white placeholder:text-white/40 focus:border-teal-400/50"
                     : "border-black/10 bg-black/[0.03] text-black placeholder:text-black/40 focus:border-teal-600/60",
@@ -1438,7 +1487,7 @@ export function ScenarioExplorer() {
               <div className="space-y-1.5">
                 <p
                   className={cn(
-                    "flex items-center gap-1.5 px-2 text-[11px] font-semibold uppercase tracking-[0.06em]",
+                    "flex items-center gap-1.5 px-2 type-caption-2 font-semibold uppercase",
                     isDark ? "text-teal-300/80" : "text-teal-700/80",
                   )}
                 >
@@ -1457,7 +1506,7 @@ export function ScenarioExplorer() {
                           setResetCount(0)
                         }}
                         className={cn(
-                          "truncate rounded-lg px-2 py-1.5 text-left text-[12px] font-medium transition-colors",
+                          "truncate rounded-lg px-2 py-1.5 text-left type-caption-1 font-medium transition-colors",
                           active
                             ? isDark
                               ? "bg-teal-400/15 text-white ring-1 ring-teal-300/30"
@@ -1476,7 +1525,7 @@ export function ScenarioExplorer() {
             ) : null}
 
             {groupedScenarios.length === 0 ? (
-              <p className={cn("px-2 py-6 text-center text-[12.5px]", isDark ? "text-white/50" : "text-black/50")}>
+              <p className={cn("px-2 py-6 text-center type-footnote", isDark ? "text-white/50" : "text-black/50")}>
                 No scenarios match "{query}".
               </p>
             ) : (
@@ -1489,7 +1538,7 @@ export function ScenarioExplorer() {
                     onClick={() => toggleGroup(section.group)}
                     aria-expanded={isOpen}
                     className={cn(
-                      "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors",
+                      "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left type-caption-2 font-semibold uppercase transition-colors",
                       isDark ? "text-white/45 hover:bg-white/5 hover:text-white/70" : "text-black/45 hover:bg-black/[0.04] hover:text-black/70",
                     )}
                   >
@@ -1500,7 +1549,7 @@ export function ScenarioExplorer() {
                       />
                       <span className="truncate">{section.group}</span>
                     </span>
-                    <span className={cn("shrink-0 text-[10px] tabular-nums", isDark ? "text-white/25" : "text-black/25")}>
+                    <span className={cn("shrink-0 type-caption-2 tabular-nums", isDark ? "text-white/25" : "text-black/25")}>
                       {section.items.length}
                     </span>
                   </button>
@@ -1514,7 +1563,7 @@ export function ScenarioExplorer() {
                               type="button"
                               onClick={() => selectScenario(item.id)}
                               className={cn(
-                                "flex w-full items-center justify-between gap-2 rounded-lg pl-6 pr-2.5 py-2 text-left text-[13px] transition-colors",
+                                "flex w-full items-center justify-between gap-2 rounded-lg pl-6 pr-2.5 py-2 text-left type-footnote transition-colors",
                                 active
                                   ? isDark
                                     ? "bg-teal-400/15 font-semibold text-white ring-1 ring-teal-300/30"
@@ -1528,7 +1577,7 @@ export function ScenarioExplorer() {
                               {item.badge ? (
                                 <span
                                   className={cn(
-                                    "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
+                                    "shrink-0 rounded-full px-1.5 py-0.5 type-caption-2 font-semibold",
                                     (item.badge === "All" || item.badge === "Copy" || item.badge === "10 cards" || item.badge === "Boost") && (isDark ? "bg-teal-400/15 text-teal-200" : "bg-teal-600/12 text-teal-800"),
                                     item.badge === "Success" && (isDark ? "bg-[#30D158]/18 text-[#30D158]" : "bg-[#30D158]/20 text-[#077B53]"),
                                     item.badge === "Failed" && (isDark ? "bg-[#FF453A]/18 text-[#FF453A]" : "bg-[#FF453A]/16 text-[#CC2E24]"),
@@ -1604,12 +1653,12 @@ export function ScenarioExplorer() {
 
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="truncate text-[14px] font-semibold">{activeScenario.label}</span>
-                <span className={cn("hidden rounded-full px-2 py-0.5 text-[11px] font-medium sm:inline-block", isDark ? "bg-white/10 text-white/65" : "bg-black/5 text-black/60")}>
+                <span className="truncate type-footnote font-semibold">{activeScenario.label}</span>
+                <span className={cn("hidden rounded-full px-2 py-0.5 type-caption-2 font-medium sm:inline-block", isDark ? "bg-white/10 text-white/65" : "bg-black/5 text-black/60")}>
                   {activeScenario.group} · {activeIndex + 1}/{SCENARIOS.length}
                 </span>
               </div>
-              <p className={cn("hidden truncate text-[12px] md:block", isDark ? "text-white/50" : "text-black/50")}>
+              <p className={cn("hidden truncate type-caption-1 md:block", isDark ? "text-white/50" : "text-black/50")}>
                 {activeScenario.description}
               </p>
             </div>
@@ -1619,7 +1668,7 @@ export function ScenarioExplorer() {
             {/* White-label brand switcher */}
             <div
               className={cn(
-                "inline-flex shrink-0 items-center rounded-lg border p-0.5 text-[12px]",
+                "inline-flex shrink-0 items-center rounded-lg border p-0.5 type-caption-1",
                 isDark ? "border-white/10 bg-white/5" : "border-black/10 bg-black/[0.03]",
               )}
               role="group"
@@ -1657,7 +1706,7 @@ export function ScenarioExplorer() {
             {/* Width switcher */}
             <div
               className={cn(
-                "hidden items-center rounded-lg border p-0.5 text-[12px] sm:inline-flex",
+                "hidden items-center rounded-lg border p-0.5 type-caption-1 sm:inline-flex",
                 isDark ? "border-white/10 bg-white/5" : "border-black/10 bg-black/[0.03]",
               )}
               role="group"
@@ -1697,7 +1746,7 @@ export function ScenarioExplorer() {
             {/* OS wallet switcher (Apple Pay on iOS, Google Pay on Android) */}
             <div
               className={cn(
-                "inline-flex shrink-0 items-center rounded-lg border p-0.5 text-[12px]",
+                "inline-flex shrink-0 items-center rounded-lg border p-0.5 type-caption-1",
                 isDark ? "border-white/10 bg-white/5" : "border-black/10 bg-black/[0.03]",
               )}
               role="group"
@@ -1739,7 +1788,7 @@ export function ScenarioExplorer() {
               aria-checked={bonusOn}
               onClick={() => setBonusOn((b) => !b)}
               className={cn(
-                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors",
+                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 type-caption-1 font-medium transition-colors",
                 bonusOn
                   ? isDark
                     ? "border-teal-400/30 bg-teal-400/15 text-white hover:bg-teal-400/20"
@@ -1756,7 +1805,7 @@ export function ScenarioExplorer() {
             {/* Saved cards count */}
             <div
               className={cn(
-                "inline-flex h-8 shrink-0 items-center gap-0.5 rounded-lg border p-0.5 text-[12px]",
+                "inline-flex h-8 shrink-0 items-center gap-0.5 rounded-lg border p-0.5 type-caption-1",
                 isDark ? "border-white/10 bg-white/5" : "border-black/10 bg-black/[0.03]",
               )}
               role="group"
@@ -1801,7 +1850,7 @@ export function ScenarioExplorer() {
               type="button"
               onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
               className={cn(
-                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors",
+                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 type-caption-1 font-medium transition-colors",
                 isDark ? "border-white/10 bg-white/5 text-white hover:bg-white/10" : "border-black/10 bg-white text-black hover:bg-black/5",
               )}
             >
@@ -1814,7 +1863,7 @@ export function ScenarioExplorer() {
               type="button"
               onClick={() => setResetCount((c) => c + 1)}
               className={cn(
-                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors",
+                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 type-caption-1 font-medium transition-colors",
                 isDark ? "border-white/10 bg-white/5 text-white hover:bg-white/10" : "border-black/10 bg-white text-black hover:bg-black/5",
               )}
             >

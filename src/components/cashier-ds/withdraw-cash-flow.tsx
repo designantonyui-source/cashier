@@ -1,9 +1,6 @@
 import {
-  PaymentBlik,
-  PaymentMastercard,
   PaymentNeteller,
   PaymentSkrill,
-  PaymentVisa,
 } from "@tabler/payments-react"
 import {
   ArrowUpRight,
@@ -18,7 +15,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 
 import { cn } from "@/lib/utils"
 import { getBankLogoSrc } from "@/lib/bank-options"
-import { BankTransferMark, CardSchemesMark, WalletBadgeMark } from "./payment-icons"
+import { BankTransferMark, BlikMark, CardSchemesMark, MastercardMark, VisaMark, WalletBadgeMark } from "./payment-icons"
 
 import {
   currencyExponent,
@@ -190,14 +187,14 @@ function DestinationIcon({
     if (label.includes("visa")) {
       return (
         <PaymentChip>
-          <PaymentVisa variant="light" size={28} className="shrink-0" aria-hidden="true" />
+          <VisaMark className="h-[11px] w-auto shrink-0" aria-hidden="true" />
         </PaymentChip>
       )
     }
     if (label.includes("master")) {
       return (
         <PaymentChip>
-          <PaymentMastercard variant="light" size={23} className="shrink-0" aria-hidden="true" />
+          <MastercardMark className="h-[14px] w-auto shrink-0" aria-hidden="true" />
         </PaymentChip>
       )
     }
@@ -532,7 +529,7 @@ export function WithdrawCashFlow({
               </div>
 
               <section aria-labelledby="activity-title" className="grid gap-3">
-                <h2 id="activity-title" className="type-section-label">
+                <h2 id="activity-title" data-section-label className="type-footnote font-medium text-muted-foreground">
                   Recent activity
                 </h2>
                 {activity.length > 0 ? (
@@ -546,20 +543,20 @@ export function WithdrawCashFlow({
                           <ArrowUpRight className="size-5" aria-hidden="true" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="type-body-medium text-foreground">Cash withdrawal</p>
-                          <p className="type-subtitle mt-0.5 truncate">
+                          <p className="type-callout text-foreground font-medium">Cash withdrawal</p>
+                          <p className="type-footnote mt-0.5 truncate text-muted-foreground font-normal">
                             Today · {item.destinationTitle || item.methodName} · Fee{" "}
                             {formatReceipt(item.fee, currency, locale)}
                           </p>
                         </div>
-                        <p className="shrink-0 text-[15px] font-semibold tabular-nums text-danger">
+                        <p className="shrink-0 type-subheadline font-semibold tabular-nums text-foreground">
                           −{formatReceipt(item.total, currency, locale)}
                         </p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="rounded-card bg-surface-2 p-4 type-subhead text-muted-foreground">
+                  <p className="rounded-card bg-surface-2 p-4 type-subheadline text-muted-foreground font-normal">
                     Your cash withdrawals will appear here.
                   </p>
                 )}
@@ -582,7 +579,7 @@ export function WithdrawCashFlow({
             <div className={cn("flex min-h-full flex-col gap-5", !destination && "justify-center")}>
               {variant === "full" && methods.length > 1 ? (
                 <div className="grid gap-1">
-                  <p className="type-section-label">Withdrawal method</p>
+                  <p data-section-label className="type-footnote font-medium text-muted-foreground">Withdrawal method</p>
                   <MethodTrigger
                     name={method?.name ?? ""}
                     onClick={() => setMethodSheetOpen(true)}
@@ -591,46 +588,54 @@ export function WithdrawCashFlow({
               ) : null}
 
               <div className="grid gap-2">
-                <h2 className="type-section-label">
-                  {method?.flow === "card" ? "Payout card" : "Where should the money go?"}
-                </h2>
+                {!(method?.flow === "card" && destination) ? (
+                  <h2 data-section-label className="type-footnote font-medium text-muted-foreground">
+                    {method?.flow === "card" ? "Payout card" : "Where should the money go?"}
+                  </h2>
+                ) : null}
                 {method?.flow === "card" ? (
                   destination ? (
                     selectableDestinations.length > 1 || disabledDestinations.length > 0 ? (
                       <button
                         type="button"
                         onClick={() => setDestinationSheetOpen(true)}
-                        className="flex w-full items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] dark:bg-surface-2 dark:hover:bg-surface-3/70"
+                        className="grid w-full gap-1 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] dark:bg-surface-2 dark:hover:bg-surface-3/70"
                       >
-                        <DestinationIcon item={destination} flow="card" />
-                        <div className="min-w-0 flex-1">
-                          <p className="type-body-medium truncate text-foreground tabular-nums">
-                            {destination.title}
-                          </p>
-                          {destination.subtitle ? (
-                            <p className="type-caption mt-0.5 truncate tabular-nums">
-                              {destination.subtitle}
-                            </p>
-                          ) : null}
-                        </div>
-                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[13px] font-medium text-primary">
-                          <span>Change</span>
-                          <ChevronRight className="size-4" aria-hidden="true" />
+                        <span data-section-label className="type-footnote font-medium text-muted-foreground">Payout card</span>
+                        <span className="flex items-center gap-3">
+                          <DestinationIcon item={destination} flow="card" />
+                          <span className="min-w-0 flex-1">
+                            <span className="type-callout block truncate text-foreground tabular-nums font-medium">
+                              {destination.title}
+                            </span>
+                            {destination.subtitle ? (
+                              <span className="type-caption-1 mt-0.5 block truncate tabular-nums text-muted-foreground font-normal">
+                                {destination.subtitle}
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="inline-flex shrink-0 items-center gap-0.5 type-footnote font-medium text-primary">
+                            <span>Change</span>
+                            <ChevronRight className="size-4" aria-hidden="true" />
+                          </span>
                         </span>
                       </button>
                     ) : (
-                      <div className="flex w-full items-center gap-3 rounded-card bg-surface-2 px-4 py-3">
-                        <DestinationIcon item={destination} flow="card" />
-                        <div className="min-w-0 flex-1">
-                          <p className="type-body-medium truncate text-foreground tabular-nums">
-                            {destination.title}
-                          </p>
-                          {destination.subtitle ? (
-                            <p className="type-caption mt-0.5 truncate tabular-nums">
-                              {destination.subtitle}
-                            </p>
-                          ) : null}
-                        </div>
+                      <div className="grid w-full gap-1 rounded-card bg-surface-2 px-4 py-3">
+                        <span data-section-label className="type-footnote font-medium text-muted-foreground">Payout card</span>
+                        <span className="flex items-center gap-3">
+                          <DestinationIcon item={destination} flow="card" />
+                          <span className="min-w-0 flex-1">
+                            <span className="type-callout block truncate text-foreground tabular-nums font-medium">
+                              {destination.title}
+                            </span>
+                            {destination.subtitle ? (
+                              <span className="type-caption-1 mt-0.5 block truncate tabular-nums text-muted-foreground font-normal">
+                                {destination.subtitle}
+                              </span>
+                            ) : null}
+                          </span>
+                        </span>
                       </div>
                     )
                   ) : (
@@ -652,16 +657,16 @@ export function WithdrawCashFlow({
                   >
                     <DestinationIcon item={destination} flow={method?.flow} />
                     <div className="min-w-0 flex-1">
-                      <p className="type-body-medium truncate text-foreground">
+                      <p className="type-callout truncate text-foreground font-medium">
                         {destination.title}
                       </p>
                       {destination.subtitle ? (
-                        <p className="type-caption mt-0.5 truncate tabular-nums">
+                        <p className="type-caption-1 mt-0.5 truncate tabular-nums text-muted-foreground font-normal">
                           {destination.subtitle}
                         </p>
                       ) : null}
                     </div>
-                    <span className="inline-flex shrink-0 items-center gap-0.5 text-[13px] font-medium text-primary">
+                    <span className="inline-flex shrink-0 items-center gap-0.5 type-footnote font-medium text-primary">
                       <span>Change</span>
                       <ChevronRight className="size-4" aria-hidden="true" />
                     </span>
@@ -693,8 +698,8 @@ export function WithdrawCashFlow({
                           <Plus className="size-5" aria-hidden="true" />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="type-body-medium block text-foreground">{addDestinationLabel}</span>
-                          <span className="type-subtitle mt-0.5 block">{addDestinationHint}</span>
+                          <span className="type-callout block text-foreground font-medium">{addDestinationLabel}</span>
+                          <span className="type-footnote mt-0.5 block text-muted-foreground font-normal">{addDestinationHint}</span>
                         </span>
                       </button>
                     ) : null}
@@ -711,7 +716,7 @@ export function WithdrawCashFlow({
                       value={method?.feeRate ? `${feePercent}%` : "No fee"}
                     />
                   </SummaryList>
-                  <p className="px-1 text-[12px] leading-4 text-muted-foreground">
+                  <p className="px-1 type-caption-1 text-muted-foreground">
                     {method?.flow === "card"
                       ? "Withdrawals can only return to cards you’ve used to deposit."
                       : "Withdrawals return to the same method used for your deposit."}
@@ -747,7 +752,6 @@ export function WithdrawCashFlow({
                     currency={currency}
                     locale={locale}
                     error={Boolean(amountError)}
-                    variant="plain"
                     describedBy={amountError ? `${amountInputId}-error` : `${amountInputId}-hint`}
                     onChange={(nextValue) =>
                       setRawAmount(normalizeAmountInput(nextValue, locale, exponent))
@@ -757,18 +761,18 @@ export function WithdrawCashFlow({
                     <p
                       id={`${amountInputId}-error`}
                       role="alert"
-                      className="text-[12px] leading-4 text-danger"
+                      className="type-caption-1 text-danger"
                     >
                       {amountError}
                     </p>
                   ) : maxWithdrawable < minimum ? (
-                    <p id={`${amountInputId}-hint`} className="text-[12px] leading-4 text-muted-foreground tabular-nums">
+                    <p id={`${amountInputId}-hint`} className="type-caption-1 text-muted-foreground tabular-nums">
                       You need at least {formatReceipt(minimum, currency, locale)}
                       {feePercent > 0 ? " plus the fee" : ""} to withdraw. Add funds to continue.
                     </p>
                   ) : (
                     <div className="flex items-start justify-between gap-3">
-                      <p id={`${amountInputId}-hint`} className="min-w-0 text-[12px] leading-4 text-muted-foreground tabular-nums">
+                      <p id={`${amountInputId}-hint`} className="min-w-0 type-caption-1 text-muted-foreground tabular-nums">
                         Up to <span className="font-medium text-foreground">{formatReceipt(maxWithdrawable, currency, locale)}</span>
                         <span className="px-1 text-text-tertiary" aria-hidden="true">·</span>
                         min {formatReceipt(minimum, currency, locale)}
@@ -781,7 +785,7 @@ export function WithdrawCashFlow({
                             ? `Withdraw all ${formatReceipt(maxWithdrawable, currency, locale)}`
                             : `Withdraw maximum ${formatReceipt(maxWithdrawable, currency, locale)}`
                         }
-                        className="shrink-0 rounded text-[12px] font-medium leading-4 text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="shrink-0 rounded type-caption-1 font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {canWithdrawAll ? "Withdraw all" : "Withdraw max"}
                       </button>
@@ -790,7 +794,7 @@ export function WithdrawCashFlow({
                 </div>
 
                 {methodCapBinds ? (
-                  <p className="text-[12px] leading-4 text-muted-foreground tabular-nums">
+                  <p className="type-caption-1 text-muted-foreground tabular-nums">
                     {method?.flow === "card" ? "Card limit" : "Limit"}{" "}
                     {formatReceipt(maximum, currency, locale)} per withdrawal
                   </p>
@@ -891,7 +895,7 @@ export function WithdrawCashFlow({
                 icon={
                   option.brand === "blik" ? (
                     <PaymentChip>
-                      <PaymentBlik variant="light" size={30} className="shrink-0" aria-hidden="true" />
+                      <BlikMark className="h-[14px] w-auto shrink-0" aria-hidden="true" />
                     </PaymentChip>
                   ) : option.brand === "revolut" ? (
                     <PaymentChip>
@@ -922,7 +926,7 @@ export function WithdrawCashFlow({
         onClose={() => setDestinationSheetOpen(false)}
         footer={
           method?.flow === "card" ? (
-            <p className="type-caption text-center text-muted-foreground">
+            <p className="type-caption-1 text-center text-muted-foreground font-normal">
               For security, withdrawals can only return to cards used for a deposit.
             </p>
           ) : onAddDestination && method ? (
@@ -960,7 +964,7 @@ export function WithdrawCashFlow({
 
           {disabledDestinations.length > 0 ? (
             <div className={cn("grid gap-2", selectableDestinations.length > 0 && "mt-1")}>
-              <p className="type-section-label">Expired</p>
+              <p data-section-label className="type-footnote font-medium text-muted-foreground">Expired</p>
               {disabledDestinations.map((item) => (
                 <div
                   key={item.id}
@@ -971,16 +975,16 @@ export function WithdrawCashFlow({
                     <DestinationIcon item={item} flow={method?.flow} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="type-body-medium block text-foreground tabular-nums">
+                    <span className="type-callout block text-foreground tabular-nums font-medium">
                       {item.title}
                     </span>
                     {item.subtitle ? (
-                      <span className="type-subtitle mt-0.5 block truncate tabular-nums">
+                      <span className="type-footnote mt-0.5 block truncate tabular-nums text-muted-foreground font-normal">
                         {item.subtitle}
                       </span>
                     ) : null}
                   </span>
-                  <span className="shrink-0 text-[12px] font-medium text-danger">
+                  <span className="shrink-0 type-caption-1 font-medium text-danger">
                     {item.statusLabel ?? "Expired"}
                   </span>
                 </div>

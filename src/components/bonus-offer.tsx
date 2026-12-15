@@ -107,7 +107,7 @@ export function WelcomeBonusOffer({
   /** Optional 1-tap callback to raise the amount to meet offer.minDeposit. */
   onApplyAmount?: (nextAmount: number) => void
   icon?: "plus" | "present"
-  variant?: "default" | "compact"
+  variant?: "default" | "compact" | "mini"
   onOptInChange?: (optedIn: boolean) => void
   onTerms?: () => void
 }) {
@@ -152,12 +152,24 @@ export function WelcomeBonusOffer({
     return () => window.clearInterval(timer)
   }, [enabled, active, hasRemainingSeconds])
 
+  /* Hub preview (step 1, no amount yet): when the minimum qualifying deposit
+     already reaches the cap (e.g. reload/first-deposit 100%: min 100 → +100),
+     the earned amount is guaranteed on any qualifying deposit, so preview it
+     earned-style instead of a blue "Up to …" cap that contradicts step 2.
+     Offers whose minimum earns less than the cap keep the cap label. */
+  const hubPreviewEarned =
+    !isStep2 &&
+    !isLocked &&
+    enabled &&
+    calculateBonusReward(offer, offer.minDeposit) >= offer.cap
+
   const rewardHighlight = (() => {
     if (active) return formatCurrency(active.bonusAmount, offer.currency)
-    if (enabled && earnedBonus > 0) {
+    if (enabled && (earnedBonus > 0 || hubPreviewEarned)) {
+      const earnedAmount = earnedBonus > 0 ? earnedBonus : offer.cap
       const base = isFreebet
-        ? `+${wholeCurrency(earnedBonus, offer.currency)} Freebet`
-        : `+${wholeCurrency(earnedBonus, offer.currency)}`
+        ? `+${wholeCurrency(earnedAmount, offer.currency)} Freebet`
+        : `+${wholeCurrency(earnedAmount, offer.currency)}`
       return offer.freeSpins ? `${base} + ${offer.freeSpins} Spins` : base
     }
     if (isStep2 && enabled && shortfall > 0) return null
@@ -167,11 +179,14 @@ export function WelcomeBonusOffer({
     return offer.freeSpins ? `${capLabel} + ${offer.freeSpins} Spins` : capLabel
   })()
 
+  const isEarnedBadge = Boolean(active) || (enabled && (earnedBonus > 0 || hubPreviewEarned))
   const badgeClass = cn(
-    "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold leading-4 tabular-nums transition-colors",
-    enabled
-      ? "bg-primary/14 text-primary-text"
-      : "bg-surface-3 text-muted-foreground",
+    "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 type-caption-1 font-semibold tabular-nums transition-colors",
+    isEarnedBadge
+      ? "bg-success-surface text-success"
+      : enabled
+        ? "bg-bonus-badge-bg text-primary-text"
+        : "bg-surface-3 text-muted-foreground",
   )
 
   const descriptionNode = (() => {
@@ -194,10 +209,10 @@ export function WelcomeBonusOffer({
       return (
         <span className="inline-flex flex-wrap items-center gap-1.5">
           {offer.previousHeadline ? (
-            <span className="text-[11px] font-medium text-text-tertiary line-through">
+            <span className="type-footnote text-text-tertiary line-through">
               {offer.previousHeadline}
             </span>
-          ) : !isFreebet && variant !== "compact" ? (
+          ) : !isFreebet && variant === "default" ? (
             <span>Play with {wholeCurrency(depositAmount! + earnedBonus, offer.currency)}</span>
           ) : null}
           {rewardHighlight ? <span className={badgeClass}>{rewardHighlight}</span> : null}
@@ -210,7 +225,7 @@ export function WelcomeBonusOffer({
     return (
       <span className="inline-flex flex-wrap items-center gap-1.5">
         {offer.previousHeadline ? (
-          <span className="text-[11px] font-medium text-text-tertiary line-through">
+          <span className="type-footnote text-text-tertiary line-through">
             {offer.previousHeadline}
           </span>
         ) : null}
@@ -227,12 +242,12 @@ export function WelcomeBonusOffer({
       {showCountdown ? (
         <div
           aria-label={`Offer ends in ${formattedCountdown}`}
-          className="pointer-events-none absolute right-3 top-0 z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary py-0.5 pl-2.5 pr-0.5 text-[11px] font-semibold leading-4 text-primary-foreground shadow-[var(--shadow-soft)] tabular-nums"
+          className="pointer-events-none absolute right-3 top-0 z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-warning-surface py-0.5 pl-2.5 pr-0.5 type-caption-2 font-semibold text-warning shadow-[var(--shadow-soft)] tabular-nums"
         >
           <span>{formattedCountdown}</span>
           <span
             aria-hidden="true"
-            className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-primary-foreground text-primary"
+            className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-warning text-white"
           >
             <Zap className="size-2.5 fill-current" />
           </span>
@@ -245,33 +260,33 @@ export function WelcomeBonusOffer({
           isLocked
             ? "bg-surface-2 opacity-80"
             : enabled
-              ? "bg-accent-soft/60 dark:bg-primary/14"
+              ? "bg-bonus-card-bg"
               : "bg-surface-2",
         )}
       >
         {/* Top section: icon + title/description + toggle */}
-        <div className={cn("flex items-center justify-between gap-2.5 px-4", variant === "compact" ? "py-2.5" : "py-3")}>
+        <div className={cn("flex items-center justify-between gap-2.5 px-4", variant === "default" ? "py-3" : "py-2.5")}>
           <div className="flex min-w-0 items-center gap-2.5">
             {icon === "present" ? (
-              <BonusGiftMark active={enabled} className={variant === "compact" ? "size-9 shrink-0" : "size-11 shrink-0"} />
+              <BonusGiftMark active={enabled} className={variant === "default" ? "size-11 shrink-0" : "size-9 shrink-0"} />
             ) : (
-              <Bonus3DMark active={enabled} className={variant === "compact" ? "size-9 shrink-0" : "size-11 shrink-0"} />
+              <Bonus3DMark active={enabled} className={variant === "default" ? "size-11 shrink-0" : "size-9 shrink-0"} />
             )}
             <div className="grid min-w-0 gap-1">
               <h2
                 id={`bonus-title-${offer.id}`}
-                className="type-body-medium text-foreground"
+                className="type-callout text-foreground font-medium"
               >
                 {headline}
               </h2>
-              <div className="text-[13px] leading-[18px] text-muted-foreground tabular-nums">
+              <div className="type-footnote text-muted-foreground tabular-nums">
                 {descriptionNode}
               </div>
             </div>
           </div>
 
           {active ? (
-            <span className="inline-flex shrink-0 items-center rounded-md bg-success-surface px-2 py-0.5 text-[12px] font-semibold leading-4 text-success tabular-nums">
+            <span className="inline-flex shrink-0 items-center rounded-md bg-success-surface px-2 py-0.5 type-caption-1 font-semibold text-success tabular-nums">
               {Math.round(pct)}%
             </span>
           ) : isLocked ? (
@@ -295,11 +310,11 @@ export function WelcomeBonusOffer({
         {active && (
           <div className="grid gap-2 border-t border-hairline px-4 py-3">
             <div className="flex items-baseline justify-between gap-3">
-              <p className="flex items-center gap-1.5 text-[12px] leading-4 text-muted-foreground">
+              <p className="flex items-center gap-1.5 type-caption-1 text-muted-foreground">
                 <Clock className="size-3.5 shrink-0" aria-hidden="true" />
                 Ends {active.expiresAt}
               </p>
-              <p className="text-[12px] leading-4 text-muted-foreground tabular-nums">
+              <p className="type-caption-1 text-muted-foreground tabular-nums">
                 <span className="font-semibold text-foreground">{formatCurrency(remaining, offer.currency)}</span> left
               </p>
             </div>
@@ -308,27 +323,28 @@ export function WelcomeBonusOffer({
               aria-valuenow={Math.round(pct)}
               aria-valuemin={0}
               aria-valuemax={100}
-              className="h-1.5 overflow-hidden rounded-full bg-white dark:bg-white/15"
+              className="h-1.5 overflow-hidden rounded-full bg-bonus-progress-track"
             >
               <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${pct}%` }} />
             </div>
-            <p className="text-[12px] leading-4 text-muted-foreground tabular-nums">
+            <p className="type-caption-1 text-muted-foreground tabular-nums">
               Total requirement: {formatCurrency(req, offer.currency)} ({offer.wageringBasis === "bonus" ? "bonus" : "bonus + deposit"} ×{" "}
               {offer.wageringMultiplier})
             </p>
           </div>
         )}
 
-        {/* Bottom meta footer: full-width divider, min deposit left, Terms right */}
+        {/* Bottom meta footer: full-width divider, min deposit left, Terms right (hidden in mini) */}
+        {variant !== "mini" ? (
         <div
           className={cn(
-            "flex items-center justify-between gap-3 border-t px-4 py-2 text-[12px] leading-4 tabular-nums transition-colors",
+            "flex items-center justify-between gap-3 border-t px-4 py-2 type-caption-1 tabular-nums transition-colors",
             enabled
-              ? "border-primary/12 text-primary/80 dark:border-hairline dark:text-foreground/75"
+              ? "border-bonus-footer-border text-bonus-footer-text"
               : "border-hairline text-muted-foreground",
           )}
         >
-          <span className="truncate font-medium">
+          <span className="truncate">
             {active
               ? `Wagering ${offer.wageringMultiplier}× ${offer.wageringBasis === "bonus" ? "bonus" : "bonus + deposit"}`
               : isLocked
@@ -352,7 +368,7 @@ export function WelcomeBonusOffer({
               aria-expanded={termsOpen}
               onClick={() => setTermsOpen((v) => !v)}
               className={cn(
-                "inline-flex min-h-6 items-center gap-0.5 rounded font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex min-h-6 items-center gap-0.5 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 enabled
                   ? "text-primary-text hover:text-primary dark:text-foreground/80 dark:hover:text-foreground"
                   : "text-muted-foreground hover:text-foreground",
@@ -366,12 +382,13 @@ export function WelcomeBonusOffer({
             </button>
           </div>
         </div>
+        ) : null}
 
         {/* Expandable terms */}
         {termsOpen && (
-          <div className="type-caption grid gap-2.5 border-t border-hairline bg-surface-2/50 px-4 py-3 text-muted-foreground">
+          <div className="type-caption-1 grid gap-2.5 border-t border-hairline bg-bonus-terms-bg px-4 py-3 text-muted-foreground font-normal">
             <div className="grid gap-0.5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-foreground/80">
+              <p className="type-caption-2 font-semibold uppercase text-foreground/80">
                 When available
               </p>
               <p>
@@ -382,7 +399,7 @@ export function WelcomeBonusOffer({
               </p>
             </div>
             <div className="grid gap-0.5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-foreground/80">
+              <p className="type-caption-2 font-semibold uppercase text-foreground/80">
                 Wagering & rules
               </p>
               <p>
@@ -392,7 +409,7 @@ export function WelcomeBonusOffer({
               </p>
             </div>
             <div className="grid gap-0.5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-foreground/80">
+              <p className="type-caption-2 font-semibold uppercase text-foreground/80">
                 Limits & expiry
               </p>
               <p>
@@ -405,7 +422,7 @@ export function WelcomeBonusOffer({
               <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
               <span>
                 Bonus funds are not cash.{" "}
-                <button type="button" onClick={onTerms} className="font-semibold text-primary underline underline-offset-2 hover:text-accent-hover">
+                <button type="button" onClick={onTerms} className="font-semibold text-bonus-terms-text underline underline-offset-2 hover:text-accent-hover">
                   Full bonus terms
                 </button>
               </span>

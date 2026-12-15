@@ -1,10 +1,14 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { fieldBoxClassName, fieldHeights } from "@/components/cashier-ds/field-shell"
+
 /**
- * Floating-label input: the label rests inside the field while empty and
- * floats to the top edge on focus or once a value is present. The input
- * keeps a transparent background; the wrapper owns the surface and ring.
+ * Text kind of the cashier field system (see FieldShell): the label rests
+ * inside the field while empty and floats to the top edge on focus or once a
+ * value is present. The box chrome (border, ground, focus ring, error) comes
+ * from `fieldBoxClassName`; `grouped` drops the box entirely because the
+ * parent card owns the surface and hairlines (inset focus ring instead).
  */
 function FloatingInput({
   label,
@@ -14,15 +18,19 @@ function FloatingInput({
   labelClassName,
   error,
   grouped = false,
-  surface = "default",
+  flat = false,
+  trailing,
   ...props
 }: React.ComponentProps<"input"> & {
   label: string
   error?: boolean
   grouped?: boolean
-  surface?: "default" | "card" | "inset"
+  /** Borderless white box for fields inside a tinted parent card (e.g. amount field). */
+  flat?: boolean
   inputClassName?: string
   labelClassName?: string
+  /** Trailing slot at the field right edge (icon, brand chip, suffix text). Reserves right padding automatically. */
+  trailing?: React.ReactNode
 }) {
   return (
     <div className={cn("relative", className)}>
@@ -31,16 +39,12 @@ function FloatingInput({
         placeholder=" "
         aria-invalid={error || undefined}
         className={cn(
-          "peer h-14 w-full px-3 pb-1 pt-5 text-[17px] font-[var(--weight-medium)] leading-[22px] text-foreground outline-none placeholder:text-transparent disabled:pointer-events-none disabled:opacity-50",
-          grouped
-            ? "h-[54px] rounded-none border-0 bg-transparent transition-[box-shadow,background-color] focus:ring-2 focus:ring-inset focus:ring-primary dark:bg-transparent dark:focus:ring-primary"
-            : "rounded-control border border-hairline bg-surface-1 transition-[border-color,box-shadow,background-color] focus:border-primary focus:ring-[3px] focus:ring-ring/20 dark:border-hairline-strong dark:bg-surface-1 dark:focus:border-primary dark:focus:ring-ring/25",
-          error &&
-            (grouped
-              ? "ring-2 ring-inset ring-danger/70 focus:ring-danger dark:ring-danger/60 dark:focus:ring-danger"
-              : surface === "inset"
-                ? "border-danger/60 bg-danger-surface focus:border-danger"
-                : "border-danger/70 focus:border-danger focus:ring-danger/15 dark:border-danger/60 dark:focus:border-danger dark:focus:ring-danger/20"),
+          "peer w-full px-3 pb-1 pt-5 type-callout font-medium tabular-nums text-foreground outline-none placeholder:text-transparent disabled:pointer-events-none disabled:opacity-50",
+          grouped ? fieldHeights.grouped : fieldHeights.text,
+          grouped && "rounded-none",
+          grouped && "px-4",
+          fieldBoxClassName({ tone: flat ? "flat" : grouped ? "grouped" : "surface", error, focusPseudo: "focus" }),
+          trailing ? "pr-12" : null,
           inputClassName,
         )}
         {...props}
@@ -48,14 +52,22 @@ function FloatingInput({
       <label
         htmlFor={id}
         className={cn(
-          "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground transition-all duration-150",
-          "peer-focus:top-2 peer-focus:translate-y-0 peer-focus:text-[11px] peer-focus:font-[var(--weight-medium)] peer-focus:tracking-[0.02em] peer-focus:text-primary",
-          "peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-[11px] peer-[:not(:placeholder-shown)]:font-[var(--weight-medium)] peer-[:not(:placeholder-shown)]:tracking-[0.02em]",
+          "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 type-footnote transition-all duration-150",
+          error ? "text-danger" : "text-muted-foreground",
+          "peer-focus:top-2 peer-focus:translate-y-0 peer-focus:type-caption-2 peer-focus:font-medium",
+          error ? "peer-focus:text-danger" : "peer-focus:text-primary",
+          "peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:type-caption-2 peer-[:not(:placeholder-shown)]:font-medium",
+          error && "peer-[:not(:placeholder-shown)]:text-danger",
           labelClassName,
         )}
       >
         {label}
       </label>
+      {trailing ? (
+        <span className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center">
+          {trailing}
+        </span>
+      ) : null}
     </div>
   )
 }

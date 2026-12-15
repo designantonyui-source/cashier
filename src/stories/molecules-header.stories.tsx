@@ -1,12 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
-import {
-  PaymentApplepay,
-  PaymentBlik,
-  PaymentMastercard,
-  PaymentPrzelewy24,
-  PaymentVisa,
-} from "@tabler/payments-react"
+import { ApplePayMark, BlikMark, MastercardMark, Przelewy24Mark, VisaMark } from "@/components/cashier-ds/payment-icons"
 import {
   CashierHeader,
   HeaderBalanceSubtitle,
@@ -54,7 +48,7 @@ function HeaderMatrix() {
               title="BLIK"
               titleVisual={
                 <PaymentChip>
-                  <PaymentBlik variant="light" size={30} className="shrink-0" aria-hidden="true" />
+                  <BlikMark className="h-[14px] w-auto shrink-0" aria-hidden="true" />
                 </PaymentChip>
               }
               subtitle={balanceSubtitle}
@@ -68,8 +62,8 @@ function HeaderMatrix() {
               titleVisual={
                 <PaymentChip>
                   <span className="inline-flex items-center gap-0.5">
-                    <PaymentVisa variant="light" size={18} className="shrink-0" aria-hidden="true" />
-                    <PaymentMastercard variant="light" size={16} className="shrink-0" aria-hidden="true" />
+                    <VisaMark className="h-[7px] w-auto shrink-0" aria-hidden="true" />
+                    <MastercardMark className="h-[10px] w-auto shrink-0" aria-hidden="true" />
                   </span>
                 </PaymentChip>
               }
@@ -83,7 +77,7 @@ function HeaderMatrix() {
               title="Apple Pay"
               titleVisual={
                 <PaymentChip>
-                  <PaymentApplepay variant="light" size={28} className="shrink-0" aria-hidden="true" />
+                  <ApplePayMark className="h-[13px] w-auto shrink-0" aria-hidden="true" />
                 </PaymentChip>
               }
               subtitle={balanceSubtitle}
@@ -96,7 +90,7 @@ function HeaderMatrix() {
               title="Przelewy24"
               titleVisual={
                 <PaymentChip>
-                  <PaymentPrzelewy24 variant="light" size={25} className="shrink-0" aria-hidden="true" />
+                  <Przelewy24Mark className="h-[10px] w-auto shrink-0" aria-hidden="true" />
                 </PaymentChip>
               }
               subtitle={balanceSubtitle}

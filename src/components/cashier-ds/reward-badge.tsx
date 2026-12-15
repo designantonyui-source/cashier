@@ -21,7 +21,7 @@ export function RewardBadge({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--button-bg-primary)] py-[3px] pl-[3px] pr-2.5 text-[12px] font-semibold leading-4 tabular-nums text-[var(--button-text-primary)]",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--button-bg-primary)] py-[3px] pl-[3px] pr-2.5 type-caption-1 font-semibold tabular-nums text-[var(--button-text-primary)]",
         className,
       )}
     >
