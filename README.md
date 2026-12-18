@@ -50,7 +50,7 @@ An end-to-end payments cashier built with **React 19, TypeScript, Tailwind CSS v
 | `switcher` | `1` | Shows compact Featured scenario tabs inside embed mode |
 | `controls` | `0` | Hides all chrome in embed mode (frameless widget / screenshot capture) |
 
-> **Embedding tip:** give the `<iframe>` `allow="clipboard-read; clipboard-write"` — otherwise the demo's *Paste BLIK code* and *Copy reference* actions are blocked by the browser's Permissions Policy and silently fail inside the embed.
+> **Embedding tip:** give the `<iframe>` `allow="clipboard-read; clipboard-write"` — otherwise the widget's *Paste BLIK code* and *Copy reference* actions are blocked by the browser's Permissions Policy and silently fail inside the embed.
 
 ---
 

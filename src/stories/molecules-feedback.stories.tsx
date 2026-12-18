@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { PayDisclosureLine } from "@/App"
-import { CircleAlert, Clock, History } from "lucide-react"
+import { ReceiptSummary } from "@/App"
+import { CircleAlert, Clock, History, IdCard } from "lucide-react"
 import {
   CashierComplianceFooter,
   EmptyState,
@@ -8,6 +8,7 @@ import {
   InlineNotice,
   RedirectPanel,
   SecureTransactionNote,
+  SelectionIndicator,
   SkeletonRows,
   StatusHeading,
   StatusToast,
@@ -54,6 +55,15 @@ export const Notices: Story = {
           </InlineNotice>
           <InlineNotice title="Fees are set by the payment provider" />
           <InlineNotice title="Your bank may limit this payment" tone="warning" />
+          <InlineNotice tone="info" title="BLIK 1-Click active" icon={<SelectionIndicator selected />}>
+            <p>Approve the prompt in your bank app — no code needed.</p>
+            <button
+              type="button"
+              className="mt-2 inline-flex min-h-6 items-center justify-self-start rounded type-footnote font-semibold text-primary-text transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Use a 6-digit code instead
+            </button>
+          </InlineNotice>
         </StorySpecimen>
       </StorySection>
     </StoryPage>
@@ -95,20 +105,17 @@ export const SummariesAndFooters: Story = {
     <StoryPage>
       <StorySection
         title="Summary Lists & Disclosures"
-        description="Key-value receipt tables, PayDisclosureLine, and bottom compliance/security chrome."
+        description="Key-value receipt tables, payment summary disclosure, and bottom compliance/security chrome."
       >
         <div className="grid max-w-md gap-4">
           <SummaryList>
             <SummaryRow label="You withdraw" value="250 PLN" />
             <SummaryRow label="Destination" value="Visa •••• 4242" />
-            <SummaryRow label="Fee" value="0 PLN" positive />
+            <SummaryRow label="Fee" value="0 PLN" />
             <SummaryRow label="Total deducted" value="250 PLN" emphasis />
           </SummaryList>
-          <PayDisclosureLine amountValue={250} feeAmount={7.5} currency="PLN" bonusReward={100} />
-          <PayDisclosureLine amountValue={250} feeAmount={7.5} currency="PLN" />
-          <PayDisclosureLine amountValue={250} feeAmount={0} currency="PLN" bonusReward={100} />
-          <SecureTransactionNote methodName="BLIK" />
           <SecureTransactionNote />
+          <SecureTransactionNote label="You’ll approve this in your bank app" />
           <CashierComplianceFooter />
           <SummaryList variant="receipt">
             <SummaryRow label="Method" value="BLIK" />
@@ -118,13 +125,12 @@ export const SummariesAndFooters: Story = {
           <FormCard title="Card details">
             <SummaryList variant="bare">
               <SummaryRow label="Card" value="Visa •••• 4242" detail="Expires 08/29" />
-              <SummaryRow label="Fee" value="0 PLN" positive detail="No fee for this method" />
+              <SummaryRow label="Fee" value="0 PLN" detail="No fee for this method" />
             </SummaryList>
           </FormCard>
-          <SummaryList collapsible collapsedLabel="+100 PLN bonus applied">
-            <SummaryRow label="Bonus" value="+100 PLN" positive />
-            <SummaryRow label="Total to pay" value="250 PLN" emphasis />
-          </SummaryList>
+          <ReceiptSummary depositAmount={250} fee={0} currency="PLN" bonusAmount={100} />
+          <ReceiptSummary depositAmount={250} fee={7.5} currency="PLN" />
+          <ReceiptSummary depositAmount={250} fee={0} currency="PLN" />
           <CashierComplianceFooter surface="sheet" />
         </div>
       </StorySection>
@@ -181,6 +187,22 @@ const emptyStateSpecimens = [
     detail: "No transactions were loaded",
     action: undefined,
   },
+  {
+    tone: "empty" as const,
+    icon: <IdCard className="size-14 text-primary" aria-hidden="true" />,
+    title: "Verify your account to withdraw",
+    description: "Polish regulations require a verified photo ID, PESEL, and your own Polish bank account (PL IBAN) before your first payout.",
+    detail: undefined,
+    action: undefined,
+  },
+  {
+    tone: "empty" as const,
+    icon: <History className="size-14 text-primary" aria-hidden="true" />,
+    title: "Daily deposit limit reached",
+    description: "Your responsible play limit resets in 7h 7m at midnight.",
+    detail: undefined,
+    action: "View responsible play limits",
+  },
 ]
 
 export const EmptyStates: Story = {
@@ -189,7 +211,7 @@ export const EmptyStates: Story = {
     <StoryPage>
       <StorySection
         title="Empty States"
-        description="Bare glyph empty states per tone (History / Clock / CircleAlert at 56px in primary/warning/danger), with detail line and optional primary action — the Figma Empty State set (Tone × Action)."
+        description="Bare glyph empty states per tone (History / Clock / CircleAlert at 56px in primary/warning/danger), with detail line and optional primary action — the Figma Empty State set (Tone × Form × Action, incl. the KYC Required Context variant with IdCard glyph)."
       >
         <div className="grid max-w-3xl gap-6 lg:grid-cols-2">
           {emptyStateSpecimens.map((specimen) => (

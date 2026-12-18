@@ -27,7 +27,7 @@ export const fieldHeights = {
 
 export type FieldHeight = keyof typeof fieldHeights
 
-type FieldBoxTone = "surface" | "well" | "grouped" | "flat"
+type FieldBoxTone = "surface" | "well" | "grouped" | "flat" | "page"
 type FieldFocusPseudo = "within" | "visible" | "focus"
 
 /* Complete class literals per focus pseudo so Tailwind's scanner sees them. */
@@ -45,10 +45,10 @@ const FOCUS_RING_GROUPED: Record<FieldFocusPseudo, string> = {
 }
 
 const FOCUS_RING_FLAT: Record<FieldFocusPseudo, string> = {
-  within: "focus-within:ring-[3px] focus-within:ring-accent-ring",
+  within: "focus-within:border-2 focus-within:border-primary focus-within:ring-[3px] focus-within:ring-accent-ring",
   visible:
-    "focus-visible:ring-[3px] focus-visible:ring-accent-ring",
-  focus: "focus:ring-[3px] focus:ring-accent-ring",
+    "focus-visible:border-2 focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-accent-ring",
+  focus: "focus:border-2 focus:border-primary focus:ring-[3px] focus:ring-accent-ring",
 }
 
 const FOCUS_RING_ERROR: Record<FieldFocusPseudo, string> = {
@@ -70,8 +70,10 @@ const FOCUS_RING_ERROR_GROUPED: Record<FieldFocusPseudo, string> = {
  * parent card owns surface/hairlines) with an inset focus ring instead;
  * `tone="flat"` keeps the white surface ground and the control radius but
  * drops the border (parent tinted card owns the separation, e.g. the amount
- * field in the Amount Card), with a ring-only focus and the inset danger
- * ring on error.
+ * field in the Amount Card), with the Figma Input Focus treatment on focus
+ * (2px primary border + ring) and the inset danger ring on error. `tone="page"` is the standalone picker ground on the page
+ * surface (Figma Selector Field Surface=Page: surface-2 fill, no border,
+ * e.g. KYC Document type), with the same ring-only focus/error as `flat`.
  */
 export function fieldBoxClassName({
   tone = "surface",
@@ -85,9 +87,10 @@ export function fieldBoxClassName({
   focusPseudo?: FieldFocusPseudo
 } = {}) {
   return cn(
-    tone === "flat"
+    tone === "flat" || tone === "page"
       ? cn(
-          "rounded-control bg-surface-1 transition-[box-shadow,background-color] duration-150",
+          "rounded-control transition-[box-shadow,background-color] duration-150",
+          tone === "page" ? "bg-surface-2" : "bg-surface-1",
           FOCUS_RING_FLAT[focusPseudo],
         )
       : tone === "grouped"
@@ -101,7 +104,7 @@ export function fieldBoxClassName({
           FOCUS_RING[focusPseudo],
         ),
     error &&
-      (tone === "grouped" || tone === "flat"
+      (tone === "grouped" || tone === "flat" || tone === "page"
         ? cn("ring-2 ring-inset ring-danger/70 dark:ring-danger/60", FOCUS_RING_ERROR_GROUPED[focusPseudo])
         : cn("border-danger/70 dark:border-danger/60", FOCUS_RING_ERROR[focusPseudo])),
     disabled && "pointer-events-none opacity-50",

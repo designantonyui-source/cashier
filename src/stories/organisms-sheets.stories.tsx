@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
-import { CreditCard, Landmark } from "lucide-react"
+import { MethodMark, formatIban, methods as cashierMethods } from "@/App"
 import {
   ActionButton,
   CashierHeader,
@@ -8,7 +8,6 @@ import {
   CashierSurface,
   MethodGroup,
   MethodRow,
-  PaymentChip,
   SheetPickerField,
 } from "@/components/cashier-ds/primitives"
 import { FloatingInput } from "@/components/ui/floating-input"
@@ -55,11 +54,7 @@ function SheetSpecimen() {
       >
         <MethodGroup label="Payment methods">
           <MethodRow
-            icon={
-              <PaymentChip>
-                <CreditCard className="size-5 text-foreground" aria-hidden="true" />
-              </PaymentChip>
-            }
+            icon={<MethodMark method={cashierMethods.fiat.find((m) => m.id === "card")!} />}
             title="Card"
             description="Visa or Mastercard"
             selected={selected === "card"}
@@ -69,11 +64,7 @@ function SheetSpecimen() {
             }}
           />
           <MethodRow
-            icon={
-              <PaymentChip>
-                <Landmark className="size-5 text-foreground" aria-hidden="true" />
-              </PaymentChip>
-            }
+            icon={<MethodMark method={cashierMethods.fiat.find((m) => m.id === "bank-transfer")!} />}
             title="Bank transfer"
             description="Instant bank transfer"
             selected={selected === "bank"}
@@ -138,23 +129,29 @@ function PayoutAccountSheetExample() {
             onClose={() => setOpen(false)}
             footer={<ActionButton disabled={!bank || !iban}>Save account</ActionButton>}
           >
-            <div className="grid gap-2.5">
-              <SheetPickerField
-                id="org-payout-bank"
-                label="Bank"
-                hideLabel
-                sheetTitle="Choose your bank"
-                placeholder="Choose your bank"
-                value={bank}
-                options={polishBankOptions}
-                onChange={setBank}
-              />
-              <FloatingInput
-                id="org-payout-iban"
-                label="Account number (IBAN)"
-                value={iban}
-                onChange={(e) => setIban(e.target.value)}
-              />
+            <div className="grid gap-2">
+              <h3 data-section-label className="type-footnote font-medium text-muted-foreground">Polish bank account</h3>
+              <div className="grid gap-2 rounded-card bg-surface-2 p-4">
+                <SheetPickerField
+                  id="org-payout-bank"
+                  label="Bank"
+                  hideLabel
+                  borderless
+                  sheetTitle="Choose your bank"
+                  placeholder="Choose your bank"
+                  value={bank}
+                  options={polishBankOptions}
+                  onChange={setBank}
+                />
+                <FloatingInput
+                  id="org-payout-iban"
+                  label="Account number"
+                  flat
+                  value={iban}
+                  onChange={(e) => setIban(formatIban(e.target.value))}
+                />
+              </div>
+              <p className="type-caption-1 px-0.5 text-muted-foreground font-normal">Account must be in your name. All withdrawals go to this IBAN.</p>
             </div>
           </CashierSheet>
         </CashierSurface>

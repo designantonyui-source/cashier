@@ -59,7 +59,7 @@ function CardExample({ attempted = false }: { attempted?: boolean }) {
       <ToggleCard
         id={attempted ? 'story-save-card-errors' : 'story-save-card'}
         label="Save card for later"
-        description="Save card for faster deposits. You'll only need your CVV."
+        description="Faster deposits next time. No need to re-enter card details."
         checked={saveCard}
         onCheckedChange={setSaveCard}
       />
@@ -100,6 +100,40 @@ function SavedCardDepositExample() {
 }
 export const SavedCardForm: Story = { name: 'Saved Card Deposit', render: () => <SavedCardDepositExample /> }
 
+function CardBlockExample({ block }: { block: 'unsupported' | 'velocity' }) {
+  const [amount, setAmount] = useState('250')
+  const [cvc, setCvc] = useState('')
+  const [bank, setBank] = useState('')
+  const [code, setCode] = useState('')
+  const [card, setCard] = useState({ number: '', expiry: '', cvc: '', holder: '' })
+  return (
+    <div className="max-w-xl">
+      <MethodDetails
+        method={methods[2]}
+        amount={amount}
+        currency="PLN"
+        amountError={null}
+        cardDetails={card}
+        cardAttempted={false}
+        activeSavedCard={DEFAULT_SAVED_CARDS[0]}
+        savedCardCvc={cvc}
+        onSavedCardCvcChange={setCvc}
+        onOpenSavedCards={() => {}}
+        cardBlock={block}
+        onSwitchToBlik={() => {}}
+        blikCode={code}
+        setBlikCode={setCode}
+        bank={bank}
+        setBank={setBank}
+        onAmountChange={setAmount}
+        onCardChange={(field, value) => setCard(current => ({ ...current, [field]: value }))}
+      />
+    </div>
+  )
+}
+export const CardBlockUnsupported: Story = { name: 'Card Block — Unsupported', render: () => <CardBlockExample block="unsupported" /> }
+export const CardBlockVelocity: Story = { name: 'Card Block — Velocity Cap', render: () => <CardBlockExample block="velocity" /> }
+
 function BlikExample({ oneClick = false }: { oneClick?: boolean }) {
   const [amount, setAmount] = useState('100')
   const [code, setCode] = useState('')
@@ -133,15 +167,16 @@ function BlikExample({ oneClick = false }: { oneClick?: boolean }) {
 export const BlikAndFeeBreakdown: Story = { name: 'BLIK Deposit Form', render: () => <BlikExample /> }
 export const BlikOneClickForm: Story = { name: 'BLIK 1-Click Active', render: () => <BlikExample oneClick /> }
 
-function BankExample() {
+function BankExample({ methodId = 'p24' }: { methodId?: string }) {
   const [amount, setAmount] = useState('250')
   const [bank, setBank] = useState('')
   const [code, setCode] = useState('')
   const [card, setCard] = useState({ number: '', expiry: '', cvc: '', holder: '' })
+  const method = cashierMethods.fiat.find(m => m.id === methodId) ?? p24Method
   return (
     <div className="max-w-xl">
       <MethodDetails
-        method={p24Method}
+        method={method}
         amount={amount}
         currency="PLN"
         amountError={null}
@@ -158,16 +193,18 @@ function BankExample() {
   )
 }
 export const BankTransferForm: Story = { name: 'Bank Transfer Form (Przelewy24)', render: () => <BankExample /> }
+export const TrustlyForm: Story = { name: 'Bank Form (Trustly)', render: () => <BankExample methodId="trustly" /> }
 
-function WalletExample() {
+function WalletExample({ methodId = 'applepay' }: { methodId?: string }) {
   const [amount, setAmount] = useState('250')
   const [bank, setBank] = useState('')
   const [code, setCode] = useState('')
   const [card, setCard] = useState({ number: '', expiry: '', cvc: '', holder: '' })
+  const method = cashierMethods.fiat.find(m => m.id === methodId) ?? applePayMethod
   return (
     <div className="max-w-xl">
       <MethodDetails
-        method={applePayMethod}
+        method={method}
         amount={amount}
         currency="PLN"
         amountError={null}
@@ -184,3 +221,4 @@ function WalletExample() {
   )
 }
 export const WalletForm: Story = { name: 'Wallet Deposit Form (Apple Pay)', render: () => <WalletExample /> }
+export const PaysafecardForm: Story = { name: 'Voucher Form (Paysafecard)', render: () => <WalletExample methodId="paysafecard" /> }

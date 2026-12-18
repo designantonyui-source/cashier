@@ -282,7 +282,7 @@ function MethodLogoPill({
             size === "md" ? "size-8 p-1" : "size-7 p-1",
           )}
         >
-          <img src="/bank-logos/mbank.svg" alt="" className="max-h-full max-w-full object-contain" />
+          <img src="bank-logos/mbank.svg" alt="" className="max-h-full max-w-full object-contain" />
         </span>
       </span>
     )

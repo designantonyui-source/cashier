@@ -9,7 +9,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          "3-step Polish identity verification flow (Checklist -> Personal Details -> Document Upload -> Submitted / Failed -> Verified) embedded inside CashierSurface.",
+          "Polish identity verification flow (Checklist -> Personal Details -> Document Upload -> Bank Account -> Submitted / Failed -> Verified) embedded inside CashierSurface.",
       },
     },
   },
@@ -40,6 +40,25 @@ export const PersonalDetails: Story = {
       <CashierSurface className="h-[780px] w-full max-w-[440px]">
         <KycVerificationFlow
           initialStep="personal"
+          initialData={{ fullName: "Jan Kowalski", pesel: "44051401358" }}
+          onBack={() => {}}
+          onClose={() => {}}
+          onSubmit={() => {}}
+          onComplete={() => {}}
+        />
+      </CashierSurface>
+    </div>
+  ),
+}
+
+export const ChecklistInProgress: Story = {
+  name: "Checklist (Personal Done)",
+  render: () => (
+    <div className="flex min-h-svh items-center justify-center bg-background p-4">
+      <CashierSurface className="h-[780px] w-full max-w-[440px]">
+        <KycVerificationFlow
+          initialStep="checklist"
+          initialData={{ fullName: "Jan Kowalski", pesel: "44051401358" }}
           onBack={() => {}}
           onClose={() => {}}
           onSubmit={() => {}}
@@ -75,6 +94,23 @@ export const DocumentUploadMobywatel: Story = {
         <KycVerificationFlow
           initialStep="document"
           initialData={{ docType: "mobywatel" }}
+          onBack={() => {}}
+          onClose={() => {}}
+          onSubmit={() => {}}
+          onComplete={() => {}}
+        />
+      </CashierSurface>
+    </div>
+  ),
+}
+
+export const BankAccount: Story = {
+  name: "Bank Account Form",
+  render: () => (
+    <div className="flex min-h-svh items-center justify-center bg-background p-4">
+      <CashierSurface className="h-[780px] w-full max-w-[440px]">
+        <KycVerificationFlow
+          initialStep="bank"
           onBack={() => {}}
           onClose={() => {}}
           onSubmit={() => {}}

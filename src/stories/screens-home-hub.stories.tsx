@@ -99,6 +99,52 @@ export const WelcomeBonusActive: Story = {
   },
 }
 
+export const ProviderHealth: Story = {
+  name: "Provider Health",
+  args: {
+    providerIssues: {
+      p24: { detail: "Bank delays right now", badge: "Slower" },
+      card: { detail: "Daily cap reached", badge: "Paused" },
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Degraded rails sink below healthy methods with neutral status badges: Przelewy24 “Slower” (Bank delays right now), Card “Paused” (Daily cap reached); healthy Paysafecard moves up.",
+      },
+    },
+  },
+}
+
+export const DailyDepositLimitReached: Story = {
+  name: "Daily Deposit Limit Reached",
+  args: {
+    dailyDepositLimit: 500,
+    initialTransactions: [
+      {
+        id: 101,
+        reference: "TXN-DAILY-2",
+        createdAt: new Date().toISOString(),
+        method: "BLIK",
+        amount: 500,
+        fee: 0,
+        currency: "PLN",
+        status: "success",
+        direction: "deposit",
+      },
+    ],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Home empty state when today’s daily deposit limit is fully used (Figma Screen=Home Hub / Daily Limit Reached): methods are replaced by the limit-reached EmptyState whose CTA opens the responsible play sheet.",
+      },
+    },
+  },
+}
+
 export const DailyDepositLimit: Story = {
   name: "Daily Deposit Limit",
   args: {

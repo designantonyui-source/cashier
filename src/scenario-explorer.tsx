@@ -344,6 +344,80 @@ const SCENARIOS: ScenarioItem[] = [
       ],
     },
   },
+  {
+    id: "deposit-provider-health",
+    group: "Deposit",
+    label: "Provider Health",
+    description: "Degraded rails sink below healthy methods: Przelewy24 “Slower” (Bank delays right now), Card “Paused” (Daily cap reached).",
+    props: {
+      providerIssues: {
+        p24: { detail: "Bank delays right now", badge: "Slower" },
+        card: { detail: "Daily cap reached", badge: "Paused" },
+      },
+    },
+  },
+  {
+    id: "deposit-daily-limit-reached",
+    group: "Deposit",
+    label: "Daily Deposit Limit Reached",
+    description: "Home empty state when today’s daily deposit limit is fully used (0 PLN left); CTA opens responsible play limits.",
+    props: {
+      dailyDepositLimit: 500,
+      initialTransactions: [
+        {
+          id: 101,
+          reference: "TXN-DAILY-2",
+          createdAt: new Date().toISOString(),
+          method: "BLIK",
+          amount: 500,
+          fee: 0,
+          currency: "PLN",
+          status: "success",
+          direction: "deposit",
+        },
+      ],
+    },
+  },
+  {
+    id: "deposit-card-block-unsupported",
+    group: "Deposit",
+    label: "Card Block — Unsupported",
+    description: "Saved card isn’t supported for this transaction; amount stays ready, switch to BLIK or try another card.",
+    badge: "Blocked",
+    props: { initialMethod: "card", initialCardBlock: "unsupported" },
+  },
+  {
+    id: "deposit-card-block-velocity",
+    group: "Deposit",
+    label: "Card Block — Velocity Cap",
+    description: "Daily card limit reached for this card; amount stays ready, switch to BLIK or try another card.",
+    badge: "Blocked",
+    props: { initialMethod: "card", initialCardBlock: "velocity" },
+  },
+  {
+    id: "deposit-responsible-limits",
+    group: "Deposit",
+    label: "Responsible Play Limits",
+    description: "Open “Play limits”: daily limit exhausted (0 left), weekly/monthly remaining with reset notes.",
+    props: {
+      dailyDepositLimit: 500,
+      weeklyDepositLimit: 2000,
+      monthlyDepositLimit: 5000,
+      initialTransactions: [
+        {
+          id: 101,
+          reference: "TXN-LIMITS-1",
+          createdAt: new Date().toISOString(),
+          method: "BLIK",
+          amount: 500,
+          fee: 0,
+          currency: "PLN",
+          status: "success",
+          direction: "deposit",
+        },
+      ],
+    },
+  },
 
   // Bonuses
   {
@@ -920,9 +994,11 @@ const SCENARIOS: ScenarioItem[] = [
   },
 ]
 
+// "Bonuses" showcase scenarios stay deep-linkable by URL but are not listed
+// in the explorer sidebar (presentation trim; bonus-on-deposit scenarios
+// under Deposit still cover the bonus UI).
 const GROUP_ORDER: ScenarioItem["group"][] = [
   "Deposit",
-  "Bonuses",
   "Deposit Outcomes",
   "Withdrawal",
   "KYC",
@@ -932,10 +1008,8 @@ const GROUP_ORDER: ScenarioItem["group"][] = [
 ]
 
 const FEATURED_SCENARIOS: Array<{ id: string; shortLabel: string }> = [
-  { id: "home-all-elements", shortLabel: "Home Hub" },
-  { id: "express-copy-first-time", shortLabel: "1st Visitor Copy" },
-  { id: "express-copy-returning", shortLabel: "Visa CVV Copy" },
-  { id: "express-copy-success", shortLabel: "Success Copy" },
+  { id: "deposit-hub", shortLabel: "Home Hub" },
+  { id: "deposit-blik", shortLabel: "BLIK" },
   { id: "withdrawal-in-progress-both", shortLabel: "Withdrawal" },
   { id: "kyc-checklist", shortLabel: "KYC Flow" },
 ]
@@ -948,6 +1022,9 @@ function readInitialParams(): {
   brand: ExplorerBrand
   bonus: boolean
   cards: ExplorerCardsPreset
+  /** True only when `?cards=` was present (or the toolbar preset was picked):
+   *  otherwise a scenario's own `initialSavedCards` (e.g. Verified 1-Tap) wins. */
+  cardsExplicit: boolean
   embed: boolean
   showControls: boolean
   showSwitcher: boolean
@@ -978,11 +1055,12 @@ function readInitialParams(): {
   return {
     scenarioId: matched ? matched.id : SCENARIOS[0].id,
     theme: rawTheme === "light" ? "light" : "dark",
-    width: rawWidth === "375" ? "375" : "560",
+    width: rawWidth === "560" ? "560" : "375",
     platform: rawPlatform === "android" ? "android" : "ios",
     brand: matchedBrand,
     bonus: rawBonus === "1" || rawBonus === "true",
     cards,
+    cardsExplicit: rawCards !== null,
     embed,
     showControls,
     showSwitcher,
@@ -1000,6 +1078,7 @@ export function ScenarioExplorer() {
   const [brand, setBrand] = useState<ExplorerBrand>(initial.brand)
   const [bonusOn, setBonusOn] = useState<boolean>(initial.bonus)
   const [cardsPreset, setCardsPreset] = useState<ExplorerCardsPreset>(initial.cards)
+  const [cardsExplicit, setCardsExplicit] = useState(initial.cardsExplicit)
   const [query, setQuery] = useState("")
   const [sidebarOpen, setSidebarOpen] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth >= 768 : true,
@@ -1093,7 +1172,8 @@ export function ScenarioExplorer() {
     url.searchParams.set("os", platform)
     url.searchParams.set("brand", brand)
     url.searchParams.set("bonus", bonusOn ? "1" : "0")
-    url.searchParams.set("cards", cardsPreset)
+    if (cardsExplicit) url.searchParams.set("cards", cardsPreset)
+    else url.searchParams.delete("cards")
     if (initial.embed) {
       url.searchParams.set("embed", "1")
       if (!initial.showControls) url.searchParams.set("controls", "0")
@@ -1101,7 +1181,7 @@ export function ScenarioExplorer() {
       if (initial.chrome === "ios") url.searchParams.set("chrome", "ios")
     }
     window.history.replaceState(null, "", url.toString())
-  }, [activeScenario.id, theme, width, platform, brand, bonusOn, cardsPreset, initial.embed, initial.showControls, initial.showSwitcher])
+  }, [activeScenario.id, theme, width, platform, brand, bonusOn, cardsPreset, cardsExplicit, initial.embed, initial.showControls, initial.showSwitcher])
 
   const fullExplorerHref = useMemo(() => {
     const params = new URLSearchParams({
@@ -1111,10 +1191,10 @@ export function ScenarioExplorer() {
       os: platform,
       brand,
       bonus: bonusOn ? "1" : "0",
-      cards: cardsPreset,
+      ...(cardsExplicit ? { cards: cardsPreset } : {}),
     })
     return `${window.location.pathname}?${params.toString()}`
-  }, [activeScenario.id, theme, width, platform, brand, bonusOn, cardsPreset])
+  }, [activeScenario.id, theme, width, platform, brand, bonusOn, cardsPreset, cardsExplicit])
 
   const selectScenario = (id: string) => {
     setActiveId(id)
@@ -1125,6 +1205,7 @@ export function ScenarioExplorer() {
     }
     if (id === "deposit-card-saved-many") {
       setCardsPreset("10")
+      setCardsExplicit(true)
     }
     if (typeof window !== "undefined" && window.innerWidth < 768) {
       setSidebarOpen(false)
@@ -1161,11 +1242,13 @@ export function ScenarioExplorer() {
     const withSavedCards = {
       ...withTransactions,
       initialSavedCards:
-        cardsPreset === "0"
-          ? []
-          : cardsPreset === "10"
-            ? TEN_SAVED_CARDS
-            : DEFAULT_SAVED_CARDS,
+        !cardsExplicit && withTransactions.initialSavedCards
+          ? withTransactions.initialSavedCards
+          : cardsPreset === "0"
+            ? []
+            : cardsPreset === "10"
+              ? TEN_SAVED_CARDS
+              : DEFAULT_SAVED_CARDS,
       // Outcome fixtures start with the player's existing balance so the
       // header does not read 0 while a deposit is still pending.
       initialBalance:
@@ -1192,7 +1275,7 @@ export function ScenarioExplorer() {
       bonusOffer: reloadOffer,
       initialBonusOptedIn: true,
     }
-  }, [activeScenario.props, resolvedPlatform, bonusOn, cardsPreset])
+  }, [activeScenario.props, resolvedPlatform, bonusOn, cardsPreset, cardsExplicit])
 
   if (initial.embed) {
     const iosBar =
@@ -1827,7 +1910,7 @@ export function ScenarioExplorer() {
                     key={preset}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => setCardsPreset(preset)}
+                    onClick={() => { setCardsPreset(preset); setCardsExplicit(true) }}
                     className={cn(
                       "rounded-md px-2 py-1 font-medium tabular-nums transition-colors",
                       active

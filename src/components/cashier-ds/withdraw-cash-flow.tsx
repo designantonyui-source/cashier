@@ -29,7 +29,6 @@ import {
   ActionButton,
   AddDestinationRow,
   AmountDisplay,
-  BalanceCard,
   CashierHeader,
   CashierSheet,
   CurrencyAmountField,
@@ -40,6 +39,7 @@ import {
   MethodGroup,
   MethodRow,
   MethodTrigger,
+  MoneyText,
   PaymentChip,
   QuickAmounts,
   SecureTransactionNote,
@@ -211,7 +211,7 @@ function DestinationIcon({
     if (label.includes("revolut")) {
       return (
         <PaymentChip>
-          <img src="/payment-logos/revolut.svg" alt="" className="h-[17px] w-auto shrink-0" aria-hidden="true" />
+          <img src="payment-logos/revolut.svg" alt="" className="h-[17px] w-auto shrink-0" aria-hidden="true" />
         </PaymentChip>
       )
     }
@@ -526,11 +526,17 @@ export function WithdrawCashFlow({
           <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-8">
             <div className="mt-4 grid gap-8">
               <div className="grid gap-3">
-                <BalanceCard
-                  label="Cash balance"
-                  value={balanceAmount}
-                  icon={<Wallet className="size-5" aria-hidden="true" />}
-                />
+                <div className="flex items-center gap-3 rounded-card bg-surface-2 p-4">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-3">
+                    <Wallet className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="type-caption-1 text-muted-foreground">Cash balance</p>
+                    <p className="mt-1">
+                      <MoneyText value={balanceAmount} size="title2" />
+                    </p>
+                  </div>
+                </div>
                 <ActionButton onClick={() => setScreen("destination")}>Withdraw cash</ActionButton>
               </div>
 
@@ -607,7 +613,7 @@ export function WithdrawCashFlow({
                         <button
                           type="button"
                           onClick={() => setDestinationSheetOpen(true)}
-                          className="flex w-full items-center gap-3 rounded-card bg-surface-1 px-3 py-2 text-left transition-[background-color,transform] duration-150 hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
+                          className="flex w-full items-center gap-3 rounded-card bg-surface-2 px-3 py-2 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
                         >
                           <DestinationIcon item={destination} flow="card" />
                           <span className="min-w-0 flex-1">
@@ -620,13 +626,13 @@ export function WithdrawCashFlow({
                               </span>
                             ) : null}
                           </span>
-                          <span className="inline-flex shrink-0 items-center gap-1 type-footnote font-semibold text-primary">
+                          <span className="inline-flex shrink-0 items-center gap-1 type-footnote font-semibold text-primary-text">
                             <span>Change</span>
                             <ChevronRight className="size-3.5" aria-hidden="true" />
                           </span>
                         </button>
                       ) : (
-                        <div className="flex w-full items-center gap-3 rounded-card bg-surface-1 px-3 py-2">
+                        <div className="flex w-full items-center gap-3 rounded-card bg-surface-2 px-3 py-2">
                           <DestinationIcon item={destination} flow="card" />
                           <span className="min-w-0 flex-1">
                             <span className="type-subheadline block truncate text-foreground tabular-nums font-semibold">
@@ -669,7 +675,7 @@ export function WithdrawCashFlow({
                         </p>
                       ) : null}
                     </div>
-                    <span className="inline-flex shrink-0 items-center gap-0.5 type-footnote font-medium text-primary">
+                    <span className="inline-flex shrink-0 items-center gap-0.5 type-footnote font-medium text-primary-text">
                       <span>Change</span>
                       <ChevronRight className="size-4" aria-hidden="true" />
                     </span>
@@ -864,7 +870,7 @@ export function WithdrawCashFlow({
             >
               Withdraw {reviewAmount}
             </ActionButton>
-            <SecureTransactionNote methodName={method?.flow === "card" ? "card" : method?.name} />
+            <SecureTransactionNote label="Encrypted & secure transaction" />
           </div>
         </>
       ) : null}
@@ -889,7 +895,7 @@ export function WithdrawCashFlow({
                     </PaymentChip>
                   ) : option.brand === "revolut" ? (
                     <PaymentChip>
-                      <img src="/payment-logos/revolut.svg" alt="" className="h-[17px] w-auto shrink-0" aria-hidden="true" />
+                      <img src="payment-logos/revolut.svg" alt="" className="h-[17px] w-auto shrink-0" aria-hidden="true" />
                     </PaymentChip>
                   ) : (
                     <PaymentChip>

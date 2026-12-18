@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
-import { CreditCard, IdCard, Landmark, User, Wallet } from "lucide-react"
+import { CreditCard, IdCard, Landmark, User } from "lucide-react"
 import { PaymentPaysafecard } from "@tabler/payments-react"
 import { KycStepRow } from "@/components/cashier-ds/kyc-verification-flow"
 import { BlikMark, VisaMark } from "@/components/cashier-ds/payment-icons"
@@ -13,8 +13,6 @@ import {
 } from "@/App"
 import {
   AddDestinationRow,
-  BalanceCard,
-  BonusIconCircle,
   FormCard,
   MetaBadge,
   NoteCard,
@@ -82,6 +80,29 @@ function AmountPickerExample() {
               onChange={setWithdrawAmount}
             />
           </FormCard>
+          <FormCard>
+            <AmountPicker
+              amount="100"
+              currency="PLN"
+              error="Exceeds your daily deposit limit (50 PLN left)."
+              direction="deposit"
+              minAmount={100}
+              maxAmount={10000}
+              onChange={() => {}}
+            />
+          </FormCard>
+          <FormCard>
+            <AmountPicker
+              amount="250"
+              currency="PLN"
+              error="Amount plus fee exceeds your available balance."
+              direction="withdrawal"
+              minAmount={100}
+              maxAmount={700}
+              feeAwareMax={700}
+              onChange={() => {}}
+            />
+          </FormCard>
         </div>
       </StorySection>
     </StoryPage>
@@ -100,38 +121,31 @@ function SavedAndOneClickExample() {
     <StoryPage>
       <StorySection
         title="Saved Instrument Molecules"
-        description="SavedCardSection standard state (CVV check & switcher), verified-card alternate state (no CVV field — the bank may still ask to confirm), and BlikOneClickActiveCard (pre-authorized 1-Click prompt)."
+        description="SavedCardSection standard state (CVV check & switcher), verified-card alternate state (no CVV field — the bank may still ask to confirm), and the BLIK 1-Click active state rendered as an InlineNotice (Info) with a SelectionIndicator."
       >
         <div className="grid max-w-md gap-4">
-          <FormCard>
-            <SavedCardSection
-              card={DEFAULT_SAVED_CARDS[0]}
-              cvc={cvc}
-              attempted={false}
-              onCvcChange={setCvc}
-              onChangeCard={() => {}}
-            />
-          </FormCard>
-          <FormCard>
-            <SavedCardSection
-              card={VERIFIED_SAVED_CARDS[0]}
-              cvc=""
-              attempted={false}
-              onCvcChange={() => {}}
-              onChangeCard={() => {}}
-            />
-          </FormCard>
-          <FormCard>
-            <BlikOneClickActiveCard
-              surface="bg-surface-1 dark:bg-surface-3"
-              onUseCodeInstead={() => setUseCode((v) => !v)}
-            />
-            {useCode ? (
-              <p className="type-caption-1 px-0.5 text-muted-foreground font-normal">
-                Switched to 6-digit code entry in widget.
-              </p>
-            ) : null}
-          </FormCard>
+          <SavedCardSection
+            card={DEFAULT_SAVED_CARDS[0]}
+            cvc={cvc}
+            attempted={false}
+            onCvcChange={setCvc}
+            onChangeCard={() => {}}
+          />
+          <SavedCardSection
+            card={VERIFIED_SAVED_CARDS[0]}
+            cvc=""
+            attempted={false}
+            onCvcChange={() => {}}
+            onChangeCard={() => {}}
+          />
+          <BlikOneClickActiveCard
+            onUseCodeInstead={() => setUseCode((v) => !v)}
+          />
+          {useCode ? (
+            <p className="type-caption-1 px-0.5 text-muted-foreground font-normal">
+              Switched to 6-digit code entry in widget.
+            </p>
+          ) : null}
         </div>
       </StorySection>
     </StoryPage>
@@ -156,7 +170,7 @@ function ToggleCardsExample() {
           <ToggleCard
             id="mol-save-card"
             label="Save card for later"
-            description="Save card for faster deposits. You'll only need your CVV."
+            description="Faster deposits next time. No need to re-enter card details."
             checked={saveCard}
             onCheckedChange={setSaveCard}
           />
@@ -239,17 +253,6 @@ function MethodRowsExample() {
               }
               title="Card"
               description="Visa •••• 4242 · Instant"
-              onClick={() => {}}
-            />
-            <MethodRow
-              variant="navigate"
-              icon={
-                <PaymentChip>
-                  <BlikMark className="h-[14px] w-auto shrink-0" aria-hidden="true" />
-                </PaymentChip>
-              }
-              title="BLIK"
-              badge={<BonusIconCircle size="sm" />}
               onClick={() => {}}
             />
             <MethodRow
@@ -340,13 +343,13 @@ function FormCardsExample() {
   // matching CardFields — a bare placeholder reads as an empty shell. First/last
   // fields carry the box corner radii so the focused inset ring isn't clipped square.
   const groupedFields = (idPrefix: string) => (
-    <div className="overflow-hidden rounded-card border border-hairline bg-surface-1 dark:border-hairline-strong">
+    <div className="overflow-hidden rounded-card bg-surface-1">
       <div className="border-b border-hairline dark:border-hairline">
         <FloatingInput
           id={`${idPrefix}-number`}
           grouped
           label="Card number"
-          defaultValue="4242 4242 4242 4242"
+          value="4242 4242 4242 4242"
           inputClassName="rounded-t-[calc(var(--radius-control)-1px)] rounded-b-none"
           onChange={() => {}}
         />
@@ -355,7 +358,7 @@ function FormCardsExample() {
         id={`${idPrefix}-name`}
         grouped
         label="Name on card"
-        defaultValue="Jan Kowalski"
+        value="Jan Kowalski"
         inputClassName="rounded-t-none rounded-b-[calc(var(--radius-control)-1px)]"
         onChange={() => {}}
       />
@@ -401,7 +404,7 @@ function KycMoleculesExample() {
         <div className="grid max-w-md gap-2">
           <KycStepRow done icon={User} title="Personal details & PESEL" subtitle="Legal name and 11-digit PESEL" onClick={() => {}} />
           <KycStepRow done icon={IdCard} title="Photo ID" subtitle="Polish ID, mObywatel, or passport" onClick={() => {}} />
-          <KycStepRow done={false} icon={Landmark} title="Polish bank account" subtitle="Your own Polish bank account for payouts" onClick={() => {}} />
+          <KycStepRow done={false} icon={Landmark} title="Polish bank account" subtitle="Your own PL IBAN for payouts" onClick={() => {}} />
         </div>
       </StorySection>
     </StoryPage>
@@ -418,7 +421,7 @@ function ListsAndNotesExample() {
     <StoryPage>
       <StorySection
         title="Lists & Notes"
-        description="Responsible-play limit rows, the rail fallback strip shown after a decline, the add-destination row, and the quiet note card (Figma molecules 20/21/25/26). Forward-looking molecules: documented here ahead of the flows that will use them; not yet wired into App screens."
+        description="Responsible-play limit rows (wired into the Responsible play sheet when limits are set), the rail fallback strip shown after a decline, the add-destination row, and the quiet note card (Figma molecules 20/21/25/26). RailFallbackStrip and NoteCard remain documented ahead of the flows that will use them."
       >
         <div className="grid max-w-md gap-4">
           <ResponsiblePlayLimitList
@@ -463,31 +466,4 @@ function ListsAndNotesExample() {
 export const ListsAndNotes: Story = {
   name: "Lists & Notes",
   render: () => <ListsAndNotesExample />,
-}
-
-export const BalanceCardStory: Story = {
-  name: "Balance Card",
-  render: () => (
-    <StoryPage>
-      <StorySection
-        title="Balance Card"
-        description="Cash balance summary card used at the top of the withdrawal flow hub (icon disc, caption label, title-size amount), with an optional trailing action."
-      >
-        <div className="grid max-w-md gap-4">
-          <BalanceCard
-            label="Cash balance"
-            value="850 PLN"
-            icon={<Wallet className="size-5" aria-hidden="true" />}
-          />
-          <BalanceCard
-            label="Available to withdraw"
-            value="1 250 PLN"
-            icon={<Wallet className="size-5" aria-hidden="true" />}
-            action="Top up"
-            onAction={() => {}}
-          />
-        </div>
-      </StorySection>
-    </StoryPage>
-  ),
 }

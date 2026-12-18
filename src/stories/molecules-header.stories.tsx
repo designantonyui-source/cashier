@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 import { History } from "lucide-react"
-import { BlikMark } from "@/components/cashier-ds/payment-icons"
+import { BlikMark, CardSchemesMark } from "@/components/cashier-ds/payment-icons"
 import {
   CashierHeader,
   HeaderBalanceSubtitle,
@@ -63,7 +63,7 @@ function HeaderMatrix() {
     <StoryPage>
       <StorySection
         title="Widget Header"
-        description="One 64px height for every header — logo or text title, with or without subtitle — so screens never shift. Patterns follow the widget: Home Hub (text title, history button, balance subtitle hidden until scroll, seamless at rest), deposit (brand logo above the balance, card stays a text title), withdrawal (logo or “Withdraw to …” above the available-to-withdraw amount), History, and status screens (title only)."
+        description="One 64px height for every header — logo or text title, with or without subtitle — so screens never shift. Patterns follow the widget: Home Hub (text title, history button, balance subtitle hidden until scroll, seamless at rest), deposit (brand logo above the balance; card uses the Visa/Mastercard chip), withdrawal (logo or “Withdraw to …” above the available-to-withdraw amount), History, and status screens (title only)."
       >
         <div className="grid max-w-md gap-4">
           <div className={frame}>
@@ -96,6 +96,11 @@ function HeaderMatrix() {
           <div className={frame}>
             <CashierHeader
               title="Card"
+              titleVisual={
+                <PaymentChip>
+                  <CardSchemesMark />
+                </PaymentChip>
+              }
               subtitle={balanceSubtitle}
               onBack={() => {}}
               onClose={() => {}}

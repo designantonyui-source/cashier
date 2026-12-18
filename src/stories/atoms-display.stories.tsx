@@ -4,6 +4,7 @@ import { CopyReference, MethodCircleMark, MethodMark, methods as cashierMethods 
 import { blikCopy } from "@/blik-copy"
 import {
   AmountDisplay,
+  BonusIconCircle,
   MetaBadge,
   MethodRow,
   MiniStatusBadge,
@@ -155,6 +156,37 @@ export const PaymentChips: Story = {
             {allMarkMethods.map((method) => (
               <MethodMark key={method.id} method={method} />
             ))}
+          </div>
+        </StorySpecimen>
+        <StorySpecimen className="grid gap-3">
+          <p className="type-footnote font-medium text-muted-foreground">PM Circle Preview — 28px overlapping stack (Selector Field unselected previews)</p>
+          <div className="flex flex-wrap items-center gap-6">
+            <span className="flex items-center" aria-hidden="true">
+              <span className="flex size-7 items-center justify-center rounded-full border border-hairline bg-white p-1">
+                <BlikMark className="h-[10px] w-auto shrink-0" />
+              </span>
+              <span className="-ml-2 flex size-7 items-center justify-center rounded-full border border-hairline bg-white p-1">
+                <Przelewy24Mark className="h-[9px] w-auto shrink-0" />
+              </span>
+              <span className="-ml-2 flex size-7 items-center justify-center rounded-full border border-hairline bg-white p-1">
+                <MethodCircleMark method={circleMethods.find((m) => m.id === "trustly")!} />
+              </span>
+              <span className="-ml-2 flex size-7 items-center justify-center rounded-full border border-hairline bg-white type-caption-2 font-medium text-muted-foreground">
+                +5
+              </span>
+            </span>
+            <span className="type-caption-1 text-muted-foreground">Mark = Blik / Przelewy24 / Trustly / More</span>
+          </div>
+        </StorySpecimen>
+        <StorySpecimen className="grid gap-3">
+          <p className="type-footnote font-medium text-muted-foreground">Bonus Icon Circle — reward disc (Figma Bonus Icon Circle)</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <BonusIconCircle tone="active" size="lg" />
+            <BonusIconCircle tone="muted" size="lg" />
+            <BonusIconCircle tone="active" size="md" />
+            <BonusIconCircle tone="muted" icon="zap" size="md" />
+            <BonusIconCircle tone="muted" icon="lock" size="lg" />
+            <BonusIconCircle tone="active" icon="sparkles" size="lg" />
           </div>
         </StorySpecimen>
       </StorySection>

@@ -35,7 +35,7 @@ export const StatusAndDetailsTabs: Story = {
               <SummaryList variant="bare">
                 <SummaryRow label="Amount" value="250 PLN" />
                 <SummaryRow label="Payment method" value="BLIK" />
-                <SummaryRow label="Fee" value="0 PLN" positive />
+                <SummaryRow label="Fee" value="0 PLN" />
                 <SummaryRow label="Total to pay" value="250 PLN" emphasis />
                 <SummaryRow
                   label="Transaction ID"

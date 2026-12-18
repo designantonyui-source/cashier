@@ -22,6 +22,7 @@ import { FloatingInput } from "@/components/ui/floating-input"
 import {
   ActionButton,
   CashierHeader,
+  FormCard,
   SheetPickerField,
   StatusBadge,
   SupportButton,
@@ -74,7 +75,7 @@ const DOC_OPTIONS = [
     subtitle: "Dowód osobisty · Front and back",
     icon: (
       <img
-        src="/kyc-icons/polish-id-card.png"
+        src="kyc-icons/polish-id-card.png"
         alt=""
         className="h-[27px] w-10 rounded-badge object-contain"
       />
@@ -86,7 +87,7 @@ const DOC_OPTIONS = [
     subtitle: "Scan QR code in mObywatel · Recommended",
     icon: (
       <img
-        src="/kyc-icons/mobywatel.png"
+        src="kyc-icons/mobywatel.png"
         alt=""
         className="size-8 rounded-chip object-contain"
       />
@@ -98,7 +99,7 @@ const DOC_OPTIONS = [
     subtitle: "Karta pobytu · Front and back",
     icon: (
       <img
-        src="/kyc-icons/polish-residence-card.png"
+        src="kyc-icons/polish-residence-card.png"
         alt=""
         className="h-[27px] w-10 rounded-badge object-contain"
       />
@@ -110,7 +111,7 @@ const DOC_OPTIONS = [
     subtitle: "Photo page only",
     icon: (
       <img
-        src="/kyc-icons/polish-passport.png"
+        src="kyc-icons/polish-passport.png"
         alt=""
         className="h-9 w-7 rounded-badge object-contain"
       />
@@ -180,7 +181,7 @@ export function KycStepRow({
     <button
       type="button"
       onClick={onClick}
-      className="group flex w-full items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:bg-surface-3"
+      className="group flex w-full min-w-0 items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:bg-surface-3"
     >
       <StepIconCircle done={done} Icon={Icon} />
       <span className="min-w-0 flex-1">
@@ -590,6 +591,7 @@ export function KycVerificationFlow({
                 <FloatingInput
                   id={`${idPrefix}-name`}
                   label="Full legal name"
+                  clearable
                   value={fullName}
                   onChange={(event) => setFullName(event.target.value)}
                   autoComplete="name"
@@ -602,6 +604,7 @@ export function KycVerificationFlow({
               <FloatingInput
                 id={`${idPrefix}-pesel`}
                 label="PESEL (11 digits)"
+                clearable
                 inputMode="numeric"
                 maxLength={11}
                 value={pesel}
@@ -642,6 +645,7 @@ export function KycVerificationFlow({
             <SheetPickerField
               id={`${idPrefix}-doc-type`}
               label="Document type"
+              surface="page"
               sheetTitle="Select document type"
               placeholder="Select document type"
               value={docType}
@@ -723,7 +727,7 @@ export function KycVerificationFlow({
                   <DocumentUploadSlot
                     icon={ScanText}
                     label={docType === "residence-card" ? "Back of residence card" : "Back of ID"}
-                    hint="Include the code lines at the bottom"
+                    hint="Include the full MRZ code at the bottom"
                     fileName={backFile}
                     onSelectFile={setBackFile}
                     onCapture={() =>
@@ -732,9 +736,6 @@ export function KycVerificationFlow({
                     onClear={() => setBackFile(null)}
                   />
                 ) : null}
-                <p className="px-1 type-caption-1 text-muted-foreground">
-                  Make sure all corners are visible and the text is sharp and glare-free.
-                </p>
               </div>
             )}
           </div>
@@ -754,27 +755,35 @@ export function KycVerificationFlow({
         <CashierHeader title="Bank account" titleRef={headingRef} onBack={headerBack} onClose={onClose} />
         <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4">
           <section className="grid gap-2" aria-label="Bank account">
-            <SheetPickerField
-              id={`${idPrefix}-bank`}
-              label="Polish bank account"
-              sheetTitle="Choose your bank"
-              placeholder="Choose your bank"
-              value={bankName}
-              options={KYC_BANK_OPTIONS}
-              error={bankAttempted && !bankName}
-              onChange={setBankName}
-            />
+            {/* Figma §194 + Saved Card Form: section label above/outside the
+                grey form card (flat selector inside), caption below the card. */}
+            <h3 data-section-label className="type-footnote font-medium text-muted-foreground">Polish bank account</h3>
+            <FormCard className="gap-2">
+              <SheetPickerField
+                id={`${idPrefix}-bank`}
+                label="Polish bank account"
+                hideLabel
+                borderless
+                sheetTitle="Choose your bank"
+                placeholder="Choose your bank"
+                value={bankName}
+                options={KYC_BANK_OPTIONS}
+                error={bankAttempted && !bankName}
+                onChange={setBankName}
+              />
 
-            <FloatingInput
-              id={`${idPrefix}-iban`}
-              label="Polish IBAN (PL + 26 digits)"
-              value={iban}
-              maxLength={28}
-              onChange={(event) => setIban(formatPlIbanInput(event.target.value))}
-              error={bankAttempted && !ibanValid}
-              aria-invalid={bankAttempted && !ibanValid}
-              inputClassName="font-numeric uppercase tabular-nums"
-            />
+              <FloatingInput
+                id={`${idPrefix}-iban`}
+                label="Polish IBAN (PL + 26 digits)"
+                flat
+                value={iban}
+                maxLength={28}
+                onChange={(event) => setIban(formatPlIbanInput(event.target.value))}
+                error={bankAttempted && !ibanValid}
+                aria-invalid={bankAttempted && !ibanValid}
+                inputClassName="font-numeric uppercase tabular-nums"
+              />
+            </FormCard>
 
             {bankAttempted && !bankValid ? (
               <p role="alert" className="px-1 type-caption-1 text-danger">
@@ -807,7 +816,7 @@ export function KycVerificationFlow({
           <div
             role="group"
             aria-labelledby={`${idPrefix}-steps-title`}
-            className="grid gap-2"
+            className="grid min-w-0 gap-2"
           >
             <KycStepRow
               done={personalDone}
@@ -837,7 +846,7 @@ export function KycVerificationFlow({
               done={bankDone}
               icon={Landmark}
               title="Polish bank account"
-              subtitle={bankDone ? `${bankName} · ${maskIban(iban)}` : "Your own Polish bank account for payouts"}
+              subtitle={bankDone ? `${bankName} · ${maskIban(iban)}` : "Your own PL IBAN for payouts"}
               onClick={() => setStep("bank")}
             />
           </div>

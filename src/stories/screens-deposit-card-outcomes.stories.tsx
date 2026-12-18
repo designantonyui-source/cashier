@@ -54,3 +54,23 @@ export const CardFailed: Story = {
   name: "Failed",
   args: { initialMethod: "card", initialStatus: "failed" },
 }
+
+export const CardHardDecline: Story = {
+  name: "Hard Decline",
+  args: { initialMethod: "card", initialStatus: "failed", initialDeclineReason: "card", initialChargeState: "not_charged" },
+}
+
+export const CardDelayed: Story = {
+  name: "Delayed",
+  args: { initialMethod: "card", initialStatus: "pending", initialDelayed: true },
+}
+
+export const CardUnknown: Story = {
+  name: "Unknown (Checking)",
+  args: { initialMethod: "card", initialStatus: "unknown" },
+}
+
+export const CardFailedCharged: Story = {
+  name: "Failed — Charged",
+  args: { initialMethod: "card", initialStatus: "failed", initialDeclineReason: "technical", initialChargeState: "charged" },
+}

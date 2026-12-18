@@ -1,5 +1,6 @@
 import * as React from "react"
 import { cn } from "cn"
+import { X } from "lucide-react"
 
 import { fieldBoxClassName, fieldHeights } from "@/components/cashier-ds/field-shell"
 
@@ -19,6 +20,7 @@ function FloatingInput({
   error,
   grouped = false,
   flat = false,
+  clearable,
   trailing,
   ...props
 }: React.ComponentProps<"input"> & {
@@ -27,11 +29,26 @@ function FloatingInput({
   grouped?: boolean
   /** Borderless white box for fields inside a tinted parent card (e.g. amount field). */
   flat?: boolean
+  /** Clear-X affordance on filled fields (Figma Text + Text Grouped Filled
+   *  masters). Shown by default when filled, not disabled, and no trailing
+   *  slot is occupied; pass `clearable={false}` where the Figma form master
+   *  hides the slot (e.g. card expiry/name grouped fields). */
+  clearable?: boolean
   inputClassName?: string
   labelClassName?: string
   /** Trailing slot at the field right edge (icon, brand chip, suffix text). Reserves right padding automatically. */
   trailing?: React.ReactNode
 }) {
+  const showClear =
+    !props.disabled &&
+    !trailing &&
+    clearable !== false &&
+    typeof props.value === "string" &&
+    props.value.length > 0
+  const handleClear = () => {
+    props.onChange?.({ target: { value: "" } } as unknown as React.ChangeEvent<HTMLInputElement>)
+    if (id) document.getElementById(id)?.focus()
+  }
   return (
     <div className={cn("relative", className)}>
       <input
@@ -44,7 +61,7 @@ function FloatingInput({
           grouped && "rounded-none",
           grouped && "px-4",
           fieldBoxClassName({ tone: flat ? "flat" : grouped ? "grouped" : "surface", error, focusPseudo: "focus" }),
-          trailing ? "pr-12" : null,
+          trailing || showClear ? "pr-12" : null,
           inputClassName,
         )}
         {...props}
@@ -68,6 +85,17 @@ function FloatingInput({
       {trailing ? (
         <span className={cn("absolute top-1/2 flex -translate-y-1/2 items-center", grouped ? "right-4" : "right-3")}>
           {trailing}
+        </span>
+      ) : showClear ? (
+        <span className={cn("absolute top-1/2 flex -translate-y-1/2 items-center", grouped ? "right-4" : "right-3")}>
+          <button
+            type="button"
+            aria-label={`Clear ${label}`}
+            onClick={handleClear}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <X className="size-5" aria-hidden="true" />
+          </button>
         </span>
       ) : null}
     </div>

@@ -141,21 +141,37 @@ function BankSheetPickerExample() {
             />
             <p className="type-caption-1 text-muted-foreground">Error</p>
           </div>
-          <FormCard>
-            <div className="grid gap-1.5">
+          <div className="grid gap-1.5">
+            <SheetPickerField
+              id="story-bank-selected-hint"
+              label="Bank"
+              sheetTitle="Choose your bank"
+              placeholder="Choose your bank"
+              value={polishBankOptions[0].value}
+              options={polishBankOptions}
+              onChange={() => {}}
+              hint="You’ll continue to Przelewy24 to confirm your payment."
+            />
+            <p className="type-caption-1 text-muted-foreground">Selected with hint</p>
+          </div>
+          <div className="grid gap-2">
+            <h3 data-section-label className="type-footnote font-medium text-muted-foreground">Bank</h3>
+            <FormCard>
               <SheetPickerField
                 id="story-bank-card"
                 label="Bank"
+                hideLabel
                 sheetTitle="Choose your bank"
                 placeholder="Choose your bank"
                 value=""
                 options={polishBankOptions}
                 onChange={() => {}}
                 surface="card"
+                borderless
               />
-              <p className="type-caption-1 text-muted-foreground">Surface=Card inside a form card</p>
-            </div>
-          </FormCard>
+            </FormCard>
+            <p className="type-caption-1 text-muted-foreground">Surface=Card inside a form card (flat, borderless; section label outside the box per Figma)</p>
+          </div>
         </div>
       </StorySection>
     </StoryPage>

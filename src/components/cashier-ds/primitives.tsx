@@ -241,6 +241,7 @@ export function CashierSheet({
   headerContent,
   headerRight,
   headerBackground,
+  headerSeamless = false,
   titleAlign = "left",
   onClose,
   children,
@@ -255,6 +256,9 @@ export function CashierSheet({
   headerContent?: ReactNode
   headerRight?: ReactNode
   headerBackground?: string
+  /** Drop the header bottom hairline (Figma Cashier Header Seamless=True,
+   *  e.g. the Quick Deposit Sheet centered payment-mark header). */
+  headerSeamless?: boolean
   titleAlign?: "left" | "center"
   onClose: () => void
   children: ReactNode
@@ -369,7 +373,7 @@ export function CashierSheet({
               // Content lockups (e.g. the repeat-sheet card chip) get a hero header
               // with breathing room above the mark; plain titles keep the 56px bar.
               headerContent ? "pt-5 pb-1" : "h-14",
-              !headerBackground && "border-b border-hairline",
+              !headerBackground && !headerSeamless && "border-b border-hairline",
             )}
           >
             <div className="relative flex w-full items-center justify-center">
@@ -400,7 +404,7 @@ export function CashierSheet({
             className={cn(
               "relative z-[1] flex shrink-0 justify-between gap-3 px-5",
               description ? "items-start py-3" : "h-14 items-center",
-              !headerBackground && "border-b border-hairline",
+              !headerBackground && !headerSeamless && "border-b border-hairline",
             )}
           >
             {headerContent ? (
@@ -662,10 +666,12 @@ function parseMoneyParts(raw: string) {
 
 /**
  * Inline text link with a trailing chevron (Figma `Link Button` set):
- * Accent = primary, Ink = primary-text; Sm = footnote, Md = subheadline;
+ * both tones render in primary-text (one unified link color — Accent/Ink
+ * kept as props for API/specimen structure); Sm = footnote, Md = subheadline;
  * Direction Down optionally rotates when expanded (disclosure buttons).
  */
 export function LinkButton({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- tone kept for API compatibility; both tones render primary-text
   tone = "accent",
   size = "sm",
   direction = "right",
@@ -691,7 +697,7 @@ export function LinkButton({
       className={cn(
         "inline-flex items-center gap-1 rounded transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45 hover:opacity-80",
         size === "sm" ? "py-[3px] type-footnote font-semibold" : "py-1 type-subheadline font-semibold",
-        tone === "accent" ? "text-[var(--primary)]" : "text-primary-text",
+        "text-primary-text",
         className,
       )}
       {...props}
@@ -830,6 +836,8 @@ export function AmountKeypad({
   disabled = false,
   /** Label for the decimal key; matches the locale's decimal separator. */
   decimalLabel = ".",
+  /** Shorter 44px rows for tight sheet footers (repeat-sheet editing). */
+  compact = false,
   className,
 }: {
   onDigit: (digit: string) => void
@@ -837,6 +845,7 @@ export function AmountKeypad({
   onBackspace: () => void
   disabled?: boolean
   decimalLabel?: string
+  compact?: boolean
   className?: string
 }) {
   const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "backspace"] as const
@@ -851,7 +860,7 @@ export function AmountKeypad({
             aria-label="Delete last digit"
             disabled={disabled}
             onClick={onBackspace}
-            className="flex h-14 items-center justify-center rounded-control text-foreground transition-colors hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-2 disabled:pointer-events-none disabled:opacity-40"
+            className={cn("flex items-center justify-center rounded-control text-foreground transition-colors hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-2 disabled:pointer-events-none disabled:opacity-40", compact ? "h-11" : "h-14")}
           >
             <Delete className="size-6" aria-hidden="true" />
           </button>
@@ -862,7 +871,7 @@ export function AmountKeypad({
             aria-label={key === "." ? "Decimal separator" : key}
             disabled={disabled}
             onClick={() => (key === "." ? onDecimal() : onDigit(key))}
-            className="flex h-14 items-center justify-center rounded-control type-title-1 font-numeric font-bold tabular-nums text-foreground transition-colors hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-2 disabled:pointer-events-none disabled:opacity-40"
+            className={cn("flex items-center justify-center rounded-control type-title-1 font-numeric font-bold tabular-nums text-foreground transition-colors hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-2 disabled:pointer-events-none disabled:opacity-40", compact ? "h-11" : "h-14")}
           >
             {key === "." ? decimalLabel : key}
           </button>
@@ -969,7 +978,7 @@ export function QuickAmounts({
     <div
       role="group"
       aria-label="Quick amounts"
-      className={cn("grid min-w-0 gap-2", className)}
+      className={cn("grid min-w-0 gap-1", className)}
       style={{
         gridTemplateColumns: `repeat(${Math.max(1, amounts.length)}, minmax(0, ${
           amounts.length === 1 ? "132px" : "1fr"
@@ -987,7 +996,7 @@ export function QuickAmounts({
             value === amount
               ? "bg-primary font-semibold text-primary-foreground"
               : surface === "card"
-                ? "border border-hairline bg-surface-1 font-medium text-foreground hover:border-hairline-strong hover:bg-surface-3 dark:border-transparent dark:bg-surface-3 dark:hover:bg-white/[0.12]"
+                ? "bg-surface-1 font-semibold text-foreground hover:bg-surface-3 dark:bg-surface-3 dark:hover:bg-white/[0.12]"
                 : "border border-transparent bg-well font-medium text-foreground hover:bg-well-strong",
           )}
         >
@@ -1001,47 +1010,6 @@ export function QuickAmounts({
 /* -------------------------------------------------------------------------- */
 /* Choice and methods                                                         */
 /* -------------------------------------------------------------------------- */
-
-export function BalanceCard({
-  label,
-  value,
-  icon,
-  action,
-  onAction,
-  className,
-}: {
-  label: string
-  value: string
-  icon: ReactNode
-  action?: string
-  onAction?: () => void
-  className?: string
-}) {
-  return (
-    <div className={cn("flex items-center gap-3 rounded-card bg-surface-2 p-4", className)}>
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-3">
-        {icon}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="type-caption-1 text-muted-foreground">{label}</p>
-        <p className="mt-1">
-          <MoneyText value={value} size="title2" />
-        </p>
-      </div>
-      {action && onAction ? (
-        <ActionButton
-          variant="primary"
-          size="sm"
-          fullWidth={false}
-          onClick={onAction}
-          className="shrink-0 focus-visible:ring-offset-surface-2"
-        >
-          {action}
-        </ActionButton>
-      ) : null}
-    </div>
-  )
-}
 
 export function MethodTrigger({
   name,
@@ -1437,7 +1405,7 @@ export function PaymentChip({
       // per-logo size table in DESIGN-SYSTEM.md). Light-variant plates have a
       // white background, so the clip is seamless on the white pill.
       className={cn(
-        "flex h-7 w-[46px] shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-payment-chip,999px)] border border-hairline bg-white dark:border dark:border-hairline dark:bg-surface-3 dark:shadow-none",
+        "flex h-7 w-[46px] shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-payment-chip,999px)] border border-hairline bg-white text-zinc-900",
         className,
       )}
       aria-hidden="true"
@@ -1501,6 +1469,7 @@ export function SheetPickerField({
   surface = "default",
   hint,
   hideLabel = false,
+  borderless = false,
   describedBy,
   className,
 }: {
@@ -1512,11 +1481,15 @@ export function SheetPickerField({
   options: SheetPickerOption[]
   onChange: (value: string) => void
   error?: boolean
-  surface?: "default" | "card"
+  /** "page" = standalone on the page surface (Figma Selector Field Surface=Page:
+   *  surface-2 fill, borderless); "card" = inside a tinted card (white preview ring). */
+  surface?: "default" | "card" | "page"
   /** Supporting line under the field (Figma Sheet Picker Field hint row); turns danger in the Error state. */
   hint?: string
   /** Hide the above-field label row (e.g. Bank Picker Card instances in payout sheets). */
   hideLabel?: boolean
+  /** Borderless white box for selectors sitting on a gray card surface (flat tone). */
+  borderless?: boolean
   describedBy?: string
   className?: string
 }) {
@@ -1543,8 +1516,9 @@ export function SheetPickerField({
           aria-describedby={hint ? `${id}-hint` : describedBy}
           onClick={() => setOpen(true)}
           className={cn(
-            "flex min-h-14 w-full items-center justify-between gap-3 pl-3 pr-4 py-3 text-left hover:border-hairline-strong focus-visible:outline-none active:scale-[0.99]",
-            fieldBoxClassName({ tone: "surface", error, focusPseudo: "visible" }),
+            "flex min-h-14 w-full items-center justify-between gap-3 pl-3 pr-4 py-3 text-left focus-visible:outline-none active:scale-[0.99]",
+            !borderless && surface !== "page" && "hover:border-hairline-strong",
+            fieldBoxClassName({ tone: borderless ? "flat" : surface === "page" ? "page" : "surface", error, focusPseudo: "visible" }),
             "transition-[border-color,box-shadow,background-color,transform]",
           )}
         >
@@ -1561,7 +1535,7 @@ export function SheetPickerField({
                   <span
                     key={option.value}
                     className={cn(
-                      "flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-hairline bg-white p-1 ring-2 dark:border-white/15 dark:bg-surface-3",
+                      "flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-hairline bg-white p-1 ring-2 dark:border-white/15",
                       surface === "card" ? "ring-surface-1 dark:ring-surface-1" : "ring-surface-2 dark:ring-surface-2",
                     )}
                   >
@@ -2297,7 +2271,7 @@ export type ResponsiblePlayLimitItem = {
   empty?: boolean
 }
 
-/** Daily/weekly/monthly limit rows inside one card (Figma `Responsible Play Limit List`). Forward-looking: not yet wired into App screens (the Responsible play sheet still uses SummaryList rows). */
+/** Daily/weekly/monthly limit rows inside one card (Figma `Responsible Play Limit List`), rendered at the top of the Responsible play sheet when limits are set. */
 export function ResponsiblePlayLimitList({
   items,
   className,

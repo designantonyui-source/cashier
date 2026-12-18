@@ -234,12 +234,12 @@ export function WelcomeBonusOffer({
       {showCountdown ? (
         <div
           aria-label={`Offer ends in ${formattedCountdown}`}
-          className="pointer-events-none absolute right-3 top-0 z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-warning-surface py-0.5 pl-2.5 pr-0.5 type-caption-2 font-semibold text-warning shadow-[var(--shadow-soft)] tabular-nums"
+          className="pointer-events-none absolute right-3 top-0 z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-warning-solid py-0.5 pl-2.5 pr-0.5 type-caption-2 font-semibold text-white shadow-[var(--shadow-soft)] tabular-nums"
         >
           <span>{formattedCountdown}</span>
           <span
             aria-hidden="true"
-            className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-warning text-white"
+            className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-white text-warning-solid"
           >
             <Zap className="size-2.5 fill-current" />
           </span>

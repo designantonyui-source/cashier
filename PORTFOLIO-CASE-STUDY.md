@@ -15,12 +15,12 @@
 - **Stack:** React 19, TypeScript, Tailwind CSS v4, Base UI / shadcn, Storybook + `@storybook/addon-a11y`, Vite, Vercel
 - **Key Proof Points (4-item stat strip):**
   - `46` Interactive edge-case scenarios
-  - `4 × 2` White-label brands × Dark/Light modes (8 complete skins, 0 component forks)
+  - `3 × 2` White-label brands × Dark/Light modes (6 complete skins, 0 component forks)
   - `6+` Polish regulated fiat rails (BLIK, Apple Pay, Google Pay, P24, Cards, Express/Standard Elixir)
   - `100%` Real React code + Storybook a11y documentation
 
 ### Primary Hero CTAs
-1. **Try Live Explorer** → `https://YOUR-CASHIER-APP.vercel.app/?scenario=home-all-elements&theme=dark&width=560&os=ios`
+1. **Try Live Explorer** → `https://YOUR-CASHIER-APP.vercel.app/?scenario=deposit-hub&theme=dark&width=560&os=ios`
 2. **View Storybook** → `https://YOUR-STORYBOOK-URL.vercel.app` *(optional)*
 3. **Inspect Code on GitHub** → `https://github.com/YOUR-USERNAME/YOUR-REPO`
 
@@ -31,7 +31,7 @@
 ### Section 1 — Hero Showcase (Editorial Image)
 - **Visual:** 3-phone hero composition on a dark neutral surface:
   1. Left: `deposit-blik` (BLIK 6-digit entry)
-  2. Center (elevated): `home-all-elements` (Home Hub — Dark, iOS)
+  2. Center (elevated): `deposit-hub` (Clean Deposit Home Hub — Dark, iOS)
   3. Right: `withdrawal-in-progress-both` (Closed-loop Withdrawal + pending bar)
 - **Copy:**
   > **Designing and engineering a regulated payments cashier where every edge case is real code.**  
@@ -43,11 +43,11 @@
 - **Purpose:** Immediate Design Engineering proof. Reviewers click inside the real React widget without leaving the case study.
 - **Embed URL (multi-flow switcher enabled):**
   ```
-  https://YOUR-CASHIER-APP.vercel.app/?scenario=home-all-elements&theme=dark&width=560&os=ios&embed=1&switcher=1
+  https://YOUR-CASHIER-APP.vercel.app/?scenario=deposit-blik&theme=dark&width=560&os=ios&embed=1&switcher=1
   ```
 - **Recommended `<iframe>` Container:**
   - Desktop: `width: 100%; max-width: 560px; height: 840px; border: 0; border-radius: 24px;`
-  - **Required attribute:** `allow="clipboard-read; clipboard-write"` — without it the embedded demo's *Copy reference* and *Paste BLIK code* actions are blocked by the browser's Permissions Policy and silently fail.
+  - **Required attribute:** `allow="clipboard-read; clipboard-write"` — without it the embedded widget's *Copy reference* and *Paste BLIK code* actions are blocked by the browser's Permissions Policy and silently fail.
   - Mobile (`< 640px`): Replace iframe with a high-DPI screenshot + **"Open Interactive Cashier ↗"** button so vertical page scrolling stays smooth.
 - **Caption:**
   > *Real React 19 + TypeScript component running live. Switch between Featured flows, toggle iOS/Android wallet availability, or flip Dark and Light themes.*
@@ -59,7 +59,7 @@
 - **Copy:**
   > Most portfolio payment flows stop at a clean credit card form. In regulated European markets like Poland, real users expect instant local methods (BLIK 6-digit codes, Przelewy24, Express Elixir), transparent bonus/wagering terms, and clear withdrawal timelines—while compliance requires strict AML closed-loop rules, deposit limits, and KYC gates.
 - **Visual (3-screen horizontal strip with callouts):**
-  1. `home-all-elements` → Callout: *Quick deposit presets + transparent Freebet toggle*
+  1. `deposit-hub` → Callout: *Clean home — balance hero, payment methods with BLIK first*
   2. `deposit-blik` → Callout: *Native 6-digit BLIK input with zero extra navigation*
   3. `blik-success` → Callout: *In-context confirmation—balance and history update without dead ends*
 
@@ -96,16 +96,15 @@ Pull directly from the system architecture:
 
 ---
 
-### Section 7 — White-Label Multi-Brand Architecture (4-Phone Matrix + Token Contract)
-- **Heading:** One codebase, four radically different brands
+### Section 7 — White-Label Multi-Brand Architecture (3-Phone Matrix + Token Contract)
+- **Heading:** One codebase, three radically different brands
 - **Copy:**
-  > Payment widgets in B2B fintech must adapt to partner brands without forking components. Using a single `data-brand` CSS custom-property layer ([`src/styles/cashier-brands.css`](src/styles/cashier-brands.css)), the exact same 46-state React codebase adapts across **4 distinct partner archetypes** in both Dark and Light modes:
-  > - **NovaBet** — Electric blue, `Inter`, soft modern `24px / 16px / 12px` radii.
-  > - **NordBank** — Institutional cobalt, `IBM Plex Sans`, sharp Swiss `12px / 8px / 6px` geometry.
+  > Payment widgets in B2B fintech must adapt to partner brands without forking components. Using a single `data-brand` CSS custom-property layer ([`src/styles/cashier-brands.css`](src/styles/cashier-brands.css)), the exact same 46-state React codebase adapts across **3 distinct partner archetypes** in both Dark and Light modes:
+  > - **NovaBet** (default) — Modern sportsbook / consumer violet, Geist Variable, soft `24px / 16px` radii.
   > - **VoltPlay** — High-energy acid lime with automatic **WCAG AA dark button ink**, `Space Grotesk`, pill-forward geometry.
-  > - **Aurelia** — Warm obsidian & champagne gold, `Instrument Serif` display figures, refined `20px / 12px / 10px` geometry.
-- **Visual (4-Phone Brand Matrix at `375px`):**
-  - Side-by-side `home-all-elements` across `brand=novabet`, `brand=nordbank`, `brand=voltplay`, `brand=aurelia` (plus a compact 15-line CSS token contract callout).
+  > - **ArenaBet** — High-contrast stadium sportsbook (obsidian + violet + orange), `Barlow` / `Barlow Condensed`, sharp `2px` geometry.
+- **Visual (3-Phone Brand Matrix at `375px`):**
+  - Side-by-side `deposit-hub` across `brand=novabet`, `brand=voltplay`, `brand=arenabet` (plus a compact 15-line CSS token contract callout).
 
 ---
 
@@ -118,7 +117,7 @@ Pull directly from the system architecture:
   > - **URL-Driven 46-State Workbench:** Every edge case is addressable via URL parameters (`?scenario=...&theme=...&os=...`), letting PMs, QA, and engineers test exact states with one link.
   > - **Asset & Accessibility Governance:** UI icons (`lucide-react`) are strictly separated from verified payment brand marks, with Storybook `@storybook/addon-a11y` checks across components.
 - **Visuals:**
-  - **Image A (Dark vs. Light split):** `home-all-elements` (Dark) next to `home-all-elements` (Light)
+  - **Image A (Dark vs. Light split):** `deposit-hub` (Dark) next to `deposit-hub` (Light)
   - **Image B (Wide desktop shot):** Full Scenario Explorer (`http://localhost:5173/?scenario=home-all-elements&theme=dark&width=560&os=ios`) showing the 46-flow sidebar + preview toolbar.
 
 ---
@@ -136,9 +135,9 @@ Capture these URLs at `deviceScaleFactor: 2` (width `375px` for mobile or `560px
 
 | Filename | URL Path | Used In |
 | :--- | :--- | :--- |
-| `01-home-dark-ios.png` | `/?scenario=home-all-elements&theme=dark&os=ios&embed=1&controls=0` | Hero Center, Dark/Light Split |
-| `02-home-light-ios.png` | `/?scenario=home-all-elements&theme=light&os=ios&embed=1&controls=0` | Dark/Light Split |
-| `03-home-dark-android.png` | `/?scenario=home-all-elements&theme=dark&os=android&embed=1&controls=0` | iOS/Android Comparison |
+| `01-home-dark-ios.png` | `/?scenario=deposit-hub&theme=dark&os=ios&embed=1&controls=0` | Hero Center, Dark/Light Split |
+| `02-home-light-ios.png` | `/?scenario=deposit-hub&theme=light&os=ios&embed=1&controls=0` | Dark/Light Split |
+| `03-home-dark-android.png` | `/?scenario=deposit-hub&theme=dark&os=android&embed=1&controls=0` | iOS/Android Comparison |
 | `04-deposit-blik.png` | `/?scenario=deposit-blik&theme=dark&os=ios&embed=1&controls=0` | Hero Left, Local Deposit Strip |
 | `05-blik-success.png` | `/?scenario=blik-success&theme=dark&os=ios&embed=1&controls=0` | Local Deposit Strip |
 | `06-blik-failed-funds.png` | `/?scenario=blik-failed-funds&theme=dark&os=ios&embed=1&controls=0` | Edge Cases Bento #1 |
@@ -148,6 +147,5 @@ Capture these URLs at `deviceScaleFactor: 2` (width `375px` for mobile or `560px
 | `10-withdrawal-home.png` | `/?scenario=withdrawal-home&theme=dark&os=ios&embed=1&controls=0` | Withdrawal Comparison Left |
 | `11-history-detail-withdrawal.png` | `/?scenario=history-detail-withdrawal&theme=dark&os=ios&embed=1&controls=0` | Withdrawal Comparison Right |
 | `12-explorer-desktop.png` *(1440×900)* | `/?scenario=home-all-elements&theme=dark&width=560&os=ios` | Design Engineering Wide Shot |
-| `13-brand-nordbank.png` | `/?scenario=home-all-elements&brand=nordbank&theme=light&width=375&os=ios&embed=1&controls=0` | 4-Brand Matrix #2 (NordBank) |
-| `14-brand-voltplay.png` | `/?scenario=home-all-elements&brand=voltplay&theme=dark&width=375&os=ios&embed=1&controls=0` | 4-Brand Matrix #3 (VoltPlay) |
-| `15-brand-aurelia.png` | `/?scenario=home-all-elements&brand=aurelia&theme=dark&width=375&os=ios&embed=1&controls=0` | 4-Brand Matrix #4 (Aurelia) |
+| `13-brand-voltplay.png` | `/?scenario=deposit-hub&brand=voltplay&theme=dark&width=375&os=ios&embed=1&controls=0` | 3-Brand Matrix #2 (VoltPlay) |
+| `14-brand-arenabet.png` | `/?scenario=deposit-hub&brand=arenabet&theme=dark&width=375&os=ios&embed=1&controls=0` | 3-Brand Matrix #3 (ArenaBet) |

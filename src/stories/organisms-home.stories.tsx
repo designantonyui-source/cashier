@@ -95,7 +95,7 @@ export const InProgressBar: Story = {
             title="BLIK deposit"
             subtitle="Today, 18:20"
             amountText="250 PLN"
-            statusLabel={<span className="type-caption-1 font-semibold text-warning">Awaiting approval</span>}
+            statusLabel={<span className="type-caption-1 font-semibold text-warning-solid">Awaiting approval</span>}
             ringTone="warning"
             expanded
             cancelable
@@ -111,7 +111,7 @@ export const InProgressBar: Story = {
             title="Withdrawal · mBank"
             subtitle="Today, 17:45"
             amountText="−200 PLN"
-            statusLabel={<span className="type-caption-1 font-semibold text-warning">In review</span>}
+            statusLabel={<span className="type-caption-1 font-semibold text-warning-solid">In review</span>}
             ringTone="warning"
             cancelable
             direction="withdrawal"
@@ -126,7 +126,7 @@ export const InProgressBar: Story = {
             title="Withdrawal · mBank"
             subtitle="Today, 17:45"
             amountText="−200 PLN"
-            statusLabel={<span className="type-caption-1 font-semibold text-warning">In review</span>}
+            statusLabel={<span className="type-caption-1 font-semibold text-warning-solid">In review</span>}
             ringTone="warning"
             expanded
             cancelable

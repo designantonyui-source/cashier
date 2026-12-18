@@ -28,7 +28,7 @@ export const BlikDepositCodeFilledFtd: Story = {
     docs: {
       description: {
         story:
-          "First deposit with a complete BLIK code: single formatted field shows “Code ready”, the Deposit CTA is in its active solid state, and the summary breakdown reads “100% first deposit bonus”.",
+          "First deposit with a complete BLIK code: the floating-label field shows the grouped digits with a Clear action, the Deposit CTA is in its active solid state, and the summary breakdown reads “100% first deposit bonus”.",
       },
     },
   },
@@ -90,6 +90,32 @@ export const CardDepositNewCardFtd: Story = {
       description: {
         story:
           "First deposit with no saved cards: the card form asks for the full card details (number, expiry, CVV/CVC, name on card) with the save-card toggle below, and the welcome bonus applies to the first deposit.",
+      },
+    },
+  },
+}
+
+export const CardDepositBlockUnsupported: Story = {
+  name: "Card — Block (Unsupported)",
+  args: { initialMethod: "card", initialCardBlock: "unsupported" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Figma Card / Block — Unsupported: info notice under the amount (amount stays ready), Switch to BLIK action, saved-card CVV below, CTA disabled.",
+      },
+    },
+  },
+}
+
+export const CardDepositBlockVelocity: Story = {
+  name: "Card — Block (Velocity Cap)",
+  args: { initialMethod: "card", initialCardBlock: "velocity" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Figma Card / Block — Velocity Cap: daily card limit reached notice under the amount (amount stays ready), Switch to BLIK action, CTA disabled.",
       },
     },
   },

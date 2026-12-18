@@ -53,7 +53,7 @@ const paymentBrandMarks = [
   { name: "Wallet", node: <WalletBadgeMark /> },
   { name: "Apple Pay", node: <ApplePayMark className="h-[13px] w-auto shrink-0" aria-hidden="true" /> },
   { name: "Google Pay", node: <GooglePayMark className="h-[14px] w-auto shrink-0" aria-hidden="true" /> },
-  { name: "Revolut", node: <img src="/payment-logos/revolut.svg" alt="" className="h-[17px] w-auto shrink-0" aria-hidden="true" /> },
+  { name: "Revolut", node: <img src="payment-logos/revolut.svg" alt="" className="h-[17px] w-auto shrink-0" aria-hidden="true" /> },
   { name: "Trustly", node: <PaymentTrustly variant="light" size={27} className="shrink-0" aria-hidden="true" /> },
   { name: "Paysafecard", node: <PaymentPaysafecard variant="light" size={26} className="shrink-0" aria-hidden="true" /> },
   { name: "Skrill", node: <PaymentSkrill variant="light" size={28} className="shrink-0" aria-hidden="true" /> },

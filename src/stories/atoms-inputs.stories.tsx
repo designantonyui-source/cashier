@@ -22,7 +22,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          "One field system with four kinds on a shared FieldShell box: Text (FloatingInput), Money (CurrencyAmountField), Code (single formatted CodeInput), and Picker (SheetPickerField). Kinds own only their value anatomy; FieldShell owns the label row, box chrome, focus ring, and error treatment. Also shown: QuickAmounts pills, Switch, and SelectionIndicator.",
+          "One field system with four kinds on a shared FieldShell box: Text (FloatingInput, clear-X when filled), Money (CurrencyAmountField), Code (floating-label CodeInput with Paste/Clear and an Input Hint row), and Picker (SheetPickerField). Kinds own only their value anatomy; FieldShell owns the label row, box chrome, focus ring, and error treatment. Also shown: QuickAmounts pills, Switch, and SelectionIndicator.",
       },
     },
   },
@@ -61,7 +61,7 @@ function BareInputsSpecimen() {
           <StorySpecimen className="grid gap-3">
             <FloatingInput
               id="atom-iban"
-              label="Account number (IBAN)"
+              label="Account number"
               value={iban}
               onChange={(e) => setIban(e.target.value)}
             />
@@ -76,8 +76,9 @@ function BareInputsSpecimen() {
           <StorySpecimen>
             <CodeInput
               id="atom-blik-code"
-              label="BLIK code"
+              label="6-digit BLIK code"
               surface="card"
+              variant="floating"
               value={code}
               onChange={setCode}
             />
@@ -87,13 +88,13 @@ function BareInputsSpecimen() {
             <FormCard>
               {/* Grouped fields drop their own box — the parent owns the surface and hairlines (joined box, as in CardFields).
                   First/last fields carry the box corner radii so the focused inset ring isn't clipped square. */}
-              <div className="overflow-hidden rounded-card border border-hairline bg-surface-1 dark:border-hairline-strong">
+              <div className="overflow-hidden rounded-card bg-surface-1">
                 <div className="border-b border-hairline dark:border-hairline">
                   <FloatingInput
                     id="atom-grouped-number"
                     grouped
                     label="Card number"
-                    defaultValue="4242 4242 4242 4242"
+                    value="4242 4242 4242 4242"
                     inputClassName="rounded-t-[calc(var(--radius-control)-1px)] rounded-b-none"
                     onChange={() => {}}
                   />
@@ -102,7 +103,7 @@ function BareInputsSpecimen() {
                   id="atom-grouped-name"
                   grouped
                   label="Name on card"
-                  defaultValue="Jan Kowalski"
+                  value="Jan Kowalski"
                   inputClassName="rounded-t-none rounded-b-[calc(var(--radius-control)-1px)]"
                   onChange={() => {}}
                 />
@@ -113,7 +114,7 @@ function BareInputsSpecimen() {
             <p className="type-footnote font-medium text-muted-foreground">States — error & disabled</p>
             <CurrencyAmountField id="atom-amount-error" label="Deposit amount" value="50" currency="PLN" error onChange={() => {}} />
             <CurrencyAmountField id="atom-amount-disabled" label="Deposit amount" value="250" currency="PLN" disabled onChange={() => {}} />
-            <FloatingInput id="atom-text-disabled" label="Account number (IBAN)" value="PL61 1090 1014 0000" disabled onChange={() => {}} />
+            <FloatingInput id="atom-text-disabled" label="Account number" value="PL61 1090 1014 0000" disabled onChange={() => {}} />
             <QuickAmounts amounts={[100, 250, 500]} value={null} surface="default" onSelect={() => {}} />
           </StorySpecimen>
           <StorySpecimen className="grid gap-3">
@@ -126,10 +127,12 @@ function BareInputsSpecimen() {
             </div>
           </StorySpecimen>
           <StorySpecimen className="grid gap-3">
-            <p className="type-footnote font-medium text-muted-foreground">Code states</p>
-            <CodeInput id="atom-code-empty" label="BLIK code" surface="card" value="" onChange={() => {}} />
-            <CodeInput id="atom-code-error" label="BLIK code" surface="card" value="42" error onChange={() => {}} />
-            <CodeInput id="atom-code-disabled" label="BLIK code" surface="card" value="428" disabled onChange={() => {}} />
+            <p className="type-footnote font-medium text-muted-foreground">Code states — floating BLIK field (Figma Input · BLIK Code)</p>
+            <CodeInput id="atom-code-empty" label="6-digit BLIK code" surface="card" variant="floating" value="" onChange={() => {}} />
+            <CodeInput id="atom-code-partial" label="6-digit BLIK code" surface="card" variant="floating" value="428" onChange={() => {}} />
+            <CodeInput id="atom-code-full" label="6-digit BLIK code" surface="card" variant="floating" value="428913" onChange={() => {}} />
+            <CodeInput id="atom-code-error" label="6-digit BLIK code" surface="card" variant="floating" value="42" error hint="Enter the 6-digit code." onChange={() => {}} />
+            <CodeInput id="atom-code-disabled" label="6-digit BLIK code" surface="card" variant="floating" value="428" disabled onChange={() => {}} />
           </StorySpecimen>
         </div>
       </StorySection>

@@ -1,6 +1,8 @@
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  BookUser,
+  Camera,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -13,17 +15,35 @@ import {
   Copy,
   CreditCard,
   Delete,
+  ExternalLink,
   Eye,
   EyeOff,
+  FileText,
+  Gift,
   History,
+  IdCard,
   Info,
   Landmark,
   Loader2,
+  Lock,
   MessageCircleQuestionMark,
+  Moon,
+  PanelLeft,
   Plus,
+  RotateCcw,
+  ScanText,
+  Search,
   ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Sun,
+  Tablet,
+  Trash2,
+  Upload,
+  User,
   Wallet,
   X,
+  Zap,
   type LucideIcon,
 } from "lucide-react"
 
@@ -79,7 +99,9 @@ export const ContentIcons = {
   arrowUpRight: ArrowUpRight,
 } as const satisfies Record<string, LucideIcon>
 
-/** Every icon used in the cashier, for the Storybook icon inventory. */
+/** Full DS icon inventory (Figma Foundations · Icons specimen, 45 glyphs),
+ *  for the Storybook icon inventory — includes glyphs used directly from
+ *  lucide-react at call sites (KYC steps, explorer chrome, bonus marks). */
 export const AllIcons: { name: string; Icon: LucideIcon; category: string }[] = [
   // Status
   { name: "CircleCheck", Icon: CircleCheck, category: "Status" },
@@ -111,4 +133,26 @@ export const AllIcons: { name: string; Icon: LucideIcon; category: string }[] = 
   { name: "ShieldCheck", Icon: ShieldCheck, category: "Content" },
   { name: "ArrowDownLeft", Icon: ArrowDownLeft, category: "Content" },
   { name: "ArrowUpRight", Icon: ArrowUpRight, category: "Content" },
+  { name: "BookUser", Icon: BookUser, category: "Content" },
+  { name: "FileText", Icon: FileText, category: "Content" },
+  { name: "Gift", Icon: Gift, category: "Content" },
+  { name: "IdCard", Icon: IdCard, category: "Content" },
+  { name: "Lock", Icon: Lock, category: "Content" },
+  { name: "Smartphone", Icon: Smartphone, category: "Content" },
+  { name: "Sparkles", Icon: Sparkles, category: "Content" },
+  { name: "User", Icon: User, category: "Content" },
+  { name: "Zap", Icon: Zap, category: "Content" },
+  // Actions (additional DS inventory glyphs)
+  { name: "Camera", Icon: Camera, category: "Actions" },
+  { name: "ExternalLink", Icon: ExternalLink, category: "Actions" },
+  { name: "RotateCcw", Icon: RotateCcw, category: "Actions" },
+  { name: "ScanText", Icon: ScanText, category: "Actions" },
+  { name: "Search", Icon: Search, category: "Actions" },
+  { name: "Trash2", Icon: Trash2, category: "Actions" },
+  { name: "Upload", Icon: Upload, category: "Actions" },
+  // Navigation (additional DS inventory glyphs)
+  { name: "Moon", Icon: Moon, category: "Navigation" },
+  { name: "PanelLeft", Icon: PanelLeft, category: "Navigation" },
+  { name: "Sun", Icon: Sun, category: "Navigation" },
+  { name: "Tablet", Icon: Tablet, category: "Navigation" },
 ]
