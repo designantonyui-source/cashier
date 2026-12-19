@@ -1363,7 +1363,8 @@ export function ScenarioExplorer() {
       if (typeof data.scenario === "string" && SCENARIOS.some((s) => s.id === data.scenario)) {
         setActiveId(data.scenario)
         setResetCount(0)
-        if (SCENARIOS.find((s) => s.id === data.scenario)?.group === "Bonuses") {
+        const targetScenario = SCENARIOS.find((s) => s.id === data.scenario)
+        if (targetScenario?.group === "Bonuses" || targetScenario?.props?.activeBonus) {
           setBonusOn(true)
         }
       }
@@ -1408,7 +1409,7 @@ export function ScenarioExplorer() {
     setActiveId(id)
     setResetCount(0)
     const target = SCENARIOS.find((s) => s.id === id)
-    if (target?.group === "Bonuses" || id === "deposit-bonus" || id === "deposit-bonus-active") {
+    if (target?.group === "Bonuses" || target?.props?.activeBonus || id === "deposit-bonus" || id === "deposit-bonus-active") {
       setBonusOn(true)
     }
     if (id === "deposit-card-saved-many") {
@@ -1465,7 +1466,7 @@ export function ScenarioExplorer() {
           : 700,
     }
 
-    if (!bonusOn && activeScenario.group !== "Bonuses") {
+    if (!bonusOn && activeScenario.group !== "Bonuses" && !withSavedCards.activeBonus) {
       return {
         ...withSavedCards,
         bonusOffer: null,
