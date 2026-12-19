@@ -221,7 +221,7 @@ function BrandMark({ logoId, size }: { logoId?: string; size: number }) {
     case "paysafecard":
       return <PaymentPaysafecard size={size} />
     default:
-      return <Wallet className="size-4 text-foreground" />
+      return <Wallet className="size-4 text-zinc-900" />
   }
 }
 

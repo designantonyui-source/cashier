@@ -85,7 +85,6 @@ import {
   MastercardMark,
   Przelewy24Mark,
   VisaMark,
-  WalletBadgeMark,
 } from "@/components/cashier-ds/payment-icons"
 import {
   WithdrawCashFlow,
@@ -1061,7 +1060,7 @@ function getFiatGroups(
 function GenericMark({ Icon }: { Icon: ComponentType<LucideProps> }) {
   return (
     <PaymentChip>
-      <Icon className="size-5 text-foreground" aria-hidden="true" />
+      <Icon className="size-5 text-zinc-900" aria-hidden="true" />
     </PaymentChip>
   )
 }
@@ -1084,19 +1083,19 @@ export function MethodMark({
     case "p24":
       return wrap(<Przelewy24Mark className="h-[12px] w-auto" />)
     case "trustly":
-      return wrap(<><span className="dark:hidden"><PaymentTrustly variant="light" size={25} className="shrink-0" aria-hidden="true" /></span><span className="hidden dark:inline-flex"><PaymentTrustly variant="dark" size={25} className="shrink-0" aria-hidden="true" /></span></>)
+      return wrap(<PaymentTrustly variant="light" size={25} className="shrink-0" aria-hidden="true" />)
     case "paysafecard":
-      return wrap(<><span className="dark:hidden"><PaymentPaysafecard variant="light" size={26} className="shrink-0" aria-hidden="true" /></span><span className="hidden dark:inline-flex"><PaymentPaysafecard variant="dark" size={26} className="shrink-0" aria-hidden="true" /></span></>)
+      return wrap(<PaymentPaysafecard variant="light" size={26} className="shrink-0" aria-hidden="true" />)
     case "applepay":
       return wrap(<ApplePayMark className="h-[13px] w-auto" />)
     case "googlepay":
       return wrap(<GooglePayMark className="h-[13px] w-auto" />)
     case "revolut":
-      return wrap(<img src="payment-logos/revolut.svg" alt="" className="h-[17px] w-auto shrink-0 dark:invert" aria-hidden="true" />)
+      return wrap(<img src="payment-logos/revolut.svg" alt="" className="h-[17px] w-auto shrink-0" aria-hidden="true" />)
     case "skrill":
-      return wrap(<><span className="dark:hidden"><PaymentSkrill variant="light" size={28} className="shrink-0" aria-hidden="true" /></span><span className="hidden dark:inline-flex"><PaymentSkrill variant="dark" size={28} className="shrink-0" aria-hidden="true" /></span></>)
+      return wrap(<PaymentSkrill variant="light" size={28} className="shrink-0" aria-hidden="true" />)
     case "neteller":
-      return wrap(<><span className="dark:hidden"><PaymentNeteller variant="light" size={22} className="shrink-0" aria-hidden="true" /></span><span className="hidden dark:inline-flex"><PaymentNeteller variant="dark" size={22} className="shrink-0" aria-hidden="true" /></span></>)
+      return wrap(<PaymentNeteller variant="light" size={22} className="shrink-0" aria-hidden="true" />)
     case "card":
       return wrap(<CardSchemesMark />)
     case "bank-transfer":
@@ -1104,10 +1103,10 @@ export function MethodMark({
     case "express-elixir":
       return wrap(<BankTransferMark instant />)
     case "sepa":
-      return wrap(<><span className="dark:hidden"><PaymentSepa variant="light" size={25} className="shrink-0" aria-hidden="true" /></span><span className="hidden dark:inline-flex"><PaymentSepa variant="dark" size={25} className="shrink-0" aria-hidden="true" /></span></>)
+      return wrap(<PaymentSepa variant="light" size={25} className="shrink-0" aria-hidden="true" />)
     default:
       if (method.flow === "wallet") {
-        return wrap(<WalletBadgeMark className="size-[24px] shrink-0" />)
+        return wrap(<Wallet className="size-5 text-zinc-900" aria-hidden="true" />)
       }
       {
         const Icon = method.Icon ?? Wallet
@@ -1126,7 +1125,7 @@ export function MethodCircleMark({ method }: { method: Method }) {
       return <Przelewy24Mark className="h-[9px] w-auto" />
     case "trustly":
       return (
-        <svg viewBox="15.5 23.5 17.5 14" className="size-3 shrink-0 text-foreground" fill="none" aria-hidden="true">
+        <svg viewBox="15.5 23.5 17.5 14" className="size-3 shrink-0 text-zinc-900" fill="none" aria-hidden="true">
           <path
             fill="currentColor"
             d="M16.77 29.86h5.18v-4.13l4.13 4.13L21.95 34v2.12h5.02v-6.25h4.6V25h-14.8z"
@@ -1136,13 +1135,12 @@ export function MethodCircleMark({ method }: { method: Method }) {
     case "paysafecard":
       // Circle context only: the tabler logo is a full-bleed rectangle plate
       // (white card + blue diamond) that blobs inside a 24px circle. Figma's
-      // Method Circle Mark is the blue diamond glyph alone — match that, with
-      // a lighter blue in Night so it reads on the dark circle.
+      // Method Circle Mark is the blue diamond glyph alone — match that.
+      // Circles are white plates in both themes, so the blue stays put.
       return (
         <svg viewBox="14 14 60 32" className="h-[7px] w-auto shrink-0" aria-hidden="true">
           <path
             fill="#0036C2"
-            className="dark:fill-[#5B8CFF]"
             d="M74 30q0 .28-.19.47L58.47 45.9a.3.3 0 0 1-.23.1h-.1a.3.3 0 0 1-.3-.2l-.02-.13V30.01q0 .27-.2.46L42.39 45.8a.7.7 0 0 1-.46.19h-.02a.7.7 0 0 1-.45-.19L26.19 30.47a.7.7 0 0 1-.19-.46V30q0-.26.19-.45L41.44 14.2q.2-.18.46-.19h.02q.26 0 .45.19l15.25 15.34a.7.7 0 0 1 .2.46V14.32c0-.18.14-.32.32-.32h.1q.12 0 .22.1l15.35 15.43a.7.7 0 0 1 .19.46"
           />
         </svg>
@@ -1171,7 +1169,7 @@ export function MethodCircleMark({ method }: { method: Method }) {
       return <PaymentSepa variant="light" size={17} className="shrink-0" aria-hidden="true" />
     default: {
       const Icon = method.Icon ?? Wallet
-      return <Icon className="size-3.5 text-foreground" aria-hidden="true" />
+      return <Icon className="size-3.5 text-zinc-900" aria-hidden="true" />
     }
   }
 }

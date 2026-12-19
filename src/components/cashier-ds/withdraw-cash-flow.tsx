@@ -15,7 +15,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 
 import { cn } from "@/lib/utils"
 import { getBankLogoSrc } from "@/lib/bank-options"
-import { BankTransferMark, BlikMark, CardSchemesMark, MastercardMark, VisaMark, WalletBadgeMark } from "./payment-icons"
+import { BankTransferMark, BlikMark, CardSchemesMark, MastercardMark, VisaMark } from "./payment-icons"
 
 import {
   currencyExponent,
@@ -231,7 +231,7 @@ function DestinationIcon({
     }
     return (
       <PaymentChip>
-        <WalletBadgeMark className="size-[24px] shrink-0" />
+        <Wallet className="size-5 text-zinc-900" aria-hidden="true" />
       </PaymentChip>
     )
   }

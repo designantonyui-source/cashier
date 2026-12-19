@@ -2,229 +2,8 @@ import { useId, type CSSProperties, type SVGProps } from "react"
 import { cn } from "@/lib/utils"
 
 /**
- * Frosted Glass 3D bonus mark with translucent ice-glass bowl and glowing
- * coral/magenta/violet "+" coin discs.
- */
-export function Bonus3DMark({
-  active = true,
-  className,
-}: {
-  active?: boolean
-  className?: string
-}) {
-  const uid = useId()
-  const leftId = `${uid}-left`
-  const rightId = `${uid}-right`
-  const heroId = `${uid}-hero`
-  const bowlId = `${uid}-bowl`
-  const rimId = `${uid}-rim`
-  const clipId = `${uid}-clip`
-  const blurId = `${uid}-blur`
-
-  return (
-    <span
-      className={cn(
-        "flex shrink-0 items-center justify-center transition-opacity duration-150",
-        className ?? "size-11",
-        !active && "opacity-55 grayscale-[60%]",
-      )}
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 48 48" className="size-full" fill="none">
-        <defs>
-          <linearGradient id={leftId} x1="7" y1="14" x2="22" y2="28" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="var(--brand-gift-start, #F9A8D4)" />
-            <stop offset="100%" stopColor="var(--brand-gift-mid, #C026D3)" />
-          </linearGradient>
-          <linearGradient id={rightId} x1="25" y1="12" x2="41" y2="28" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="var(--brand-gift-mid, #C084FC)" />
-            <stop offset="100%" stopColor="var(--brand-gift-end, #6D28D9)" />
-          </linearGradient>
-          <linearGradient id={heroId} x1="14" y1="5" x2="32" y2="29" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="var(--brand-gift-start, #FB5B4C)" />
-            <stop offset="48%" stopColor="var(--brand-gift-mid, #EC4899)" />
-            <stop offset="100%" stopColor="var(--brand-gift-end, #7C3AED)" />
-          </linearGradient>
-          <linearGradient id={bowlId} x1="8" y1="23" x2="40" y2="43" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.88" />
-            <stop offset="48%" stopColor="#E5ECFF" stopOpacity="0.68" />
-            <stop offset="100%" stopColor="#B6C8FA" stopOpacity="0.84" />
-          </linearGradient>
-          <linearGradient id={rimId} x1="5" y1="23.5" x2="43" y2="23.5" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.25" />
-            <stop offset="35%" stopColor="#FFFFFF" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.35" />
-          </linearGradient>
-          <clipPath id={clipId}>
-            <path d="M4.5 23.5H43.5C43.5 34.8 34.8 43.5 24 43.5C13.2 43.5 4.5 34.8 4.5 23.5Z" />
-          </clipPath>
-          <filter id={blurId} x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="3.4" />
-          </filter>
-        </defs>
-
-        <circle cx="14.5" cy="21" r="8.5" fill={`url(#${leftId})`} />
-        <circle cx="33.5" cy="20" r="9.2" fill={`url(#${rightId})`} />
-        <circle cx="23.5" cy="17" r="11.5" fill={`url(#${heroId})`} />
-        <path
-          d="M14.5 11.5C17 7.8 22 6 26.8 6.8"
-          stroke="#FFFFFF"
-          strokeOpacity="0.55"
-          strokeWidth="1.1"
-          strokeLinecap="round"
-        />
-        <g transform="rotate(14 23.5 17)">
-          <rect x="21.75" y="10.2" width="3.5" height="13.6" rx="1.6" fill="#FFFFFF" />
-          <rect x="16.7" y="15.25" width="13.6" height="3.5" rx="1.6" fill="#FFFFFF" />
-        </g>
-
-        <g clipPath={`url(#${clipId})`}>
-          <rect x="4" y="23" width="40" height="22" fill={`url(#${bowlId})`} />
-          <ellipse cx="22" cy="28" rx="12" ry="9" fill="var(--brand-gift-mid, #EC4899)" fillOpacity="0.46" filter={`url(#${blurId})`} />
-          <ellipse cx="32" cy="29" rx="9" ry="7" fill="var(--brand-gift-end, #7C3AED)" fillOpacity="0.34" filter={`url(#${blurId})`} />
-          <ellipse cx="14" cy="27" rx="9" ry="6" fill="#FFFFFF" fillOpacity="0.42" filter={`url(#${blurId})`} />
-          <path
-            d="M9 34.5C13.5 40.5 34.5 40.5 39 34.5"
-            stroke="#FFFFFF"
-            strokeOpacity="0.45"
-            strokeWidth="2"
-            strokeLinecap="round"
-            filter={`url(#${blurId})`}
-          />
-        </g>
-        <path
-          d="M4.5 23.5H43.5C43.5 34.8 34.8 43.5 24 43.5C13.2 43.5 4.5 34.8 4.5 23.5Z"
-          stroke="#FFFFFF"
-          strokeOpacity="0.45"
-          strokeWidth="0.9"
-        />
-        <line
-          x1="6"
-          y1="23.7"
-          x2="42"
-          y2="23.7"
-          stroke={`url(#${rimId})`}
-          strokeWidth="1.4"
-          strokeLinecap="round"
-        />
-      </svg>
-    </span>
-  )
-}
-
-/**
- * Frosted Glass 3D present mark with translucent ice-glass lid/box and
- * glowing coral/magenta/violet ribbon & bow.
- */
-export function BonusGiftMark({
-  active = true,
-  className,
-}: {
-  active?: boolean
-  className?: string
-}) {
-  const uid = useId()
-  const bowLeftId = `${uid}-bow-left`
-  const bowRightId = `${uid}-bow-right`
-  const ribbonId = `${uid}-ribbon`
-  const bodyGlassId = `${uid}-body-glass`
-  const lidGlassId = `${uid}-lid-glass`
-  const bodyClipId = `${uid}-body-clip`
-  const lidClipId = `${uid}-lid-clip`
-  const blurId = `${uid}-blur`
-
-  return (
-    <span
-      className={cn(
-        "flex shrink-0 items-center justify-center transition-opacity duration-150",
-        className ?? "size-11",
-        !active && "opacity-55 grayscale-[60%]",
-      )}
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 48 48" className="size-full" fill="none">
-        <defs>
-          <linearGradient id={bowLeftId} x1="11" y1="6.5" x2="24" y2="17" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="var(--brand-gift-start, #FB5B4C)" />
-            <stop offset="100%" stopColor="var(--brand-gift-mid, #EC4899)" />
-          </linearGradient>
-          <linearGradient id={bowRightId} x1="24" y1="6.5" x2="37" y2="17" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="var(--brand-gift-mid, #EC4899)" />
-            <stop offset="100%" stopColor="var(--brand-gift-end, #7C3AED)" />
-          </linearGradient>
-          <linearGradient id={ribbonId} x1="18" y1="12" x2="30" y2="42" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="var(--brand-gift-start, #FB5B4C)" />
-            <stop offset="50%" stopColor="var(--brand-gift-mid, #EC4899)" />
-            <stop offset="100%" stopColor="var(--brand-gift-end, #7C3AED)" />
-          </linearGradient>
-          <linearGradient id={bodyGlassId} x1="9" y1="22" x2="39" y2="43" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
-            <stop offset="52%" stopColor="#E5ECFF" stopOpacity="0.7" />
-            <stop offset="100%" stopColor="#B6C8FA" stopOpacity="0.88" />
-          </linearGradient>
-          <linearGradient id={lidGlassId} x1="7.5" y1="16" x2="40.5" y2="25" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.94" />
-            <stop offset="52%" stopColor="#E5ECFF" stopOpacity="0.76" />
-            <stop offset="100%" stopColor="#C1D1FA" stopOpacity="0.9" />
-          </linearGradient>
-          <clipPath id={bodyClipId}>
-            <rect x="9.5" y="22.5" width="29" height="20" rx="6.5" />
-          </clipPath>
-          <clipPath id={lidClipId}>
-            <rect x="7.5" y="16" width="33" height="8.5" rx="4.25" />
-          </clipPath>
-          <filter id={blurId} x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="3.2" />
-          </filter>
-        </defs>
-
-        {/* Sculpted coral-magenta-violet bow loops */}
-        <ellipse cx="18" cy="11.6" rx="6.4" ry="4.1" transform="rotate(-24 18 11.6)" fill={`url(#${bowLeftId})`} />
-        <ellipse cx="30" cy="11.6" rx="6.4" ry="4.1" transform="rotate(24 30 11.6)" fill={`url(#${bowRightId})`} />
-        <path
-          d="M13.6 10.6C15 8.8 18 8.3 20.6 9.5"
-          stroke="#FFFFFF"
-          strokeOpacity="0.58"
-          strokeWidth="1.1"
-          strokeLinecap="round"
-        />
-        <path
-          d="M27.8 9.2C30 8.4 32.5 8.9 34 10.4"
-          stroke="#FFFFFF"
-          strokeOpacity="0.38"
-          strokeWidth="1"
-          strokeLinecap="round"
-        />
-        <rect x="20.6" y="12.2" width="6.8" height="4.8" rx="2.4" fill={`url(#${ribbonId})`} />
-
-        {/* Glowing core vertical ribbon visible behind frosted glass */}
-        <rect x="20.8" y="16.5" width="6.4" height="25.5" rx="3.2" fill={`url(#${ribbonId})`} />
-
-        {/* Frosted glass gift box base */}
-        <g clipPath={`url(#${bodyClipId})`}>
-          <rect x="9.5" y="22.5" width="29" height="20" rx="6.5" fill={`url(#${bodyGlassId})`} />
-          <ellipse cx="24" cy="27.5" rx="9" ry="11" fill="var(--brand-gift-mid, #EC4899)" fillOpacity="0.42" filter={`url(#${blurId})`} />
-          <ellipse cx="24" cy="34" rx="10" ry="7" fill="var(--brand-gift-end, #7C3AED)" fillOpacity="0.28" filter={`url(#${blurId})`} />
-          <rect x="21.4" y="22.5" width="5.2" height="20" fill="#FFFFFF" fillOpacity="0.62" />
-        </g>
-        <rect x="9.5" y="22.5" width="29" height="20" rx="6.5" stroke="#FFFFFF" strokeOpacity="0.5" strokeWidth="0.95" />
-
-        {/* Wider frosted glass gift box lid */}
-        <g clipPath={`url(#${lidClipId})`}>
-          <rect x="7.5" y="16" width="33" height="8.5" rx="4.25" fill={`url(#${lidGlassId})`} />
-          <ellipse cx="24" cy="19" rx="11" ry="4.8" fill="var(--brand-gift-mid, #EC4899)" fillOpacity="0.34" filter={`url(#${blurId})`} />
-          <rect x="21.4" y="16" width="5.2" height="8.5" fill="#FFFFFF" fillOpacity="0.72" />
-        </g>
-        <rect x="7.5" y="16" width="33" height="8.5" rx="4.25" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="0.95" />
-        <line x1="11" y1="16.7" x2="37" y2="16.7" stroke="#FFFFFF" strokeOpacity="0.95" strokeWidth="1.25" strokeLinecap="round" />
-      </svg>
-    </span>
-  )
-}
-
-/**
- * Frosted Glass 3D payment card mark matching the translucent ice-glass +
- * magenta/violet inner core visual language, sized for the 50×32 PaymentChip slot.
+ * Flat Visa + Mastercard wordmarks for the generic Card method row,
+ * sized for the 46×28 PaymentChip slot.
  */
 export function CardSchemesMark({ className }: { className?: string }) {
   return (
@@ -234,7 +13,7 @@ export function CardSchemesMark({ className }: { className?: string }) {
     >
       <svg
         viewBox="0 8 24 8"
-        className="h-[6px] w-auto shrink-0 text-[#1434CB] dark:text-white"
+        className="h-[6px] w-auto shrink-0 text-[#1434CB]"
         fill="currentColor"
         xmlns="http://www.w3.org/2000/svg"
       >
@@ -256,10 +35,12 @@ export function CardSchemesMark({ className }: { className?: string }) {
 
 /**
  * Official payment wordmarks as clean inline SVGs (geometry from
- * @tabler/payments-react, MIT). Monochrome parts use `currentColor` so they
- * follow the active theme (ink in Day, white in Night); fixed brand accents
- * (BLIK gradient dot, Google "G", Mastercard circles, P24 red) stay true to
- * brand hex. No plate/backdrop rectangle — sits directly on any surface.
+ * @tabler/payments-react, MIT). Monochrome parts use `currentColor` and
+ * inherit the plate ink (PaymentChip is white with zinc-900 ink in both
+ * themes), so marks must never switch to white/foreground in Night — Visa
+ * stays brand blue (#1434CB) always. Fixed brand accents (BLIK gradient
+ * dot, Google "G", Mastercard circles, P24 red) stay true to brand hex.
+ * No plate/backdrop rectangle — sits directly on any surface.
  */
 type MarkProps = { className?: string; style?: CSSProperties } & SVGProps<SVGSVGElement>
 
@@ -309,7 +90,7 @@ export function GooglePayMark({ className, style, ...props }: MarkProps) {
 
 export function VisaMark({ className, style, ...props }: MarkProps) {
   return (
-    <svg viewBox="20 18 63 24" className={cn("shrink-0 text-[#1434CB] dark:text-white", className)} style={style} fill="none" aria-hidden="true" {...props}>
+    <svg viewBox="20 18 63 24" className={cn("shrink-0 text-[#1434CB]", className)} style={style} fill="none" aria-hidden="true" {...props}>
       <path fill="currentColor" d="M48.44 20.43 44.2 39.55h-5.12l4.24-19.12zm21.54 12.35 2.7-7.17 1.55 7.17zm5.71 6.77h4.73l-4.13-19.12h-4.37a2.3 2.3 0 0 0-2.18 1.4l-7.68 17.72h5.38l1.06-2.86h6.57zm-13.36-6.24c.02-5.05-7.22-5.33-7.17-7.58.02-.69.69-1.42 2.17-1.6.73-.1 2.75-.17 5.04.85l.9-4.06a14 14 0 0 0-4.78-.84c-5.06 0-8.62 2.6-8.65 6.33-.03 2.75 2.54 4.29 4.48 5.2 2 .94 2.66 1.54 2.65 2.38-.01 1.29-1.59 1.85-3.06 1.87-2.57.04-4.06-.67-5.25-1.21l-.93 4.2c1.2.53 3.4 1 5.69 1.02 5.38 0 8.9-2.57 8.91-6.56m-21.2-12.88-8.29 19.12h-5.41l-4.08-15.28c-.25-.94-.46-1.29-1.22-1.69a22 22 0 0 0-5.06-1.63l.12-.57h8.71a2.35 2.35 0 0 1 2.36 1.95l2.16 11.1 5.32-13.05z" />
     </svg>
   )
@@ -337,57 +118,6 @@ export function Przelewy24Mark({ className, style, ...props }: MarkProps) {
   )
 }
 
-export function CardBadgeMark({ className }: { className?: string }) {
-  const uid = useId()
-  const backId = `${uid}-back`
-  const frontId = `${uid}-front`
-  const clipId = `${uid}-clip`
-  const blurId = `${uid}-blur`
-
-  return (
-    <svg
-      viewBox="0 0 48 48"
-      fill="none"
-      className={className ?? "size-[29px] shrink-0"}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={backId} x1="10" y1="8" x2="38" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="var(--brand-gift-start, #FB5B4C)" />
-          <stop offset="50%" stopColor="var(--brand-gift-mid, #EC4899)" />
-          <stop offset="100%" stopColor="var(--brand-gift-end, #7C3AED)" />
-        </linearGradient>
-        <linearGradient id={frontId} x1="6" y1="19" x2="40" y2="41" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
-          <stop offset="52%" stopColor="#E5ECFF" stopOpacity="0.72" />
-          <stop offset="100%" stopColor="#B6C8FA" stopOpacity="0.88" />
-        </linearGradient>
-        <clipPath id={clipId}>
-          <rect x="6" y="19" width="34" height="22" rx="6" />
-        </clipPath>
-        <filter id={blurId} x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="3.2" />
-        </filter>
-      </defs>
-
-      <g transform="rotate(-10 25 22)">
-        <rect x="10" y="9" width="32" height="21" rx="5.5" fill={`url(#${backId})`} />
-        <rect x="14" y="14" width="6.5" height="4.8" rx="1.4" fill="#FFFFFF" fillOpacity="0.88" />
-      </g>
-
-      <g clipPath={`url(#${clipId})`}>
-        <rect x="6" y="19" width="34" height="22" rx="6" fill={`url(#${frontId})`} />
-        <ellipse cx="22" cy="23" rx="13" ry="8" fill="var(--brand-gift-mid, #EC4899)" fillOpacity="0.45" filter={`url(#${blurId})`} />
-        <ellipse cx="32" cy="26" rx="10" ry="7" fill="var(--brand-gift-end, #7C3AED)" fillOpacity="0.34" filter={`url(#${blurId})`} />
-        <rect x="10.5" y="25" width="7" height="5" rx="1.5" fill="#FFFFFF" fillOpacity="0.9" />
-        <rect x="10.5" y="34" width="16" height="2.2" rx="1.1" fill="#94A3B8" fillOpacity="0.42" />
-      </g>
-      <rect x="6" y="19" width="34" height="22" rx="6" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="1" />
-      <line x1="9" y1="19.6" x2="37" y2="19.6" stroke="#FFFFFF" strokeOpacity="0.95" strokeWidth="1.3" strokeLinecap="round" />
-    </svg>
-  )
-}
-
 /**
  * Flat architectural bank mark sized for the 50×32 PaymentChip slot,
  * matching the monochrome fintech weight of Apple Pay, Google Pay, and Revolut.
@@ -403,7 +133,7 @@ export function BankTransferMark({
     <svg
       viewBox="0 0 24 24"
       fill="none"
-      className={cn("text-foreground", className ?? "size-[21px] shrink-0")}
+      className={cn("text-zinc-900", className ?? "size-[21px] shrink-0")}
       aria-hidden="true"
     >
       <path
@@ -433,57 +163,6 @@ export function BankTransferMark({
           <path d="M19.5 3.1L17.2 6h1.6l-.4 2.1L20.8 5.1h-1.6l.3-2Z" fill="var(--button-text-primary, #FFFFFF)" />
         </>
       ) : null}
-    </svg>
-  )
-}
-
-/**
- * Frosted Glass 3D wallet mark matching CardBadgeMark and Bonus3DMark,
- * sized for the 50×32 PaymentChip slot.
- */
-export function WalletBadgeMark({ className }: { className?: string }) {
-  const uid = useId()
-  const backId = `${uid}-back`
-  const glassId = `${uid}-glass`
-  const clipId = `${uid}-clip`
-  const blurId = `${uid}-blur`
-
-  return (
-    <svg
-      viewBox="0 0 48 48"
-      fill="none"
-      className={className ?? "size-[29px] shrink-0"}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={backId} x1="12" y1="7" x2="36" y2="24" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="var(--brand-gift-start, #FB5B4C)" />
-          <stop offset="52%" stopColor="var(--brand-gift-mid, #EC4899)" />
-          <stop offset="100%" stopColor="var(--brand-gift-end, #7C3AED)" />
-        </linearGradient>
-        <linearGradient id={glassId} x1="7" y1="18" x2="41" y2="42" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
-          <stop offset="52%" stopColor="#E5ECFF" stopOpacity="0.72" />
-          <stop offset="100%" stopColor="#B6C8FA" stopOpacity="0.88" />
-        </linearGradient>
-        <clipPath id={clipId}>
-          <rect x="7" y="18" width="34" height="23" rx="7" />
-        </clipPath>
-        <filter id={blurId} x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="3.2" />
-        </filter>
-      </defs>
-
-      <rect x="12" y="9" width="24" height="15" rx="4.5" fill={`url(#${backId})`} />
-
-      <g clipPath={`url(#${clipId})`}>
-        <rect x="7" y="18" width="34" height="23" rx="7" fill={`url(#${glassId})`} />
-        <ellipse cx="24" cy="22" rx="13" ry="8" fill="var(--brand-gift-mid, #EC4899)" fillOpacity="0.45" filter={`url(#${blurId})`} />
-        <rect x="27" y="25.5" width="14" height="8" rx="4" fill="#FFFFFF" fillOpacity="0.88" />
-        <circle cx="31.5" cy="29.5" r="2.2" fill="var(--primary, #006EFF)" />
-      </g>
-      <rect x="7" y="18" width="34" height="23" rx="7" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="1" />
-      <line x1="10" y1="18.6" x2="38" y2="18.6" stroke="#FFFFFF" strokeOpacity="0.95" strokeWidth="1.3" strokeLinecap="round" />
     </svg>
   )
 }
