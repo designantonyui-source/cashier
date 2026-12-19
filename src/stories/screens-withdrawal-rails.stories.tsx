@@ -95,7 +95,7 @@ export const WithdrawalPending: Story = {
     docs: {
       description: {
         story:
-          "Every withdrawal status screen carries the same footer pair — Cancel first, Contact support second. A pending payout cancels for real here; a sent one reports that it can no longer be stopped.",
+          "Every withdrawal status screen carries the same footer — Back to cashier first, then Cancel withdrawal, then Contact support. A pending payout cancels for real here; a sent one reports that it can no longer be stopped.",
       },
     },
   },

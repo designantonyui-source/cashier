@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ComponentProps } from "react"
+import { useEffect, useMemo, useRef, useState, type ComponentProps, type RefObject } from "react"
 import {
   ChevronDown,
   ChevronLeft,
@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import App, { DEFAULT_SAVED_CARDS, TEN_SAVED_CARDS, VERIFIED_SAVED_CARDS } from "@/App"
 import { ExpressCashierCopy, type ExpressCashierCopyProps } from "@/components/express-cashier-copy"
+import { AmountKeypad } from "@/components/cashier-ds/primitives"
 import { cn } from "@/lib/utils"
 import {
   bankDepositTransaction,
@@ -1069,7 +1070,214 @@ function readInitialParams(): {
   }
 }
 
+/**
+ * Embedded demo keypad guard:
+ * On touch devices inside `?embed=1`, suppresses the OS native keyboard on
+ * numeric/code fields (`inputMode="none"`) and docks the design system's own
+ * AmountKeypad instead so iOS/Android keyboards never cover the widget UI.
+ */
+function EmbeddedTouchKeypad({
+  containerRef,
+  isDark,
+}: {
+  containerRef: RefObject<HTMLDivElement | null>
+  isDark: boolean
+}) {
+  const [activeInput, setActiveInput] = useState<HTMLInputElement | null>(null)
+  const [allowDecimal, setAllowDecimal] = useState(false)
+  const blurTimerRef = useRef<number | null>(null)
+  const [isCoarse, setIsCoarse] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(pointer: coarse)").matches : false,
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia("(pointer: coarse)")
+    const onChange = (e: MediaQueryListEvent) => setIsCoarse(e.matches)
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
+  }, [])
+
+  useEffect(() => {
+    const root = containerRef.current
+    if (!root || !isCoarse) return
+
+    const classifyNumeric = (el: HTMLInputElement): "decimal" | "numeric" | null => {
+      const orig = (el.getAttribute("data-embed-orig-inputmode") ?? el.getAttribute("inputmode") ?? "").toLowerCase()
+      const type = (el.getAttribute("type") ?? "text").toLowerCase()
+      const ac = (el.getAttribute("autocomplete") ?? "").toLowerCase()
+      if (orig === "decimal") return "decimal"
+      if (
+        orig === "numeric" ||
+        orig === "tel" ||
+        type === "number" ||
+        type === "tel" ||
+        type === "password" ||
+        ac === "one-time-code" ||
+        ac === "cc-number" ||
+        ac === "cc-exp" ||
+        ac === "cc-csc"
+      ) {
+        return "numeric"
+      }
+      return null
+    }
+
+    const patchInput = (el: HTMLInputElement) => {
+      const kind = classifyNumeric(el)
+      if (!kind) return
+      if (!el.hasAttribute("data-embed-orig-inputmode")) {
+        el.setAttribute("data-embed-orig-inputmode", el.getAttribute("inputmode") ?? kind)
+      }
+      if (el.getAttribute("inputmode") !== "none") {
+        el.setAttribute("inputmode", "none")
+      }
+    }
+
+    const scanAll = () => {
+      root.querySelectorAll("input").forEach((node) => {
+        if (node instanceof HTMLInputElement) patchInput(node)
+      })
+    }
+
+    scanAll()
+    const observer = new MutationObserver(scanAll)
+    observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["inputmode"] })
+
+    const onFocusIn = (e: FocusEvent) => {
+      const target = e.target
+      if (!(target instanceof HTMLInputElement)) return
+      const kind = classifyNumeric(target)
+      if (!kind || target.disabled || target.readOnly) return
+      patchInput(target)
+      if (blurTimerRef.current !== null) {
+        window.clearTimeout(blurTimerRef.current)
+        blurTimerRef.current = null
+      }
+      setAllowDecimal(kind === "decimal")
+      setActiveInput(target)
+      window.setTimeout(() => {
+        target.scrollIntoView({ behavior: "smooth", block: "center" })
+      }, 90)
+    }
+
+    const onFocusOut = () => {
+      if (blurTimerRef.current !== null) window.clearTimeout(blurTimerRef.current)
+      blurTimerRef.current = window.setTimeout(() => {
+        setActiveInput(null)
+      }, 140)
+    }
+
+    root.addEventListener("focusin", onFocusIn)
+    root.addEventListener("focusout", onFocusOut)
+
+    return () => {
+      observer.disconnect()
+      root.removeEventListener("focusin", onFocusIn)
+      root.removeEventListener("focusout", onFocusOut)
+      if (blurTimerRef.current !== null) window.clearTimeout(blurTimerRef.current)
+    }
+  }, [containerRef, isCoarse])
+
+  const mutateValue = (transform: (val: string, start: number, end: number) => { value: string; caret: number }) => {
+    const input = activeInput
+    if (!input || !document.body.contains(input)) {
+      setActiveInput(null)
+      return
+    }
+    if (blurTimerRef.current !== null) {
+      window.clearTimeout(blurTimerRef.current)
+      blurTimerRef.current = null
+    }
+    const val = input.value
+    let start = val.length
+    let end = val.length
+    try {
+      if (typeof input.selectionStart === "number") start = input.selectionStart
+      if (typeof input.selectionEnd === "number") end = input.selectionEnd
+    } catch {
+      // password/number inputs may restrict selection access
+    }
+    const { value: nextRaw, caret } = transform(val, start, end)
+    const maxLen = input.maxLength
+    const next = maxLen > 0 ? nextRaw.slice(0, maxLen) : nextRaw
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set
+    setter?.call(input, next)
+    input.dispatchEvent(new Event("input", { bubbles: true }))
+    try {
+      const clamped = Math.min(caret, next.length)
+      input.setSelectionRange(clamped, clamped)
+    } catch {
+      // ignore if unsupported
+    }
+    input.focus({ preventScroll: true })
+  }
+
+  const dismiss = () => {
+    if (blurTimerRef.current !== null) window.clearTimeout(blurTimerRef.current)
+    activeInput?.blur()
+    setActiveInput(null)
+  }
+
+  if (!isCoarse || !activeInput) return null
+
+  return (
+    <div
+      className={cn(
+        "relative z-[100] w-full shrink-0 border-t px-3 pb-[max(env(safe-area-inset-bottom,0px),12px)] pt-1.5 shadow-[0_-8px_28px_rgba(0,0,0,0.08)]",
+        isDark ? "border-white/10 bg-[#121319] text-[#F5F5FA]" : "border-black/10 bg-[#F4F6F9] text-[#111218]",
+      )}
+      onMouseDown={(e) => e.preventDefault()}
+      onTouchStart={(e) => e.stopPropagation()}
+    >
+      <div className="mx-auto max-w-[440px]">
+        <div className="mb-1 flex items-center justify-between px-1">
+          <span className="type-caption-1 font-medium text-muted-foreground">
+            {allowDecimal ? "Enter amount" : "Enter digits"}
+          </span>
+          <button
+            type="button"
+            onClick={dismiss}
+            className={cn(
+              "rounded-full px-3 py-1 type-caption-1 font-semibold transition-opacity active:opacity-70",
+              isDark ? "bg-white/12 text-white" : "bg-black/8 text-[#111218]",
+            )}
+          >
+            Done
+          </button>
+        </div>
+        <AmountKeypad
+          compact
+          className="gap-0.5"
+          decimalLabel={allowDecimal ? "," : ""}
+          disabled={false}
+          onDigit={(d) =>
+            mutateValue((val, s, e) => ({
+              value: val.slice(0, s) + d + val.slice(e),
+              caret: s + 1,
+            }))
+          }
+          onDecimal={() => {
+            if (!allowDecimal) return
+            mutateValue((val, s, e) => {
+              const next = val.slice(0, s) + "," + val.slice(e)
+              return { value: next, caret: s + 1 }
+            })
+          }}
+          onBackspace={() =>
+            mutateValue((val, s, e) => {
+              if (s !== e) return { value: val.slice(0, s) + val.slice(e), caret: s }
+              if (s <= 0) return { value: val, caret: 0 }
+              return { value: val.slice(0, s - 1) + val.slice(e), caret: s - 1 }
+            })
+          }
+        />
+      </div>
+    </div>
+  )
+}
+
 export function ScenarioExplorer() {
+  const embedRootRef = useRef<HTMLDivElement | null>(null)
   const initial = useMemo(() => readInitialParams(), [])
   const [activeId, setActiveId] = useState<string>(initial.scenarioId)
   const [theme, setTheme] = useState<ExplorerTheme>(initial.theme)
@@ -1295,10 +1503,10 @@ export function ScenarioExplorer() {
 
     return (
       <div
+        ref={embedRootRef}
         className={cn(
-          "flex w-full flex-col items-center justify-center",
-          initial.chrome === "ios" ? "h-svh overflow-hidden" : "min-h-svh",
-          initial.showControls ? "gap-3 p-3 sm:p-4" : "p-0",
+          "flex w-full flex-col items-center",
+          initial.showControls ? "min-h-svh justify-center gap-3 p-3 sm:p-4" : "h-dvh overflow-hidden p-0",
           isDark ? "dark bg-[#09090D] text-[#F5F5FA]" : "bg-[#F4F7FA] text-[#111218]",
         )}
       >
@@ -1468,8 +1676,8 @@ export function ScenarioExplorer() {
             initial.showControls
               ? "rounded-sheet [&>main]:min-h-0 [&>main]:p-0 [&>main>section]:h-[760px] [&>main>section]:max-h-[calc(100svh-88px)] [&>main>section]:w-full [&>main>section]:max-w-none [&>main>section]:rounded-none [&>main>section]:border-0 [&>main>section]:ring-0"
               : initial.chrome === "ios"
-                ? "flex h-svh w-full flex-col bg-background text-foreground [&>main]:min-h-0 [&>main]:h-auto [&>main]:flex-1 [&>main]:bg-transparent [&>main]:p-0 [&>main>section]:h-full [&>main>section]:min-h-0 [&>main>section]:w-full [&>main>section]:max-w-none [&>main>section]:rounded-none [&>main>section]:border-0 [&>main>section]:bg-transparent [&>main>section]:!ring-0 [&>main>section]:!shadow-none"
-                : "w-full [&>main]:min-h-svh [&>main]:p-0 [&>main>section]:min-h-svh [&>main>section]:w-full [&>main>section]:max-w-none [&>main>section]:rounded-none [&>main>section]:border-0 [&>main>section]:ring-0",
+                ? "flex min-h-0 w-full flex-1 flex-col bg-background text-foreground [&>main]:min-h-0 [&>main]:h-auto [&>main]:flex-1 [&>main]:bg-transparent [&>main]:p-0 [&>main>section]:h-full [&>main>section]:min-h-0 [&>main>section]:w-full [&>main>section]:max-w-none [&>main>section]:rounded-none [&>main>section]:border-0 [&>main>section]:bg-transparent [&>main>section]:!ring-0 [&>main>section]:!shadow-none"
+                : "flex min-h-0 w-full flex-1 flex-col overflow-y-auto [&>main]:min-h-full [&>main]:flex-1 [&>main]:p-0 [&>main>section]:min-h-full [&>main>section]:w-full [&>main>section]:max-w-none [&>main>section]:rounded-none [&>main>section]:border-0 [&>main>section]:ring-0",
             initial.showControls &&
               (isDark
                 ? "ring-1 ring-hairline shadow-[0_24px_80px_rgba(0,0,0,0.45)]"
@@ -1493,6 +1701,7 @@ export function ScenarioExplorer() {
             />
           )}
         </div>
+        <EmbeddedTouchKeypad containerRef={embedRootRef} isDark={isDark} />
       </div>
     )
   }

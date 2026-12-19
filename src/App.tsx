@@ -2596,9 +2596,12 @@ export function ExtendableStatusBar({
           <div className="mx-4 h-px bg-foreground/[0.045] dark:bg-hairline" aria-hidden="true" />
           <div className="p-4">
             {timeline}
-            {mode === "home" && (((cancelable && onCancel && onCheckCancel) || Boolean(onContactSupport)) || (Boolean(onOpenFull) && direction !== "withdrawal")) ? (
+            {mode === "home" && (((onCancel && onCheckCancel) || Boolean(onContactSupport)) || (Boolean(onOpenFull) && direction !== "withdrawal")) ? (
               <div className="mt-4 grid gap-2">
-                {cancelable && direction !== "withdrawal" && onCancel && onCheckCancel ? (
+                {/* Every pending withdrawal carries Cancel (the sheet itself
+                    reports when a payout can no longer be stopped); deposits
+                    keep the cancelable gate. */}
+                {(direction === "withdrawal" || cancelable) && onCancel && onCheckCancel ? (
                   <CancelDepositAction
                     visible
                     variant="danger"
@@ -2617,7 +2620,7 @@ export function ExtendableStatusBar({
                   </ActionButton>
                 ) : null}
                 {onContactSupport ? (
-                  <SupportButton variant="secondary" size="md" onClick={onContactSupport} />
+                  <SupportButton variant="ghost" size="md" onClick={onContactSupport} />
                 ) : null}
               </div>
             ) : null}
@@ -3117,8 +3120,25 @@ export function PaymentStatusPanel({
   )
 }
 
+/** The docked amount keypad is a desktop affordance: fine pointers
+ *  (mouse/trackpad) get it; coarse pointers (touch — iOS/Android) skip it
+ *  and use the native keyboard from the amount input (`inputMode="decimal"`). */
+function useFinePointer() {
+  const [fine, setFine] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(pointer: fine)").matches : true,
+  )
+  useEffect(() => {
+    const query = window.matchMedia("(pointer: fine)")
+    const onChange = (event: MediaQueryListEvent) => setFine(event.matches)
+    query.addEventListener("change", onChange)
+    return () => query.removeEventListener("change", onChange)
+  }, [])
+  return fine
+}
+
 export default function App({ initialMethod = null, initialStatus = "idle", initialDelayed = false, initialChargeState, initialDeclineReason, initialTransactions, initialBalance, initialBlikCode = "", initialView = "deposit", initialHistoryState = "ready", initialDetailTransaction = null, initialMode = "deposit", initialSavedCards = DEFAULT_SAVED_CARDS, initialHistoryFilter, initialRedirecting = false, bonusOffer, initialBonusOptedIn = false, activeBonus, licenseMode, platform, kycStatus = "verified", initialKycStep, kycFailureReason, initialKycData, dailyDepositLimit, weeklyDepositLimit, monthlyDepositLimit, initialCardBlock = null, providerIssues, onBonusOptInChange, onBonusTerms, onReturnToGame, onContactSupport, onCancelDeposit, onCheckCancelDeposit, hideComplianceFooter = false }: { initialMethod?: string | null; initialStatus?: PaymentStatus; initialDelayed?: boolean; initialChargeState?: Transaction["chargeState"]; initialDeclineReason?: Transaction["declineReason"]; initialTransactions?: Transaction[]; initialBalance?: number; initialBlikCode?: string; initialView?: "deposit" | "transactions"; initialHistoryState?: "ready" | "loading" | "error"; initialDetailTransaction?: number | null; initialMode?: Mode; initialSavedCards?: SavedCard[]; initialHistoryFilter?: HistoryFilter; initialRedirecting?: boolean; bonusOffer?: BonusOffer | null; initialBonusOptedIn?: boolean; activeBonus?: ActiveBonus; licenseMode?: LicenseMode; platform?: "ios" | "android"; kycStatus?: KycStatus; initialKycStep?: KycStep; kycFailureReason?: KycFailureReason; initialKycData?: Partial<KycSubmission>; dailyDepositLimit?: number; weeklyDepositLimit?: number; monthlyDepositLimit?: number; initialCardBlock?: CardBlock | null; providerIssues?: Partial<Record<string, { detail: string; badge: string }>>; onBonusOptInChange?: (optedIn: boolean) => void; onBonusTerms?: () => void; onReturnToGame?: () => void; onContactSupport?: (context: SupportContext) => void; onCancelDeposit?: (transaction: Transaction) => Promise<boolean>; onCheckCancelDeposit?: (transaction: Transaction) => Promise<Transaction>; hideComplianceFooter?: boolean } = {}) {
   const effectivePlatform: "ios" | "android" = platform ?? (initialMethod === "googlepay" ? "android" : "ios")
+  const finePointer = useFinePointer()
   const effectiveLicenseMode: LicenseMode = licenseMode ?? (
     initialMethod === "paysafecard" ||
     initialMethod === "trustly" ||
@@ -4870,10 +4890,14 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                 />
               )}
               {statusScreen && mode === "withdrawal" && paymentStatus === "pending" && activeTxn ? (
-                /* Pending withdrawal status screens carry the same footer pair
-                   — Cancel first, Contact support second. The cancel sheet
-                   reports when a transfer can no longer be stopped. */
+                /* Pending withdrawal status screens lead with Back to cashier
+                   (primary exit to the hub), then Cancel, then Contact
+                   support (ghost). The cancel sheet reports when a transfer
+                   can no longer be stopped. */
                 <div className="grid gap-2">
+                  <ActionButton variant="primary" size="lg" onClick={resetSelection}>
+                    Back to cashier
+                  </ActionButton>
                   <CancelDepositAction
                     visible
                     variant="danger"
@@ -4886,7 +4910,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                   />
                   <SupportButton
                     label={copy.contactSupport}
-                    variant="secondary"
+                    variant="ghost"
                     onClick={() => triggerSupport({ kind: "fiat", transaction: activeTxn })}
                   />
                 </div>
@@ -5003,7 +5027,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                   </ActionButton>
                 )}
                 <SecureTransactionNote label="Encrypted & secure transaction" />
-                {repeatSheetMode === "editing" && (
+                {repeatSheetMode === "editing" && finePointer && (
                   <AmountKeypad
                     compact
                     onDigit={appendRepeatAmountDigit}
@@ -5060,6 +5084,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                       label="Deposit amount"
                       value={repeatForm.amount}
                       currency={openRepeatTransaction.currency}
+                      ungrouped
                       error={openRepeatOutOfRange || (repeatForm.attempted && !openRepeatAmountValid)}
                       flat
                       describedBy={openRepeatOutOfRange ? `repeat-amount-error-${openRepeatTransaction.id}` : `repeat-amount-hint-${openRepeatTransaction.id}`}

@@ -859,6 +859,7 @@ export function AmountKeypad({
             type="button"
             aria-label="Delete last digit"
             disabled={disabled}
+            onMouseDown={(event) => event.preventDefault()}
             onClick={onBackspace}
             className={cn("flex items-center justify-center rounded-control text-foreground transition-colors hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-2 disabled:pointer-events-none disabled:opacity-40", compact ? "h-11" : "h-14")}
           >
@@ -870,6 +871,7 @@ export function AmountKeypad({
             type="button"
             aria-label={key === "." ? "Decimal separator" : key}
             disabled={disabled}
+            onMouseDown={(event) => event.preventDefault()}
             onClick={() => (key === "." ? onDecimal() : onDigit(key))}
             className={cn("flex items-center justify-center rounded-control type-title-1 font-numeric font-bold tabular-nums text-foreground transition-colors hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-2 disabled:pointer-events-none disabled:opacity-40", compact ? "h-11" : "h-14")}
           >
@@ -889,6 +891,8 @@ export function CurrencyAmountField({
   locale = "pl-PL",
   error = false,
   flat = false,
+  /** Keep the raw typed text even when blurred (keypad-driven editing: grouping must not appear/disappear while digits are appended). */
+  ungrouped = false,
   describedBy,
   onChange,
   onFocus,
@@ -908,13 +912,14 @@ export function CurrencyAmountField({
   onFocus?: () => void
   onBlur?: () => void
   disabled?: boolean
+  ungrouped?: boolean
 }) {
   // Group thousands on blur, not while typing, so the caret stays stable and
   // the field matches the receipt and CTA formatting (`5 000`, not `5000`).
   const [focused, setFocused] = useState(false)
   const numericValue = Number(value)
   const typedDecimals = (value.split(".")[1] ?? "").length
-  const displayValue = focused || !value || !Number.isFinite(numericValue)
+  const displayValue = focused || ungrouped || !value || !Number.isFinite(numericValue)
     ? value
     : new Intl.NumberFormat(locale, {
         useGrouping: true,

@@ -88,7 +88,7 @@ export const InProgressBar: Story = {
     <StoryPage>
       <StorySection
         title="In-Progress Status Bar"
-        description="Collapsible ExtendableStatusBar used on Home Hub for active pending deposits and withdrawals."
+        description="Collapsible ExtendableStatusBar used on Home Hub for active pending deposits and withdrawals. Every pending withdrawal carries Cancel withdrawal (the sheet reports when a payout can no longer be stopped); deposits show it only while cancelable."
       >
         <div className="grid max-w-md gap-4">
           <ExtendableStatusBar
@@ -137,6 +137,21 @@ export const InProgressBar: Story = {
             onContactSupport={() => {}}
             onCheckCancel={async () => true}
             onCancel={async () => true}
+          />
+          <ExtendableStatusBar
+            title="Withdrawal · PKO BP"
+            subtitle="Today, 17:45"
+            amountText="−150 PLN"
+            statusLabel={<span className="type-caption-1 font-semibold text-warning-solid">Processing</span>}
+            ringTone="warning"
+            expanded
+            direction="withdrawal"
+            amountLabel="150 PLN"
+            destinationLabel="PKO BP"
+            timeline={<WithdrawalTimeline status="pending" flow="bank" destination="PKO BP" eta="1–2 business days" />}
+            onContactSupport={() => {}}
+            onCheckCancel={async () => false}
+            onCancel={async () => false}
           />
         </div>
       </StorySection>
