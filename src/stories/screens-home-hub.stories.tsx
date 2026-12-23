@@ -54,7 +54,7 @@ export const RecentDeposits: Story = {
     docs: {
       description: {
         story:
-          "Settled past deposits appear as expandable cards in a swipeable strip above the method list; the pending one is excluded from repeats. Tap a tile to open the quick deposit sheet: it starts collapsed (last sum + Edit), Edit expands the amount field and quick chips, and focusing the amount docks the keypad below the CTA (Figma Quick Deposit Sheet states).",
+          "Settled past deposits appear as expandable cards in a swipeable strip above the method list; the pending one is excluded from repeats. Tap a tile to open the quick deposit sheet: it shows the normal amount field with quick chips (Figma Quick Deposit Sheet states).",
       },
     },
   },

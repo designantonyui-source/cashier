@@ -75,9 +75,15 @@ export const ButtonVariants: Story = {
               <span className="type-caption-1 text-muted-foreground">{label}</span>
             </div>
           ))}
-          <ActionButton variant="secondary" leadingIcon={<Plus className="size-5" aria-hidden="true" />}>
-            Pay with a new card
-          </ActionButton>
+          <p className="type-footnote font-medium text-muted-foreground">
+            Stacked footer actions — secondary lg paired with ghost lg at equal height (never ghost sm)
+          </p>
+          <div className="grid gap-2">
+            <ActionButton variant="secondary" leadingIcon={<Plus className="size-5" aria-hidden="true" />}>
+              Pay with a new card
+            </ActionButton>
+            <ActionButton variant="ghost">Manage cards</ActionButton>
+          </div>
         </StorySpecimen>
         <StorySpecimen className="grid gap-3">
           <p className="type-footnote font-medium text-muted-foreground">SupportButton — Figma Button Variant=Support (leading help icon; lg/md/sm) + ghost sm for inline status actions</p>

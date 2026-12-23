@@ -466,7 +466,7 @@ const actionButtonVariants = cva(
         secondary:
           "bg-[var(--button-bg-secondary)] font-medium text-[var(--button-text-secondary)] hover:bg-[var(--button-bg-secondary-hover)] dark:ring-1 dark:ring-hairline",
         support:
-          "bg-white font-medium text-[var(--button-text-secondary)] ring-1 ring-hairline hover:bg-[var(--button-bg-secondary)] dark:bg-[var(--button-bg-secondary)] dark:hover:bg-[var(--button-bg-secondary-hover)] dark:ring-hairline",
+          "bg-[var(--button-bg-secondary)] font-medium text-[var(--button-text-secondary)] ring-1 ring-hairline hover:bg-[var(--button-bg-secondary-hover)]",
         ghost:
           "bg-surface-1/80 font-medium text-foreground ring-1 ring-hairline hover:bg-surface-2 dark:bg-surface-2/60 dark:hover:bg-surface-2",
         danger: "bg-danger-surface font-medium text-danger hover:bg-danger/20",
@@ -1451,7 +1451,7 @@ function SheetOptionVisual({ option }: { option: SheetPickerOption }) {
   }
   return (
     <PaymentChip>
-      <Landmark className="size-4 text-foreground" />
+      <Landmark className="size-4 text-zinc-900" />
     </PaymentChip>
   )
 }

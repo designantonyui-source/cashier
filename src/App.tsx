@@ -40,8 +40,6 @@ import { toBankPickerOptions, toIdBankPickerOptions } from "@/lib/bank-options"
 import { isValidIban } from "@/lib/iban"
 import {
   ActionButton,
-  AmountKeypad,
-  CashierComplianceFooter,
   CashierHeader,
   CashierSheet,
   CashierSurface,
@@ -1334,12 +1332,14 @@ export function SavedCardSection({
   card,
   cvc,
   attempted,
+  disabled = false,
   onCvcChange,
   onChangeCard,
 }: {
   card: SavedCard
   cvc: string
   attempted: boolean
+  disabled?: boolean
   onCvcChange: (value: string) => void
   onChangeCard: () => void
 }) {
@@ -1388,6 +1388,7 @@ export function SavedCardSection({
           inputMode="numeric"
           autoComplete="cc-csc"
           maxLength={3}
+          disabled={disabled}
           error={attempted && !cvcValid}
           aria-invalid={attempted && !cvcValid}
           aria-describedby={attempted && !cvcValid ? "saved-card-cvc-error" : undefined}
@@ -2141,6 +2142,7 @@ export function MethodDetails({
             card={activeSavedCard}
             cvc={savedCardCvc}
             attempted={cardAttempted}
+            disabled={Boolean(cardBlock)}
             onCvcChange={onSavedCardCvcChange}
             onChangeCard={onOpenSavedCards}
           />
@@ -3120,25 +3122,8 @@ export function PaymentStatusPanel({
   )
 }
 
-/** The docked amount keypad is a desktop affordance: fine pointers
- *  (mouse/trackpad) get it; coarse pointers (touch — iOS/Android) skip it
- *  and use the native keyboard from the amount input (`inputMode="decimal"`). */
-function useFinePointer() {
-  const [fine, setFine] = useState(() =>
-    typeof window !== "undefined" ? window.matchMedia("(pointer: fine)").matches : true,
-  )
-  useEffect(() => {
-    const query = window.matchMedia("(pointer: fine)")
-    const onChange = (event: MediaQueryListEvent) => setFine(event.matches)
-    query.addEventListener("change", onChange)
-    return () => query.removeEventListener("change", onChange)
-  }, [])
-  return fine
-}
-
-export default function App({ initialMethod = null, initialStatus = "idle", initialDelayed = false, initialChargeState, initialDeclineReason, initialTransactions, initialBalance, initialBlikCode = "", initialView = "deposit", initialHistoryState = "ready", initialDetailTransaction = null, initialMode = "deposit", initialSavedCards = DEFAULT_SAVED_CARDS, initialHistoryFilter, initialRedirecting = false, bonusOffer, initialBonusOptedIn = false, activeBonus, licenseMode, platform, kycStatus = "verified", initialKycStep, kycFailureReason, initialKycData, dailyDepositLimit, weeklyDepositLimit, monthlyDepositLimit, initialCardBlock = null, providerIssues, onBonusOptInChange, onBonusTerms, onReturnToGame, onContactSupport, onCancelDeposit, onCheckCancelDeposit, hideComplianceFooter = false }: { initialMethod?: string | null; initialStatus?: PaymentStatus; initialDelayed?: boolean; initialChargeState?: Transaction["chargeState"]; initialDeclineReason?: Transaction["declineReason"]; initialTransactions?: Transaction[]; initialBalance?: number; initialBlikCode?: string; initialView?: "deposit" | "transactions"; initialHistoryState?: "ready" | "loading" | "error"; initialDetailTransaction?: number | null; initialMode?: Mode; initialSavedCards?: SavedCard[]; initialHistoryFilter?: HistoryFilter; initialRedirecting?: boolean; bonusOffer?: BonusOffer | null; initialBonusOptedIn?: boolean; activeBonus?: ActiveBonus; licenseMode?: LicenseMode; platform?: "ios" | "android"; kycStatus?: KycStatus; initialKycStep?: KycStep; kycFailureReason?: KycFailureReason; initialKycData?: Partial<KycSubmission>; dailyDepositLimit?: number; weeklyDepositLimit?: number; monthlyDepositLimit?: number; initialCardBlock?: CardBlock | null; providerIssues?: Partial<Record<string, { detail: string; badge: string }>>; onBonusOptInChange?: (optedIn: boolean) => void; onBonusTerms?: () => void; onReturnToGame?: () => void; onContactSupport?: (context: SupportContext) => void; onCancelDeposit?: (transaction: Transaction) => Promise<boolean>; onCheckCancelDeposit?: (transaction: Transaction) => Promise<Transaction>; hideComplianceFooter?: boolean } = {}) {
+export default function App({ initialMethod = null, initialStatus = "idle", initialDelayed = false, initialChargeState, initialDeclineReason, initialTransactions, initialBalance, initialBlikCode = "", initialView = "deposit", initialHistoryState = "ready", initialDetailTransaction = null, initialMode = "deposit", initialSavedCards = DEFAULT_SAVED_CARDS, initialHistoryFilter, initialRedirecting = false, bonusOffer, initialBonusOptedIn = false, activeBonus, licenseMode, platform, kycStatus = "verified", initialKycStep, kycFailureReason, initialKycData, dailyDepositLimit, weeklyDepositLimit, monthlyDepositLimit, initialCardBlock = null, providerIssues, onBonusOptInChange, onBonusTerms, onReturnToGame, onContactSupport, onCancelDeposit, onCheckCancelDeposit }: { initialMethod?: string | null; initialStatus?: PaymentStatus; initialDelayed?: boolean; initialChargeState?: Transaction["chargeState"]; initialDeclineReason?: Transaction["declineReason"]; initialTransactions?: Transaction[]; initialBalance?: number; initialBlikCode?: string; initialView?: "deposit" | "transactions"; initialHistoryState?: "ready" | "loading" | "error"; initialDetailTransaction?: number | null; initialMode?: Mode; initialSavedCards?: SavedCard[]; initialHistoryFilter?: HistoryFilter; initialRedirecting?: boolean; bonusOffer?: BonusOffer | null; initialBonusOptedIn?: boolean; activeBonus?: ActiveBonus; licenseMode?: LicenseMode; platform?: "ios" | "android"; kycStatus?: KycStatus; initialKycStep?: KycStep; kycFailureReason?: KycFailureReason; initialKycData?: Partial<KycSubmission>; dailyDepositLimit?: number; weeklyDepositLimit?: number; monthlyDepositLimit?: number; initialCardBlock?: CardBlock | null; providerIssues?: Partial<Record<string, { detail: string; badge: string }>>; onBonusOptInChange?: (optedIn: boolean) => void; onBonusTerms?: () => void; onReturnToGame?: () => void; onContactSupport?: (context: SupportContext) => void; onCancelDeposit?: (transaction: Transaction) => Promise<boolean>; onCheckCancelDeposit?: (transaction: Transaction) => Promise<Transaction> } = {}) {
   const effectivePlatform: "ios" | "android" = platform ?? (initialMethod === "googlepay" ? "android" : "ios")
-  const finePointer = useFinePointer()
   const effectiveLicenseMode: LicenseMode = licenseMode ?? (
     initialMethod === "paysafecard" ||
     initialMethod === "trustly" ||
@@ -3157,7 +3142,6 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
   const [kycFlowOpen, setKycFlowOpen] = useState(Boolean(initialKycStep))
   const [responsiblePlayOpen, setResponsiblePlayOpen] = useState(false)
   const [cardBlock, setCardBlock] = useState<CardBlock | null>(initialCardBlock)
-  const [playerProtectionOpen, setPlayerProtectionOpen] = useState(false)
   const [kycSubmission, setKycSubmission] = useState<KycSubmission | null>(() =>
     initialKycData
       ? { fullName: "", pesel: "", docType: "id-card", bankName: "", iban: "", ...initialKycData }
@@ -3302,12 +3286,9 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
   const [cardDetails, setCardDetails] = useState<CardDetails>(emptyCard)
   const [cardAttempted, setCardAttempted] = useState(false)
   const [saveCard, setSaveCard] = useState(false)
-  // Repeat deposit: opens a compact CashierSheet with the preset amount
-  // summary, collapsible amount editor, and fresh secret confirmation field.
+  // Repeat deposit: opens a compact CashierSheet with the normal amount
+  // editor and fresh secret confirmation field.
   const [repeatForm, setRepeatForm] = useState<{ id: number; cvc: string; code: string; bank: string; amount: string; attempted: boolean } | null>(null)
-  // Repeat sheet amount states (Figma `Quick Deposit Sheet` set): collapsed
-  // last-sum summary, expanded with quick chips, editing with the keypad docked.
-  const [repeatSheetMode, setRepeatSheetMode] = useState<"collapsed" | "expanded" | "editing">("collapsed")
   const successfulDeposits = transactions.filter(
     (transaction) => transaction.direction !== "withdrawal" && transaction.status === "success",
   )
@@ -3393,10 +3374,10 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
   const nextMonday = new Date(weekStart)
   nextMonday.setDate(weekStart.getDate() + 7)
   const weeklyReset = formatResetIn(nextMonday)
-  const weeklyLimitResetLabel = `Resets in ${weeklyReset.days}d ${weeklyReset.hours}h on Monday`
+  const weeklyLimitResetLabel = `Next reset: Monday · ${weeklyReset.days}d ${weeklyReset.hours}h`
   const nextMonthStart = new Date(limitNow.getFullYear(), limitNow.getMonth() + 1, 1)
   const monthlyReset = formatResetIn(nextMonthStart)
-  const monthlyLimitResetLabel = `Resets in ${monthlyReset.days}d on the 1st`
+  const monthlyLimitResetLabel = `Next reset: the 1st · ${monthlyReset.days}d`
   const openRepeatTransaction = recentDeposits.find((transaction) => transaction.id === repeatForm?.id)
   const openRepeatMethod = openRepeatTransaction ? methods.fiat.find((candidate) => candidate.name === openRepeatTransaction.method && (candidate.regions?.includes(region) ?? true)) : undefined
   const isPlTempAccount = effectiveLicenseMode === "pl-licensed" && kycState !== "verified"
@@ -3899,25 +3880,12 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
 
   const toggleRepeat = (transaction: Transaction) => {
     setUseBlikCodeOnce(false)
-    setRepeatSheetMode("collapsed")
     setRepeatForm((current) =>
       current?.id === transaction.id
         ? null
         : { id: transaction.id, cvc: "", code: "", bank: "", amount: String(transaction.amount), attempted: false },
     )
   }
-
-  // Amount keypad (Editing state): edits the same raw amount string the
-  // field edits, so limits/validation downstream stay identical.
-  const appendRepeatAmountDigit = (digit: string) =>
-    setRepeatForm((current) => (current ? { ...current, amount: current.amount === "0" || current.amount === "" ? digit : current.amount + digit } : current))
-  const appendRepeatAmountDecimal = () =>
-    setRepeatForm((current) => {
-      if (!current || /[.,]/.test(current.amount)) return current
-      return { ...current, amount: (current.amount === "" ? "0" : current.amount) + (CASHIER_LOCALE === "pl-PL" ? "," : ".") }
-    })
-  const backspaceRepeatAmount = () =>
-    setRepeatForm((current) => (current ? { ...current, amount: current.amount.slice(0, -1) } : current))
 
   // Repeat deposit, committed from the expanded card: the past method
   // is reused with a user-editable amount (so 75 can become 500),
@@ -4244,7 +4212,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
   }
 
   const isHomeHub = view === "deposit" && !embeddedWithdrawal && !activeKycFlow && !selectedMethod && paymentStatus === "idle"
-  const showComplianceFooter = !hideComplianceFooter && (isHomeHub || view === "transactions" || bankRedirectPhase === "active")
+  const isKycGate = mode === "withdrawal" && effectiveLicenseMode === "pl-licensed" && kycState !== "verified" && !activeKycFlow
   const heroSection = isHomeHub ? (
     <div aria-label="Cashier sections" className="flex flex-col items-center gap-3">
       <div
@@ -4564,7 +4532,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                 {mode === "withdrawal" ? (
                   effectiveLicenseMode === "pl-licensed" && kycState !== "verified" ? (
                     activeKycFlow ? null : (
-                      <div className="my-auto grid w-full gap-4 pb-5">
+                      <div className="flex flex-1 flex-col">
                         <EmptyState
                           icon={
                             kycState === "pending" ? (
@@ -4572,7 +4540,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                             ) : kycState === "rejected" ? (
                               <CircleAlert className="size-14 text-danger" aria-hidden="true" />
                             ) : (
-                              <IdCard className="size-14 text-foreground" aria-hidden="true" />
+                              <IdCard className="size-14 text-primary" aria-hidden="true" />
                             )
                           }
                           tone={kycState === "pending" ? "pending" : kycState === "rejected" ? "error" : "empty"}
@@ -4588,16 +4556,8 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                               ? "We're checking your ID, PESEL, and Polish bank account. Withdrawals unlock automatically as soon as you're approved."
                               : kycState === "rejected"
                                 ? "We couldn't match one of your details. Update it to unlock withdrawals."
-                                : "Polish regulations require a verified photo ID, PESEL, and your own Polish bank account (PL IBAN) before your first payout."
+                                : "Polish regulations require a verified photo ID, PESEL, and your own Polish bank account (PL IBAN) before your first withdrawal."
                           }
-                          action={
-                            kycState === "pending"
-                              ? "Check status"
-                              : kycState === "rejected"
-                                ? "Fix verification"
-                                : "Verify identity"
-                          }
-                          onAction={() => setKycFlowOpen(true)}
                         />
                       </div>
                     )
@@ -4835,13 +4795,6 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
           )}
         </div>
 
-        {showComplianceFooter && (
-          <CashierComplianceFooter
-            plLicensed={effectiveLicenseMode === "pl-licensed"}
-            onResponsiblePlay={() => setResponsiblePlayOpen(true)}
-          />
-        )}
-
         {view === "deposit" &&
           !emptyWithdrawal &&
           !embeddedWithdrawal &&
@@ -4849,7 +4802,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
           (paymentStatus === "idle" ||
             resolveAction !== null ||
             (statusScreen && Boolean(activeTxn) && paymentStatus === "pending")) &&
-          (selected !== null || paymentStatus !== "idle") && (
+          (selected !== null || paymentStatus !== "idle" || isKycGate) && (
           <div className={cn("relative z-10 shrink-0 border-t border-hairline bg-background/85 px-4 pt-3 backdrop-blur-xl", paymentStatus === "idle" && selectedMethod ? "pb-5" : "pb-6")}>
             <div className={cn("mx-auto grid w-full max-w-[440px]", paymentStatus === "idle" && mode === "deposit" ? "gap-0" : "gap-2.5")}>
               {paymentStatus === "idle" && mode === "deposit" && selectedMethod && amountValid && !(selectedMethod.id === "card" && cardBlock) && (
@@ -4863,7 +4816,15 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                   />
                 </div>
               )}
-              {paymentStatus !== "idle" && resolveAction?.support ? (
+              {isKycGate ? (
+                <ActionButton variant="primary" onClick={() => setKycFlowOpen(true)}>
+                  {kycState === "pending"
+                    ? "Check status"
+                    : kycState === "rejected"
+                      ? "Fix verification"
+                      : "Verify identity"}
+                </ActionButton>
+              ) : paymentStatus !== "idle" && resolveAction?.support ? (
                 <SupportButton variant="primary" label={resolveAction.label} onClick={resolveAction.run} />
               ) : paymentStatus === "idle" && mode === "deposit" && (selectedMethod?.id === "applepay" || selectedMethod?.id === "googlepay") ? (
                 <ExpressPayButton
@@ -5027,57 +4988,14 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                   </ActionButton>
                 )}
                 <SecureTransactionNote label="Encrypted & secure transaction" />
-                {repeatSheetMode === "editing" && finePointer && (
-                  <AmountKeypad
-                    compact
-                    onDigit={appendRepeatAmountDigit}
-                    onDecimal={appendRepeatAmountDecimal}
-                    onBackspace={backspaceRepeatAmount}
-                    decimalLabel={CASHIER_LOCALE === "pl-PL" ? "," : "."}
-                  />
-                )}
               </div>
             ) : undefined
           }
         >
           {openRepeatTransaction && openRepeatMethod && repeatForm ? (
             <div className="overflow-hidden rounded-card bg-surface-2">
-              {/* Zone 1: Amount — collapsed last-sum summary (Figma State=Collapsed);
-                  Edit expands to the editable field + quick chips (Expanded),
-                  and focusing the amount docks the keypad (Editing). */}
-              {repeatSheetMode === "collapsed" ? (
-                // Figma QD Collapsed: regular Money input + plain "Edit" text
-                // (no summary stack, no Ghost button); focusing enters Editing.
-                <div
-                  className="flex items-center gap-3 p-4"
-                  onFocusCapture={() => {
-                    setRepeatSheetMode("editing")
-                    window.requestAnimationFrame(() => document.getElementById(`repeat-amount-${openRepeatTransaction.id}`)?.focus())
-                  }}
-                >
-                  <div className="min-w-0 flex-1">
-                    <CurrencyAmountField
-                      id={`repeat-amount-${openRepeatTransaction.id}`}
-                      label="Deposit amount"
-                      value={repeatForm.amount}
-                      currency={openRepeatTransaction.currency}
-                      flat
-                      onChange={(nextAmount) => setRepeatForm({ ...repeatForm, amount: nextAmount })}
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRepeatSheetMode("editing")
-                      window.requestAnimationFrame(() => document.getElementById(`repeat-amount-${openRepeatTransaction.id}`)?.focus())
-                    }}
-                    className="shrink-0 rounded type-footnote font-semibold text-primary-text transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    Edit
-                  </button>
-                </div>
-              ) : (
-              <div className="grid gap-2.5 p-4" onFocusCapture={() => setRepeatSheetMode("editing")}>
+              {/* Zone 1: Amount — normal editable field + quick chips. */}
+              <div className="grid gap-2.5 p-4">
                 <div className="grid">
                     <CurrencyAmountField
                       id={`repeat-amount-${openRepeatTransaction.id}`}
@@ -5141,13 +5059,12 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                   />
                 )}
               </div>
-              )}
 
               {/* Zone 2: Method confirmation */}
               {openRepeatMethod.flow === "blik" ||
               openRepeatMethod.flow === "card" ||
               openRepeatMethod.flow === "bank" ? (
-                <div className="grid gap-3 px-4 pb-4 pt-2" onFocusCapture={() => setRepeatSheetMode("expanded")}>
+                <div className="grid gap-3 px-4 pb-4 pt-2">
               {openRepeatMethod.flow === "blik" && (
                 blikOneClickReady ? (
                   <BlikOneClickActiveCard
@@ -5308,9 +5225,9 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
         <CashierSheet
           open={responsiblePlayOpen}
           title="Responsible play"
-          description="Gambling involves risk and is strictly for players aged 18 and over. Only deposit with payment methods registered in your own name."
+          description="Gambling involves risk. You must be 18 or over to play. Only use payment methods registered in your own name."
           onClose={() => setResponsiblePlayOpen(false)}
-          footer={<ActionButton onClick={() => setResponsiblePlayOpen(false)}>Got it</ActionButton>}
+          footer={<ActionButton onClick={() => setResponsiblePlayOpen(false)}>Back to cashier</ActionButton>}
         >
           <div className="grid gap-4">
             {dailyDepositLimit !== undefined || weeklyDepositLimit !== undefined || monthlyDepositLimit !== undefined ? (
@@ -5318,7 +5235,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                 <ResponsiblePlayLimitList
                   items={[
                     ...(dailyDepositLimit !== undefined && remainingDailyLimit !== undefined
-                      ? [{ label: "Daily deposit limit", resetNote: `Resets in ${dailyLimitResetLabel} at midnight`, remaining: formatMoney(remainingDailyLimit, currency, CASHIER_LOCALE), limit: formatMoney(dailyDepositLimit, currency, CASHIER_LOCALE), empty: remainingDailyLimit === 0 }]
+                      ? [{ label: "Daily deposit limit", resetNote: `Next reset: midnight · ${dailyLimitResetLabel}`, remaining: formatMoney(remainingDailyLimit, currency, CASHIER_LOCALE), limit: formatMoney(dailyDepositLimit, currency, CASHIER_LOCALE), empty: remainingDailyLimit === 0 }]
                       : []),
                     ...(weeklyDepositLimit !== undefined && remainingWeeklyLimit !== undefined
                       ? [{ label: "Weekly deposit limit", resetNote: weeklyLimitResetLabel, remaining: formatMoney(remainingWeeklyLimit, currency, CASHIER_LOCALE), limit: formatMoney(weeklyDepositLimit, currency, CASHIER_LOCALE), empty: remainingWeeklyLimit === 0 }]
@@ -5330,11 +5247,11 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                 />
                 <SummaryList>
                   <SummaryRow
-                    label="Account status"
+                    label="Identity verification"
                     value={kycState === "verified" ? "Verified" : `Unverified · operator cap ${formatMoney(5000, currency, CASHIER_LOCALE)}`}
                   />
                   <SummaryRow
-                    label="License"
+                    label="Licensed by"
                     value={effectiveLicenseMode === "pl-licensed" ? "Polish Ministry of Finance (MF)" : "Licensed & regulated"}
                   />
                 </SummaryList>
@@ -5342,7 +5259,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
             ) : (
               <SummaryList>
                 <SummaryRow
-                  label="Account status"
+                  label="Identity verification"
                   value={kycState === "verified" ? "Verified" : `Unverified · operator cap ${formatMoney(5000, currency, CASHIER_LOCALE)}`}
                 />
                 <SummaryRow
@@ -5350,53 +5267,12 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                   value="Not set"
                 />
                 <SummaryRow
-                  label="License"
+                  label="Licensed by"
                   value={effectiveLicenseMode === "pl-licensed" ? "Polish Ministry of Finance (MF)" : "Licensed & regulated"}
                 />
               </SummaryList>
             )}
-            <ActionButton
-              variant="secondary"
-              fullWidth
-              onClick={() => {
-                setResponsiblePlayOpen(false)
-                setPlayerProtectionOpen(true)
-              }}
-            >
-              Set limits or self-exclude
-            </ActionButton>
-          </div>
-        </CashierSheet>
-
-        <CashierSheet
-          open={playerProtectionOpen}
-          title="Player protection"
-          description="Set your own safeguards at any time. Lowering a limit, taking a time-out, or self-excluding takes effect immediately; raising a limit takes effect after a cooling-off period."
-          onClose={() => setPlayerProtectionOpen(false)}
-          footer={<ActionButton onClick={() => setPlayerProtectionOpen(false)}>Done</ActionButton>}
-        >
-          <div className="grid gap-4">
-            <SummaryList>
-              <SummaryRow
-                label="Daily deposit limit"
-                value={dailyDepositLimit ? formatMoney(dailyDepositLimit, currency, CASHIER_LOCALE) : "Not set"}
-              />
-              <SummaryRow
-                label="Time-out"
-                value="Pause your account for a chosen period"
-              />
-              <SummaryRow
-                label="Self-exclusion"
-                value="Exclude from play for a set period or permanently"
-              />
-              <SummaryRow
-                label="Reality check"
-                value="Optional session-time reminders while you play"
-              />
-            </SummaryList>
-            <InlineNotice tone="neutral" title="Need support?">
-              Free, confidential help for gambling problems is available. Contact our support team and they will connect you with a national helpline.
-            </InlineNotice>
+            <InlineNotice tone="neutral" title="To change a limit or self-exclude, go to Account settings → Player protection." />
           </div>
         </CashierSheet>
 
@@ -5486,7 +5362,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
           }}
           footer={
             !editingSavedCards ? (
-              <div className="grid gap-1.5">
+              <div className="grid gap-2">
                 <ActionButton
                   variant="secondary"
                   onClick={() => {
@@ -5501,7 +5377,6 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                 {savedCards.length > 0 ? (
                   <ActionButton
                     variant="ghost"
-                    size="sm"
                     onClick={() => {
                       setEditingSavedCards(true)
                       setPendingRemoveCardId(null)
