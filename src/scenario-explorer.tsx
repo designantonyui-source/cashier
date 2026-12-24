@@ -189,6 +189,8 @@ const SCENARIOS: ScenarioItem[] = [
     label: "Home Hub — All elements",
     description: "Returning player home: collapsed pending withdrawals bar, 100% reload bonus (up to 100 PLN), quick deposit strip, daily limit, and methods.",
     props: {
+      // Opening balance so 150 + 250 + 500 + 300 − 200 − 150 = 850 PLN, matching the embedded hero trio.
+      initialBalance: 150,
       bonusOffer: returningReloadOffer,
       initialBonusOptedIn: true,
       dailyDepositLimit: 1000,
@@ -616,6 +618,8 @@ const SCENARIOS: ScenarioItem[] = [
     label: "Both pending cards",
     description: "Withdraw Home showing both cancelable and non-cancelable pending withdrawals together.",
     props: {
+      // Opening balance so 450 + 800 − 250 − 150 = 850 PLN, matching the embedded hero trio.
+      initialBalance: 450,
       initialMode: "withdrawal",
       initialTransactions: [
         { ...bankDepositTransaction, amount: 800 },
