@@ -1,92 +1,109 @@
-# Multi-Rail Cashier — Interactive Payments & Design System
+# Cashier — Multi-Rail Payments & Design System
 
-An end-to-end payments cashier built with **React 19, TypeScript, Tailwind CSS v4, Base UI / shadcn, and Storybook**. Designed and engineered to explore the full complexity of Polish regulated fiat payments (MF-licensed PLN)—covering **46 interactive scenarios** across Deposit, Deposit Outcomes, Closed-Loop Withdrawals, PL IBAN KYC Verification, and Transaction History.
+An end-to-end payments cashier for the Polish regulated market (MF-licensed, PLN), designed and engineered as real React code — not static mockups. It covers the full lifecycle of a cashier surface: **deposits across local rails, payment outcomes and recovery, closed-loop withdrawals, PL IBAN KYC verification, and transaction history** — 67 interactive scenarios in total, every one addressable by URL.
 
-> **Note:** Payment states, balances, fees, and limits are simulated locally for interactive inspection. In production, availability, quotes, limits, and payment credentials must be supplied by the payment service provider (PSP).
+The interface is built on a scoped, tokenized design system (`.cashier-ds` / `.cashier-paper`) with a white-label brand layer: the same components render three partner skins — NovaBet, VoltPlay, and ArenaBet — in dark and light modes, with zero component forks.
 
----
+- **Live explorer:** https://casier-withdrawal-v3.vercel.app
+- **Storybook:** https://casier-withdrawal-v3.vercel.app/storybook — 149 stories across 26 files, with accessibility checks
+
+> **Integration note:** Balances, fees, limits, and payment states are simulated locally so every edge case can be inspected interactively. In production, method availability, quotes, limits, and payment credentials must be supplied by the payment service provider (PSP); all such data is isolated in typed fixtures so surfaces can be wired to live PSP responses without UI rewrites.
 
 ## Highlights
 
-- **46 Interactive Scenarios (URL-Shareable Explorer):** Deep-link directly to any state, theme, viewport width (`375px`, `560px`), or mobile OS (`iOS` / `Android`) via query parameters (`?scenario=deposit-blik&theme=dark&width=560&os=ios`).
-- **Portfolio Embed Mode:** Append `?embed=1` (with optional `&switcher=1` for featured flow tabs or `&controls=0` for frameless capture) to embed the live widget cleanly inside a case study or documentation page.
-- **Localized Polish Regulated Fiat Rails:** BLIK 6-digit & 1-Click flow, Przelewy24, Apple Pay (iOS), Google Pay (Android), Visa/Mastercard, Express Elixir & Standard Elixir bank payouts, plus PL IBAN KYC verification.
-- **Closed-Loop AML & Compliance Flows:** Withdrawal eligibility gated by KYC verification and own-name saved destinations in PL mode (and by region plus prior deposit history in international mode), pending withdrawal bars (cancelable vs. locked), active bonus/wagering transparency, deposit limits, a responsible-play sheet with player-protection tools (deposit limits, time-out, self-exclusion, session reminders), 18+ / PCI-DSS trust cues, and a multi-step KYC verification flow.
-- **White-Label Multi-Brand Token Layer (`data-brand`):** Switch live between 3 white-label brands (**NovaBet**, **VoltPlay**, **ArenaBet**) × Dark & Light modes (**6 complete skins**)—adapting color palettes, AA contrast-safe button ink, typography (Geist Variable, Space Grotesk, Chakra Petch, Barlow, Barlow Condensed, IBM Plex Mono), and corner-radius geometry with zero component forks.
-- **Scoped Design System (`.cashier-ds`):** Reusable primitives (`CashierSurface`, `CashierHeader`, `OptionCard`, `MethodRow`, `AmountDisplay`, `SummaryList`, `StatusToast`, `ActionButton`), Dark & Light modes, and full Storybook documentation with `@storybook/addon-a11y`.
+- **67 URL-shareable scenarios.** Every state — happy path and edge case alike — deep-links via query parameters (`?scenario=deposit-blik&theme=dark&width=560&os=ios`), so PMs, QA, and engineers review the exact screen from a single link. Viewer state (scenario, theme, viewport width, mobile OS) syncs to the URL and survives sharing.
+- **Polish local rails, first-class.** BLIK (6-digit code and 1-Click), Przelewy24, Apple Pay on iOS, Google Pay on Android, Visa/Mastercard — with region-aware ordering, currency, and amounts (PL/PLN first in the Polish configuration).
+- **Closed-loop AML & compliance flows.** Withdrawal eligibility is gated by KYC verification and own-name saved destinations in PL mode (region and prior deposit history in international mode). Pending withdrawals distinguish cancelable from locked states, bonus and wagering terms stay visible before payment, and a responsible-play sheet covers deposit limits, time-out, self-exclusion, and session reminders alongside 18+ / PCI-DSS trust cues.
+- **Failure states as designed product.** Declines, expired BLIK codes, daily-limit hits, 3DS redirects, and provider-health blocks each get a dedicated outcome screen with a clear next step — conversion is saved in the edge cases.
+- **White-label token architecture.** Three brands × dark/light = six complete skins driven by one `data-brand` custom-property layer (`src/styles/cashier-brands.css`) — palette, AA-safe button ink, typography, and corner-radius geometry change; components don't.
+- **Embeddable widget.** `?embed=1` produces a clean, frameless widget for case studies and documentation, with optional featured-flow tabs (`&switcher=1`) or fully chrome-less capture (`&controls=0`).
 
----
+## White-Label Brands
+
+| Brand | Character | Typography (body / display) | Radii (sheet / card / control) |
+| :--- | :--- | :--- | :--- |
+| **NovaBet** (default) | Modern sportsbook, blue accent | Geist Variable / Geist Variable | 24px / 16px / 16px, pill actions |
+| **VoltPlay** | Esports, acid lime with AA dark button ink | Space Grotesk / Chakra Petch | 28px / 20px / 20px, pill actions |
+| **ArenaBet** | High-contrast stadium sportsbook, orange on obsidian | Barlow / Barlow Condensed | 2px throughout, sharp geometry |
+
+Brand switching is available in the explorer, via `?brand=`, and in Storybook's toolbar — including a side-by-side specimen of all three skins in both themes (*Design System / White-Label Brands*).
+
+## Design System
+
+The cashier renders inside a scoped root (`.cashier-ds` for dark, `.cashier-paper` for light) so it can be dropped into any host application without leaking styles. Principles:
+
+- **Semantic tokens, two layers.** Physical primitives (colour ramps, spacing, radius, type sizes) alias into semantic roles (`surface-1/2/3`, `text-primary/secondary/tertiary`, `radius-card`, …). Components consume roles only — re-skinning a brand never touches component code.
+- **One numeric family.** Every digit string (balances, amounts, codes, IBAN, timers) renders in the brand's body face with `tabular-nums`; display faces are reserved for non-numeric headings.
+- **Money is white.** Positive balances are never coloured green; semantic colour communicates state and direction only.
+- **One filled action per surface**, reserved for the next committed step; the amount is the screen's visual hero.
+- **Asset governance.** Interface icons use `lucide-react` at a consistent stroke weight; payment brand marks use verified official artwork (`@tabler/payments-react` and `public/payment-logos/`, see [ATTRIBUTION.md](public/payment-logos/ATTRIBUTION.md)) — never generic substitutes.
+- **Accessibility built in.** WCAG AA contrast targets for all brand/mode combinations (including AA-safe ink on bright brand buttons), `@storybook/addon-a11y` checks across the component catalog, and full keyboard/ARIA semantics on controls.
+
+The full specification lives in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md); method-specific behaviour is documented in [BLIK-FLOW.md](BLIK-FLOW.md) and [CARD-FLOW.md](CARD-FLOW.md).
+
+## Tech Stack
+
+| Layer | Choice |
+| :--- | :--- |
+| Application | React 19, TypeScript, Vite 8 |
+| Styling | Tailwind CSS v4, CSS custom-property tokens, Base UI / shadcn primitives |
+| Documentation | Storybook 10 (`@storybook/addon-a11y`, `@storybook/addon-docs`) |
+| Icons & payment marks | `lucide-react`, `@tabler/payments-react` |
+| Deployment | Vercel (app + Storybook from one build) |
+
+## Quick Start
+
+```bash
+pnpm install
+pnpm dev        # http://localhost:5173
+pnpm storybook  # http://localhost:6006
+```
+
+### Verification & production build
+
+```bash
+pnpm typecheck       # tsc --noEmit
+pnpm build           # tsc -b && vite build → dist/
+pnpm build-storybook # → storybook-static/
+```
+
+On Vercel the build is `npm run build && npm run build-storybook -- -o dist/storybook` with output directory `dist`, so the Storybook lives at `/storybook` next to the app (`vercel.json`).
+
+## URL Parameters
+
+| Parameter | Values | Purpose |
+| :--- | :--- | :--- |
+| `scenario` | Any of the 67 scenario IDs (e.g. `home-all-elements`, `deposit-blik`, `blik-failed-funds`, `withdrawal-in-progress-both`, `kyc-checklist`) | Loads a specific state |
+| `brand` | `novabet` \| `voltplay` \| `arenabet` | White-label skin (palette, button ink, typography, radii) |
+| `theme` | `dark` \| `light` | Dark (`.cashier-ds`) or light (`.cashier-paper`) |
+| `os` | `ios` \| `android` | Native wallet availability (Apple Pay vs. Google Pay) |
+| `width` | `375` \| `560` | Preview container: mobile (`375px`) or modal (`560px`) |
+| `embed` | `1` | Hides explorer chrome for portfolio/documentation embeds |
+| `switcher` | `1` | Shows compact Featured scenario tabs inside embed mode |
+| `controls` | `0` | Hides all chrome (frameless widget / screenshot capture) |
+
+> **Embedding tip:** give the `<iframe>` `allow="clipboard-read; clipboard-write"` — otherwise the widget's *Paste BLIK code* and *Copy reference* actions are blocked by the browser's Permissions Policy and silently fail inside the embed.
 
 ## Architecture & Key Files
 
 | Area | Path | Description |
 | :--- | :--- | :--- |
-| **Scenario Explorer** | [`src/scenario-explorer.tsx`](src/scenario-explorer.tsx) | 46-state interactive workbench, Featured quick-start, URL sync, and `?embed=1` mode |
-| **Cashier Application** | [`src/App.tsx`](src/App.tsx) | Deposit, Withdrawal, KYC, and History orchestration |
-| **Design System Primitives** | [`src/components/cashier-ds/`](src/components/cashier-ds/) | Scoped UI primitives, money formatting, QR rendering, payment icons, KYC & cash withdrawal flows |
-| **Design System Spec** | [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md) | Tokens, principles, copy rules, accessibility guidelines, and reference flow mapping |
-| **Flow Specs** | [`BLIK-FLOW.md`](BLIK-FLOW.md), [`CARD-FLOW.md`](CARD-FLOW.md) | Method-specific UX and edge-case behavior |
-| **Storybook Stories** | [`src/stories/`](src/stories/) | Component, control, payment, design-system, and screen stories with a11y checks |
+| Scenario explorer | [`src/scenario-explorer.tsx`](src/scenario-explorer.tsx) | 67-state URL-shareable workbench: featured flows, brand/theme/OS/width controls, `?embed=1` mode |
+| Cashier application | [`src/App.tsx`](src/App.tsx) | Deposit, withdrawal, KYC, and history orchestration |
+| Design-system primitives | [`src/components/cashier-ds/`](src/components/cashier-ds/) | Scoped UI primitives, money formatting, QR rendering, payment icons, KYC and cash-withdrawal flows |
+| Brand tokens | [`src/styles/cashier-brands.css`](src/styles/cashier-brands.css) | The `data-brand` layer: palette, typography, and radii per partner skin |
+| Core tokens | [`src/styles/cashier-ds.css`](src/styles/cashier-ds.css) | Colour, type, spacing, and radius primitives + semantic aliases |
+| Storybook stories | [`src/stories/`](src/stories/) | Foundations, atoms, molecules, organisms, payments, and screens — 149 stories in 26 files |
+| Design-system spec | [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md) | Tokens, principles, copy rules, accessibility guidelines, flow mapping |
+| Flow specs | [`BLIK-FLOW.md`](BLIK-FLOW.md), [`CARD-FLOW.md`](CARD-FLOW.md) | Method-specific UX and edge-case behaviour |
 
----
+## Storybook
 
-## Icon & Payment Brand Governance
-
-- **UI Icons:** Standard interface controls (navigation, disclosure, copy, status) use [`lucide-react`](https://lucide.dev/icons/) with consistent stroke weights, `aria-hidden` on decorative icons, and accessible labels on icon-only buttons.
-- **Payment Brand Marks:** Brand logos use `@tabler/payments-react` and verified official marks inside a unified container—never replaced with generic icons. See [`public/payment-logos/ATTRIBUTION.md`](public/payment-logos/ATTRIBUTION.md).
-
----
-
-## Embed & URL Query Parameters
-
-| Parameter | Values | Purpose |
-| :--- | :--- | :--- |
-| `scenario` | Any of the 46 scenario IDs (e.g. `home-all-elements`, `deposit-blik`, `blik-failed-funds`, `withdrawal-in-progress-both`, `kyc-checklist`) | Loads a specific state |
-| `brand` | `novabet` \| `voltplay` \| `arenabet` | Switches white-label brand theme (colors, button ink, typography, corner radii) |
-| `theme` | `dark` \| `light` | Switches `.cashier-ds` dark and `.cashier-paper` light themes |
-| `os` | `ios` \| `android` | Switches native wallet availability (Apple Pay vs. Google Pay) |
-| `width` | `375` \| `560` | Sets preview container width (`375px` mobile or `560px` modal) |
-| `embed` | `1` | Hides the explorer sidebar/header for clean portfolio `<iframe>` embeds |
-| `switcher` | `1` | Shows compact Featured scenario tabs inside embed mode |
-| `controls` | `0` | Hides all chrome in embed mode (frameless widget / screenshot capture) |
-
-> **Embedding tip:** give the `<iframe>` `allow="clipboard-read; clipboard-write"` — otherwise the widget's *Paste BLIK code* and *Copy reference* actions are blocked by the browser's Permissions Policy and silently fail inside the embed.
-
----
-
-## Local Development
-
-```bash
-pnpm install
-pnpm dev
-```
-
-Open `http://localhost:5173`.
-
-### Storybook
-
-```bash
-pnpm storybook
-```
-
-Open `http://localhost:6006` to inspect `Cashier/Design system`, `Cashier/Screens`, `Payment components`, and accessibility checks.
-
-The Storybook toolbar switches two globals on every cashier story:
+Storybook covers `Cashier/Design system`, `Cashier/Screens`, and `Payment components`, with a11y checks on every story. Two toolbar globals restyle every cashier story live:
 
 | Global | Values | Effect |
 | :--- | :--- | :--- |
 | **Theme** | `dark` \| `light` | Switches `.cashier-ds` and `.cashier-paper` scoped themes |
 | **Brand** | `novabet` \| `voltplay` \| `arenabet` | Reskins the story with the white-label token layer: palette, AA button ink, typography, and radius geometry |
 
-`Design System / White-Label Brands` renders all three partner skins side by side in both themes.
-
-### Verification & Production Build (Vercel)
-
-```bash
-pnpm typecheck
-pnpm build
-pnpm build-storybook
-```
-
-- **Vercel build command:** `pnpm build`
-- **Vercel output directory:** `dist`
+*Design System / White-Label Brands* renders all three partner skins side by side in both themes.
