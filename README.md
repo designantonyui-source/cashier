@@ -4,8 +4,8 @@ An end-to-end payments cashier for the Polish regulated market (MF-licensed, PLN
 
 The interface is built on a scoped, tokenized design system (`.cashier-ds` / `.cashier-paper`) with a white-label brand layer: the same components render three partner skins — NovaBet, VoltPlay, and ArenaBet — in dark and light modes, with zero component forks.
 
-- **Live explorer:** https://casier-withdrawal-v3.vercel.app
-- **Storybook:** https://casier-withdrawal-v3.vercel.app/storybook — 149 stories across 26 files, with accessibility checks
+- **Live explorer:** https://anotnyui-cashier.vercel.app
+- **Storybook:** https://anotnyui-cashier.vercel.app/storybook — 149 stories across 26 files, with accessibility checks
 
 > **Integration note:** Balances, fees, limits, and payment states are simulated locally so every edge case can be inspected interactively. In production, method availability, quotes, limits, and payment credentials must be supplied by the payment service provider (PSP); all such data is isolated in typed fixtures so surfaces can be wired to live PSP responses without UI rewrites.
 
