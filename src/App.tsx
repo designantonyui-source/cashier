@@ -1055,26 +1055,27 @@ function getFiatGroups(
   return groups.filter((group) => group.methods.length > 0)
 }
 
-function GenericMark({ Icon }: { Icon: ComponentType<LucideProps> }) {
-  return (
-    <PaymentChip>
-      <Icon className="size-5 text-zinc-900" aria-hidden="true" />
-    </PaymentChip>
-  )
-}
-
 export function MethodMark({
   method,
+  variant = "chip",
 }: {
   method: Method
-  /** Kept for call-site compatibility; header marks are the native 46×28 chip since the Figma Cashier Header unification (no enlarged header plate). */
+  /** `"chip"` renders the native 46×28 chip; `"header"` scales it to 38×24 to match `CashierHeader`'s `titleBadge` rhythm. */
   variant?: "chip" | "header"
 }) {
-  // Brand marks sit centered inside the shared full-round PaymentChip (46×28
-  // everywhere, including the CashierHeader title — Figma Cashier Header set).
+  // Brand marks sit centered inside the shared full-round PaymentChip (46×28).
+  // Header marks scale the whole chip down so clipped Tabler plates stay
+  // pixel-aligned without altering per-logo optical sizing.
   // Official wordmarks are clean inline SVGs (payment-icons.tsx): monochrome parts
   // follow currentColor, accents stay brand-true.
-  const wrap = (node: ReactNode) => <PaymentChip>{node}</PaymentChip>
+  const wrap = (node: ReactNode) =>
+    variant === "header" ? (
+      <span className="inline-flex h-6 w-[38px] shrink-0 items-center justify-center [&>*]:origin-center [&>*]:scale-[0.82]">
+        <PaymentChip>{node}</PaymentChip>
+      </span>
+    ) : (
+      <PaymentChip>{node}</PaymentChip>
+    )
   switch (method.id) {
     case "blik":
       return wrap(<BlikMark className="h-[14px] w-auto" />)
@@ -1108,7 +1109,7 @@ export function MethodMark({
       }
       {
         const Icon = method.Icon ?? Wallet
-        return <GenericMark Icon={Icon} />
+        return wrap(<Icon className="size-5 text-zinc-900" aria-hidden="true" />)
       }
   }
 }

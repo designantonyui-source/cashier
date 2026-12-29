@@ -199,7 +199,7 @@ export function CashierHeader({
             )}
           >
             {titleVisual ? (
-              <span className="inline-flex min-h-7 items-center justify-center">
+              <span className="inline-flex min-h-6 items-center justify-center">
                 <span className="sr-only">{title}</span>
                 {titleVisual}
               </span>
