@@ -1037,9 +1037,10 @@ function readInitialParams(): {
 
 /**
  * Embedded demo keypad guard:
- * On touch devices inside `?embed=1`, suppresses the OS native keyboard on
- * numeric/code fields (`inputMode="none"`) and docks the design system's own
- * AmountKeypad instead so iOS/Android keyboards never cover the widget UI.
+ * On touch devices inside `?embed=1`, docks the design system's AmountKeypad
+ * only for amount (`inputMode="decimal"`) inputs. Sensitive payment and OTP
+ * fields (card number, expiry, CVV, BLIK code, KYC) always keep the native OS
+ * keyboard for autofill, SMS paste, and accessibility.
  */
 function EmbeddedTouchKeypad({
   containerRef,
@@ -1049,7 +1050,6 @@ function EmbeddedTouchKeypad({
   isDark: boolean
 }) {
   const [activeInput, setActiveInput] = useState<HTMLInputElement | null>(null)
-  const [allowDecimal, setAllowDecimal] = useState(false)
   const blurTimerRef = useRef<number | null>(null)
   const [isCoarse, setIsCoarse] = useState(() =>
     typeof window !== "undefined" ? window.matchMedia("(pointer: coarse)").matches : false,
@@ -1066,32 +1066,15 @@ function EmbeddedTouchKeypad({
     const root = containerRef.current
     if (!root || !isCoarse) return
 
-    const classifyNumeric = (el: HTMLInputElement): "decimal" | "numeric" | null => {
+    const isAmountInput = (el: HTMLInputElement): boolean => {
       const orig = (el.getAttribute("data-embed-orig-inputmode") ?? el.getAttribute("inputmode") ?? "").toLowerCase()
-      const type = (el.getAttribute("type") ?? "text").toLowerCase()
-      const ac = (el.getAttribute("autocomplete") ?? "").toLowerCase()
-      if (orig === "decimal") return "decimal"
-      if (
-        orig === "numeric" ||
-        orig === "tel" ||
-        type === "number" ||
-        type === "tel" ||
-        type === "password" ||
-        ac === "one-time-code" ||
-        ac === "cc-number" ||
-        ac === "cc-exp" ||
-        ac === "cc-csc"
-      ) {
-        return "numeric"
-      }
-      return null
+      return orig === "decimal"
     }
 
     const patchInput = (el: HTMLInputElement) => {
-      const kind = classifyNumeric(el)
-      if (!kind) return
+      if (!isAmountInput(el)) return
       if (!el.hasAttribute("data-embed-orig-inputmode")) {
-        el.setAttribute("data-embed-orig-inputmode", el.getAttribute("inputmode") ?? kind)
+        el.setAttribute("data-embed-orig-inputmode", el.getAttribute("inputmode") ?? "decimal")
       }
       if (el.getAttribute("inputmode") !== "none") {
         el.setAttribute("inputmode", "none")
@@ -1111,14 +1094,12 @@ function EmbeddedTouchKeypad({
     const onFocusIn = (e: FocusEvent) => {
       const target = e.target
       if (!(target instanceof HTMLInputElement)) return
-      const kind = classifyNumeric(target)
-      if (!kind || target.disabled || target.readOnly) return
+      if (!isAmountInput(target) || target.disabled || target.readOnly) return
       patchInput(target)
       if (blurTimerRef.current !== null) {
         window.clearTimeout(blurTimerRef.current)
         blurTimerRef.current = null
       }
-      setAllowDecimal(kind === "decimal")
       setActiveInput(target)
       window.setTimeout(() => {
         target.scrollIntoView({ behavior: "smooth", block: "center" })
@@ -1197,7 +1178,7 @@ function EmbeddedTouchKeypad({
       <div className="mx-auto max-w-[440px]">
         <div className="mb-1 flex items-center justify-between px-1">
           <span className="type-caption-1 font-medium text-muted-foreground">
-            {allowDecimal ? "Enter amount" : "Enter digits"}
+            Enter amount
           </span>
           <button
             type="button"
@@ -1213,7 +1194,7 @@ function EmbeddedTouchKeypad({
         <AmountKeypad
           compact
           className="gap-0.5"
-          decimalLabel={allowDecimal ? "," : ""}
+          decimalLabel=","
           disabled={false}
           onDigit={(d) =>
             mutateValue((val, s, e) => ({
@@ -1222,7 +1203,6 @@ function EmbeddedTouchKeypad({
             }))
           }
           onDecimal={() => {
-            if (!allowDecimal) return
             mutateValue((val, s, e) => {
               const next = val.slice(0, s) + "," + val.slice(e)
               return { value: next, caret: s + 1 }
