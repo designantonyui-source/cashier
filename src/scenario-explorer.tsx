@@ -351,7 +351,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "deposit-provider-health",
     group: "Deposit",
     label: "Provider health",
-    description: "Degraded rails sink below healthy methods: Przelewy24 “Slower” (Bank delays right now), Card “Paused” (Daily cap reached).",
+    description: "Degraded rails sink below healthy methods: Przelewy24 slower, Card paused.",
     props: {
       providerIssues: {
         p24: { detail: "Bank delays right now", badge: "Slower" },
@@ -1754,11 +1754,11 @@ export function ScenarioExplorer() {
         {/* Top bar */}
         <header
           className={cn(
-            "flex shrink-0 flex-col gap-2 border-b px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-2.5",
+            "flex shrink-0 flex-col gap-2 border-b px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-2.5 xl:flex-nowrap",
             isDark ? "border-white/[0.06] bg-[#141417]" : "border-black/[0.06] bg-[#FBFBFD]",
           )}
         >
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
             {!sidebarOpen ? (
               <button
                 type="button"
@@ -1805,13 +1805,16 @@ export function ScenarioExplorer() {
                   {activeScenario.group} · {activeIndex + 1}/{SCENARIOS.length}
                 </span>
               </div>
-              <p className={cn("hidden truncate type-caption-1 md:block", isDark ? "text-white/50" : "text-black/50")}>
+              <p
+                title={activeScenario.description}
+                className={cn("hidden truncate type-caption-1 md:block", isDark ? "text-white/50" : "text-black/50")}
+              >
                 {activeScenario.description}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:gap-2 sm:overflow-visible sm:pb-0">
+          <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:gap-2 sm:overflow-visible sm:pb-0">
             {/* White-label brand switcher */}
             <div
               className={cn(
