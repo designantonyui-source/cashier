@@ -5,6 +5,7 @@ const preview: Preview = {
   decorators: [(Story, context) => {
     const title = String(context.title ?? "");
     const isCashier =
+      title === "Overview" ||
       title.startsWith("Foundations/") ||
       title.startsWith("Atoms/") ||
       title.startsWith("Molecules/") ||
@@ -15,6 +16,7 @@ const preview: Preview = {
     const brand = String(context.globals.brand ?? "novabet");
     const isFullBleed =
       Boolean(context.parameters?.fullBleed) ||
+      title === "Overview" ||
       title.startsWith("Foundations/") ||
       title.startsWith("Atoms/") ||
       title.startsWith("Molecules/") ||
@@ -50,8 +52,10 @@ const preview: Preview = {
     layout: 'fullscreen',
     a11y: { test: 'todo' },
     options: {
+      showPanel: false,
       storySort: {
         order: [
+          'Overview',
           'Foundations',
           ['Design Tokens', 'Icons & 3D Marks'],
           'Atoms',

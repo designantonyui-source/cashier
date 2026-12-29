@@ -26,7 +26,7 @@ export const StatusAndDetailsTabs: Story = {
     <StoryPage>
       <StorySection
         title="Transaction Tabs Card"
-        description="MoonPay-style unified card separating live Status progression from Transaction Details."
+        description="Unified tabbed card separating live Status progression from Transaction Details."
       >
         <div className="max-w-md">
           <TransactionTabsCard

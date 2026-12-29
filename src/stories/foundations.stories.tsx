@@ -164,7 +164,7 @@ export const Colour: Story = {
     <StoryPage>
       <StorySection
         title="Color & Surfaces"
-        description="Two themes, one token set: a navy-black OLED canvas and a white paper canvas, three quiet surfaces each, a unified zinc ink ladder, and one solid blue #006EFF action."
+        description="Two themes, one token set: a dark canvas and a light paper canvas, three quiet surfaces each, a unified ink ladder, and one primary brand action."
       >
         <StorySpecimen className="grid gap-6 overflow-x-auto">
           <div className="min-w-[38rem]">
@@ -207,7 +207,7 @@ export const Colour: Story = {
         </StorySpecimen>
       </StorySection>
       <StorySection
-        title="Colour Primitives"
+        title="Color Primitives"
         description="Opaque primitive scales from the Figma Primitives collection (values identical in code CSS). Alpha ramps (ink/white/blue/brand tints at 4–96%) live in the same collection and are consumed through the semantic tokens above."
       >
         <StorySpecimen className="grid gap-5">
@@ -215,7 +215,7 @@ export const Colour: Story = {
             <div key={scale.name} className="grid gap-1.5">
               <p className="type-caption-2 font-medium uppercase text-text-tertiary">
                 {scale.name}
-                <span className="normal-case tabular-nums"> · {scale.shades.length} shades</span>
+                <span className="normal-case tabular-nums"> · {scale.shades.length} {scale.shades.length === 1 ? "shade" : "shades"}</span>
               </p>
               <div className="flex flex-wrap gap-2.5">
                 {scale.shades.map(([step, hex]) => (

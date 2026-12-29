@@ -1749,7 +1749,7 @@ export function QuickDepositSection({
               aria-expanded={selected}
               onClick={() => onSelectRepeat(transaction)}
               className={cn(
-                "flex w-[176px] shrink-0 snap-start flex-col justify-between gap-3 rounded-card bg-surface-2 p-3 text-left transition-[transform] duration-150 hover:bg-surface-3/60 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                "flex w-[154px] shrink-0 snap-start flex-col justify-between gap-3 rounded-card bg-surface-2 p-3 text-left transition-[transform] duration-150 hover:bg-surface-3/60 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                 tileGradient,
                 selected && "ring-2 ring-inset ring-primary",
               )}
@@ -1772,10 +1772,10 @@ export function QuickDepositSection({
               </span>
               <span className="flex w-full items-center justify-between gap-1 tabular-nums">
                 <span className="min-w-0 truncate type-subheadline font-semibold text-foreground">
-                  {formatNumber(transaction.amount, CASHIER_LOCALE)}
+                  {formatMoney(transaction.amount, transaction.currency, CASHIER_LOCALE)}
                 </span>
                 {tileReward > 0 && (
-                  <RewardPill label={`+${formatMoney(tileReward, transaction.currency, CASHIER_LOCALE)}`} />
+                  <RewardPill label={`+${formatNumber(tileReward, CASHIER_LOCALE)}`} />
                 )}
               </span>
             </button>

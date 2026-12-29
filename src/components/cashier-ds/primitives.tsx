@@ -464,11 +464,11 @@ const actionButtonVariants = cva(
         primary:
           "bg-[var(--button-bg-primary)] font-medium text-[var(--button-text-primary)] hover:bg-[var(--button-bg-primary-hover)] active:bg-[var(--button-bg-primary-hover)]",
         secondary:
-          "bg-[var(--button-bg-secondary)] font-medium text-[var(--button-text-secondary)] hover:bg-[var(--button-bg-secondary-hover)] dark:ring-1 dark:ring-hairline",
+          "bg-[var(--button-bg-secondary)] font-medium text-[var(--button-text-secondary)] hover:bg-[var(--button-bg-secondary-hover)]",
         support:
-          "bg-[var(--button-bg-secondary)] font-medium text-[var(--button-text-secondary)] ring-1 ring-hairline hover:bg-[var(--button-bg-secondary-hover)]",
+          "bg-transparent font-medium text-foreground ring-1 ring-hairline-strong hover:bg-surface-2",
         ghost:
-          "bg-surface-1/80 font-medium text-foreground ring-1 ring-hairline hover:bg-surface-2 dark:bg-surface-2/60 dark:hover:bg-surface-2",
+          "bg-transparent font-medium text-muted-foreground hover:bg-surface-2 hover:text-foreground",
         danger: "bg-danger-surface font-medium text-danger hover:bg-danger/20",
       },
       size: {

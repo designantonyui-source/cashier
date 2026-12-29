@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
-import { CardFields } from "@/App"
 import {
   AmountKeypad,
   Checkbox,
@@ -232,43 +231,4 @@ function SelectionSpecimen() {
 export const SelectionPrimitives: Story = {
   name: "Switch & Selection Indicator",
   render: () => <SelectionSpecimen />,
-}
-
-function NewCardFormSpecimen() {
-  const [details, setDetails] = useState({ number: "4242 4242 4242 4242", expiry: "08/29", cvc: "123", holder: "Jan Kowalski" })
-  const [badDetails, setBadDetails] = useState({ number: "4242", expiry: "13/99", cvc: "12", holder: "" })
-  return (
-    <StoryPage>
-      <StorySection
-        title="New Card Form"
-        description="Grouped card fields in a FormCard (Figma New Card Form: Fill × State). The attempted specimen shows field-level errors."
-      >
-        <div className="grid max-w-md gap-4">
-          <FormCard>
-            <CardFields
-              details={details}
-              attempted={false}
-              canUseSavedCard
-              onUseSavedCard={() => {}}
-              onChange={(field, value) => setDetails((current) => ({ ...current, [field]: value }))}
-            />
-          </FormCard>
-          <FormCard>
-            <CardFields
-              details={badDetails}
-              attempted
-              canUseSavedCard
-              onUseSavedCard={() => {}}
-              onChange={(field, value) => setBadDetails((current) => ({ ...current, [field]: value }))}
-            />
-          </FormCard>
-        </div>
-      </StorySection>
-    </StoryPage>
-  )
-}
-
-export const NewCardForm: Story = {
-  name: "New Card Form",
-  render: () => <NewCardFormSpecimen />,
 }

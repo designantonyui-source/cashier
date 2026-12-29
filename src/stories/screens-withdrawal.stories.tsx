@@ -101,16 +101,16 @@ export const WithdrawalFlow: Story = {
     <StoryPage>
       <StorySection
         title="Withdrawal States"
-        description="Destination -> Amount -> Review side-by-side inside embedded cashier surfaces."
+        description="Destination → Amount → Review side-by-side inside embedded cashier surfaces."
       >
-        <div className="flex flex-wrap gap-6">
-          <CashierSurface className="h-[780px] w-[400px]">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <CashierSurface className="h-[720px] w-full max-w-[360px]">
             <WithdrawCashFlow initialScreen="destination" />
           </CashierSurface>
-          <CashierSurface className="h-[780px] w-[400px]">
+          <CashierSurface className="h-[720px] w-full max-w-[360px]">
             <WithdrawCashFlow initialScreen="amount" initialAmount="250" />
           </CashierSurface>
-          <CashierSurface className="h-[780px] w-[400px]">
+          <CashierSurface className="h-[720px] w-full max-w-[360px]">
             <WithdrawCashFlow initialScreen="review" initialAmount="250" />
           </CashierSurface>
         </div>
@@ -127,8 +127,8 @@ export const WithdrawalSavedCardMatrix: Story = {
         title="Withdrawal to Saved Card"
         description="Same-method payout with Visa •••• 4242 pre-selected."
       >
-        <div className="flex flex-wrap justify-center gap-6">
-          <CashierSurface className="h-[780px] w-[400px]">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <CashierSurface className="h-[720px] w-full max-w-[360px]">
             <WithdrawCashFlow
               variant="embedded"
               balance={250}
@@ -137,7 +137,7 @@ export const WithdrawalSavedCardMatrix: Story = {
               initialDestinationId="card-4242"
             />
           </CashierSurface>
-          <CashierSurface className="h-[780px] w-[400px]">
+          <CashierSurface className="h-[720px] w-full max-w-[360px]">
             <WithdrawCashFlow
               variant="embedded"
               balance={250}
@@ -147,7 +147,7 @@ export const WithdrawalSavedCardMatrix: Story = {
               initialDestinationId="card-4242"
             />
           </CashierSurface>
-          <CashierSurface className="h-[780px] w-[400px]">
+          <CashierSurface className="h-[720px] w-full max-w-[360px]">
             <WithdrawCashFlow
               variant="embedded"
               balance={250}

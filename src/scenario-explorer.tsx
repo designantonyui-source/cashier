@@ -187,7 +187,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "home-all-elements",
     group: "Deposit",
     label: "Home Hub — All elements",
-    description: "Returning player home: collapsed pending withdrawals bar, 100% reload bonus (up to 100 PLN), quick deposit strip, daily limit, and methods.",
+    description: "Returning player home: collapsed pending withdrawals bar, 100% reload bonus (up to 100 PLN), quick deposit strip, and methods.",
     props: {
       // Opening balance so 150 + 250 + 500 + 300 − 200 − 150 = 850 PLN, matching the embedded hero trio.
       initialBalance: 150,
@@ -1688,7 +1688,7 @@ export function ScenarioExplorer() {
             <div>
               <h1 className="text-[20px] leading-7 font-bold tracking-[-0.01em]">Cashier Scenarios</h1>
               <p className={cn("type-caption-1", isDark ? "text-white/40" : "text-black/45")}>
-                {SCENARIOS.filter((s) => GROUP_ORDER.includes(s.group) && !PANEL_HIDDEN_IDS.has(s.id)).length} interactive flows
+                {SCENARIOS.filter((s) => GROUP_ORDER.includes(s.group) && !PANEL_HIDDEN_IDS.has(s.id)).length} in menu · {SCENARIOS.length} total flows
               </p>
             </div>
             <button

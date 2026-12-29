@@ -1,5 +1,8 @@
 {
-  "buildCommand": "npm run build && npm run build-storybook -- -o dist/storybook",
+  "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "redirects": [{ "source": "/storybook", "destination": "/storybook/", "permanent": true }]
+  "redirects": [
+    { "source": "/storybook", "destination": "/", "permanent": false },
+    { "source": "/storybook/:path*", "destination": "/", "permanent": false }
+  ]
 }
