@@ -187,7 +187,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "home-all-elements",
     group: "Deposit",
     label: "Home Hub — All elements",
-    description: "Returning player home: collapsed pending withdrawals bar, 100% reload bonus (up to 100 PLN), quick deposit strip, and methods.",
+    description: "Returning home with reload bonus, quick deposits, and methods.",
     props: {
       // Opening balance so 150 + 250 + 500 + 300 − 200 − 150 = 850 PLN, matching the embedded hero trio.
       initialBalance: 150,
@@ -229,28 +229,28 @@ const SCENARIOS: ScenarioItem[] = [
     id: "deposit-hub",
     group: "Deposit",
     label: "Home",
-    description: "Clean PL-licensed cashier home with hero balance and payment methods.",
+    description: "PL-licensed cashier home with balance and methods.",
     props: {},
   },
   {
     id: "deposit-blik",
     group: "Deposit",
     label: "BLIK — Enter code",
-    description: "6-digit BLIK code entry, 1-Click toggle, presets, and receipt summary.",
+    description: "6-digit BLIK entry, 1-Click toggle, and receipt summary.",
     props: { initialMethod: "blik", initialTransactions: [fundedDeposit] },
   },
   {
     id: "deposit-card",
     group: "Deposit",
     label: "Card — Saved card (CVV)",
-    description: "Returning card deposit: 850 PLN balance, standard saved card with CVV / CVC confirmation, and the same 100% reload bonus as Home Hub (not the welcome offer).",
+    description: "Saved card with CVV confirmation and 100% reload bonus.",
     props: { initialMethod: "card", initialTransactions: [fundedDeposit], bonusOffer: returningReloadOffer, initialBonusOptedIn: true },
   },
   {
     id: "card-verified-1tap",
     group: "Deposit",
     label: "Card — Verified 1-Tap",
-    description: "Alternate saved-card state, not a step after the CVV screen: a different card (Visa •••• 9120) already verified with the bank, so we don't ask for CVV — your bank may still ask you to confirm.",
+    description: "Verified saved card (no CVV); bank may still confirm.",
     props: {
       initialMethod: "card",
       initialTransactions: [fundedDeposit],
@@ -263,35 +263,35 @@ const SCENARIOS: ScenarioItem[] = [
     id: "deposit-card-saved-many",
     group: "Deposit",
     label: "Card — 10 saved cards",
-    description: "Compact active card inline with Saved cards bottom sheet (8 active + 2 expired) and 10-card limit.",
+    description: "Saved cards sheet (8 active, 2 expired, 10-card cap).",
     props: { initialMethod: "card", initialTransactions: [fundedDeposit], initialSavedCards: TEN_SAVED_CARDS },
   },
   {
     id: "deposit-apple-pay",
     group: "Deposit",
     label: "Apple Pay",
-    description: "Express Apple Pay deposit with brand-compliant Pay with Apple Pay CTA.",
+    description: "Express Apple Pay deposit with native CTA.",
     props: { initialMethod: "applepay", initialTransactions: [fundedDeposit] },
   },
   {
     id: "deposit-google-pay",
     group: "Deposit",
     label: "Google Pay",
-    description: "Express Google Pay deposit with brand-compliant Pay with Google Pay CTA.",
+    description: "Express Google Pay deposit with native CTA.",
     props: { initialMethod: "googlepay", initialTransactions: [fundedDeposit] },
   },
   {
     id: "deposit-p24",
     group: "Deposit",
     label: "Przelewy24 — Deposit",
-    description: "Polish bank picker sheet + amount entry and borderless receipt summary.",
+    description: "Polish bank picker sheet, amount, and summary.",
     props: { initialMethod: "p24", initialTransactions: [fundedDeposit] },
   },
   {
     id: "deposit-repeat",
     group: "Deposit",
     label: "Quick deposit",
-    description: "Settled recent deposits strip with inline expandable repeat cards.",
+    description: "Recent deposits strip with expandable repeat cards.",
     props: {
       initialTransactions: [
         { id: 10, reference: "TXN-RECENT-1", createdAt: "2026-11-07T18:00:00Z", method: "BLIK", amount: 100, fee: 0, currency: "PLN", status: "success" },
@@ -351,7 +351,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "deposit-provider-health",
     group: "Deposit",
     label: "Provider health",
-    description: "Degraded rails sink below healthy methods: Przelewy24 slower, Card paused.",
+    description: "Degraded rails sink below healthy methods.",
     props: {
       providerIssues: {
         p24: { detail: "Bank delays right now", badge: "Slower" },
@@ -363,7 +363,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "deposit-daily-limit-reached",
     group: "Deposit",
     label: "Daily limit reached",
-    description: "Home empty state when today’s daily deposit limit is fully used (0 PLN left); CTA opens responsible play limits.",
+    description: "Daily deposit limit reached (0 PLN left) with CTA.",
     props: {
       dailyDepositLimit: 500,
       initialTransactions: [
@@ -385,21 +385,21 @@ const SCENARIOS: ScenarioItem[] = [
     id: "deposit-card-block-unsupported",
     group: "Deposit",
     label: "Card block — Unsupported",
-    description: "Saved card isn’t supported for this transaction; amount stays ready, switch to BLIK or try another card.",
+    description: "Unsupported saved card; amount kept, switch method.",
     props: { initialMethod: "card", initialCardBlock: "unsupported" },
   },
   {
     id: "deposit-card-block-velocity",
     group: "Deposit",
     label: "Card block — Velocity cap",
-    description: "Daily card limit reached for this card; amount stays ready, switch to BLIK or try another card.",
+    description: "Daily card cap reached; amount kept, switch method.",
     props: { initialMethod: "card", initialCardBlock: "velocity" },
   },
   {
     id: "deposit-responsible-limits",
     group: "Deposit",
     label: "Responsible play limits",
-    description: "Open “Play limits”: daily limit exhausted (0 left), weekly/monthly remaining with reset notes.",
+    description: "Play limits sheet: daily 0 left, weekly/monthly open.",
     props: {
       dailyDepositLimit: 500,
       weeklyDepositLimit: 2000,
@@ -425,7 +425,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "bonus-boosted-flash",
     group: "Bonuses",
     label: "Flash Boost (150% + 50 Spins)",
-    description: "Time-limited boosted match with countdown timer, strikethrough upgrade, and Free Spins bundle.",
+    description: "Flash match with countdown timer and Free Spins.",
     badge: "Boost",
     props: {
       bonusOffer: boostedWelcomeOffer,
@@ -437,7 +437,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "bonus-welcome-match",
     group: "Bonuses",
     label: "Welcome Match (3× Wagering)",
-    description: "100% first-deposit match up to 500 PLN with 3× bonus wagering, 1.75+ min odds, and scannable rules.",
+    description: "100% match up to 500 PLN, 3× rollover, 1.75+ odds.",
     props: {
       bonusOffer: welcomeOffer,
       initialBonusOptedIn: true,
@@ -448,7 +448,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "bonus-weekend-freebet",
     group: "Bonuses",
     label: "Weekend Freebet (+50 PLN)",
-    description: "Zero-rollover Freebet offer with min odds 1.75+ and cash winnings payout.",
+    description: "Zero-rollover Freebet with 1.75+ min odds.",
     props: {
       bonusOffer: reloadOffer,
       initialBonusOptedIn: true,
@@ -459,7 +459,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "bonus-casino-reload",
     group: "Bonuses",
     label: "Casino Reload (25× Wagering)",
-    description: "50% casino reload up to 300 PLN with 25× rollover, game contribution weights, and 5× max cashout.",
+    description: "50% reload up to 300 PLN, 25× rollover, 5× cap.",
     props: {
       bonusOffer: casinoReloadOffer,
       initialBonusOptedIn: true,
@@ -470,7 +470,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "bonus-locked-state",
     group: "Bonuses",
     label: "Locked Offer (Gate)",
-    description: "Unavailable bonus state explaining unlock criteria without blocking deposit flow.",
+    description: "Locked bonus explaining unlock rules without blocking.",
     props: {
       bonusOffer: lockedVipOffer,
       initialBonusOptedIn: false,
@@ -480,7 +480,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "bonus-active-rollover",
     group: "Bonuses",
     label: "Active Rollover Progress",
-    description: "Live 3× wagering progress bar (640 / 1,500 PLN) with expiry countdown.",
+    description: "3× wagering progress (640 / 1,500 PLN) and timer.",
     props: {
       bonusOffer: welcomeOffer,
       activeBonus: {
@@ -498,21 +498,21 @@ const SCENARIOS: ScenarioItem[] = [
     id: "blik-pending",
     group: "Deposit Outcomes",
     label: "BLIK — Pending",
-    description: "Live 2-minute BLIK confirmation countdown with expandable timeline.",
+    description: "2-minute BLIK countdown with expandable timeline.",
     props: { initialMethod: "blik", initialStatus: "pending" },
   },
   {
     id: "blik-delayed",
     group: "Deposit Outcomes",
     label: "BLIK — Delayed",
-    description: "Delayed pending state with provider check notice and support action.",
+    description: "Delayed pending state with check status and support.",
     props: { initialMethod: "blik", initialStatus: "pending", initialDelayed: true },
   },
   {
     id: "blik-success",
     group: "Deposit Outcomes",
     label: "BLIK — Success",
-    description: "Completed deposit receipt with 2-line timeline card and Back to game CTA.",
+    description: "Completed deposit receipt and Back to game CTA.",
     props: { initialMethod: "blik", initialStatus: "success" },
   },
   {
@@ -533,7 +533,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "blik-failed-funds",
     group: "Deposit Outcomes",
     label: "BLIK — Insufficient funds",
-    description: "Insufficient balance decline state with clear zero-charge receipt.",
+    description: "Insufficient funds decline with zero-charge receipt.",
     props: { initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "failed", initialDeclineReason: "funds" },
   },
   {
@@ -570,7 +570,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "withdrawal-in-progress",
     group: "Withdrawal",
     label: "Pending — Can cancel",
-    description: "Withdraw Home with a cancelable pending withdrawal (expands to timeline + Cancel withdrawal).",
+    description: "Cancelable pending withdrawal with timeline.",
     props: {
       initialMode: "withdrawal",
       initialTransactions: [
@@ -593,7 +593,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "withdrawal-in-progress-locked",
     group: "Withdrawal",
     label: "Pending — Cannot cancel",
-    description: "Withdraw Home with a non-cancelable pending withdrawal already sent to processor (Support only).",
+    description: "Locked withdrawal sent to processor (Support only).",
     props: {
       initialMode: "withdrawal",
       initialTransactions: [
@@ -616,7 +616,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "withdrawal-in-progress-both",
     group: "Withdrawal",
     label: "Both pending cards",
-    description: "Withdraw Home showing both cancelable and non-cancelable pending withdrawals together.",
+    description: "Both cancelable and locked pending withdrawals.",
     props: {
       // Opening balance so 450 + 800 − 250 − 150 = 850 PLN, matching the embedded hero trio.
       initialBalance: 450,
@@ -691,7 +691,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "withdrawal-pending",
     group: "Withdrawal",
     label: "Pending status",
-    description: "Payout dispatched (Step 2 of 3 · Sending payout) with ETA and timeline.",
+    description: "Dispatched payout (Step 2 of 3) with ETA.",
     props: {
       initialMode: "withdrawal",
       initialMethod: "card",
@@ -727,7 +727,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "withdrawal-active-bonus",
     group: "Withdrawal",
     label: "Active-bonus gate",
-    description: "Withdrawal hub warning when active bonus rollover is still incomplete.",
+    description: "Warning when active bonus rollover is incomplete.",
     props: {
       initialMode: "withdrawal",
       initialTransactions: [{ ...bankDepositTransaction, amount: 300 }],
@@ -753,7 +753,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "kyc-checklist",
     group: "KYC",
     label: "3-Step checklist",
-    description: "Personal details & PESEL, Photo ID, and Polish IBAN verification steps.",
+    description: "PESEL, Photo ID, and Polish IBAN verification steps.",
     props: { initialMode: "withdrawal", kycStatus: "unverified", initialKycStep: "checklist", initialTransactions: [bankDepositTransaction] },
   },
   {
@@ -776,7 +776,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "history-pending-cancelable",
     group: "History",
     label: "Pending — Can cancel",
-    description: "Transaction history with cancelable pending withdrawal & deposit (expands to Cancel + Support).",
+    description: "Cancelable pending items (Cancel + Support).",
     props: {
       initialView: "transactions",
       initialTransactions: [
@@ -790,7 +790,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "history-pending-locked",
     group: "History",
     label: "Pending — Cannot cancel",
-    description: "Transaction history with non-cancelable pending withdrawal & deposit (Support only, no Cancel button).",
+    description: "Locked pending items (Support only).",
     props: {
       initialView: "transactions",
       initialTransactions: [
@@ -804,7 +804,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "history-populated",
     group: "History",
     label: "Transaction history",
-    description: "Mixed pending, successful, and failed transactions with expandable rows.",
+    description: "Pending, completed, and failed rows with details.",
     props: {
       initialView: "transactions",
       initialTransactions: [
@@ -841,7 +841,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "card-success-returning",
     group: "Deposit Outcomes",
     label: "Card — Success (returning)",
-    description: "+100 PLN deposit on top of the 850 PLN returning balance reads 950 PLN in the header, with the +100 PLN reload bonus shown in the details.",
+    description: "+100 PLN deposit receipt with updated 950 PLN balance.",
     props: {
       initialMethod: "card",
       initialStatus: "success",
