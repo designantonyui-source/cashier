@@ -242,7 +242,7 @@ const SCENARIOS: ScenarioItem[] = [
   {
     id: "deposit-card",
     group: "Deposit",
-    label: "Card — New card",
+    label: "Card — Saved card (CVV)",
     description: "Returning card deposit: 850 PLN balance, standard saved card with CVV / CVC confirmation, and the same 100% reload bonus as Home Hub (not the welcome offer).",
     props: { initialMethod: "card", initialTransactions: [fundedDeposit], bonusOffer: returningReloadOffer, initialBonusOptedIn: true },
   },
@@ -907,23 +907,9 @@ const SCENARIOS: ScenarioItem[] = [
   },
 ]
 
-// "Bonuses" showcase scenarios stay deep-linkable by URL but are not listed
-// in the explorer sidebar (presentation trim; bonus-on-deposit scenarios
-// under Deposit still cover the bonus UI).
-const GROUP_ORDER: ScenarioItem["group"][] = [
-  "Deposit",
-  "Deposit Outcomes",
-  "Withdrawal",
-  "KYC",
-  "History",
-  "Empty States",
-]
-
 // Presentation sections for the sidebar: the panel leads with the Deposit
 // and Withdrawal happy paths, then their edge cases, then KYC gates.
-// Scenario `group` data is untouched (deep links keep working); scenarios
-// not listed here stay hidden from the panel (see PANEL_HIDDEN_IDS below).
-// "Bonuses" scenarios stay hidden from the sidebar (see GROUP_ORDER above).
+// Scenario `group` data is untouched, so every deep link keeps working.
 const PRESENTATION_SECTIONS: Array<{ id: string; title: string; intent: string; icon: IconSvgElement; accent: string; scenarioIds: string[] }> = [
   {
     id: "deposit-happy",
@@ -936,13 +922,9 @@ const PRESENTATION_SECTIONS: Array<{ id: string; title: string; intent: string; 
       "deposit-blik",
       "blik-success",
       "deposit-card",
-      "card-verified-1tap",
       "redirect-3ds",
-      "card-success-returning",
       "deposit-apple-pay",
-      "deposit-google-pay",
       "deposit-p24",
-      "redirect-bank",
       "deposit-repeat",
     ],
   },
@@ -951,22 +933,13 @@ const PRESENTATION_SECTIONS: Array<{ id: string; title: string; intent: string; 
     title: "Deposit — Edge cases",
     icon: AlertCircleIcon,
     accent: "#E8930C",
-    intent: "Failures, limits, restrictions",
+    intent: "Failures, health, restrictions",
     scenarioIds: [
       "blik-pending",
-      "blik-delayed",
-      "blik-failed",
-      "blik-failed-bank",
-      "blik-failed-funds",
-      "blik-expired",
-      "blik-canceled",
       "blik-unknown",
-      "deposit-daily-limit",
-      "deposit-daily-limit-reached",
+      "blik-failed",
       "deposit-provider-health",
-      "deposit-card-block-unsupported",
       "deposit-card-block-velocity",
-      "deposit-responsible-limits",
     ],
   },
   {
@@ -974,13 +947,11 @@ const PRESENTATION_SECTIONS: Array<{ id: string; title: string; intent: string; 
     title: "Withdrawal — Happy path",
     icon: WalletRemove01Icon,
     accent: "#8B7CFF",
-    intent: "Start to complete",
+    intent: "Start to payout",
     scenarioIds: [
       "withdrawal-home",
       "withdrawal-bank",
-      "withdrawal-saved-card",
       "withdrawal-express-elixir",
-      "withdrawal-success",
     ],
   },
   {
@@ -990,11 +961,7 @@ const PRESENTATION_SECTIONS: Array<{ id: string; title: string; intent: string; 
     accent: "#E5534B",
     intent: "Pending, failed, blocked",
     scenarioIds: [
-      "withdrawal-zero",
-      "withdrawal-low-balance",
-      "withdrawal-in-progress",
       "withdrawal-in-progress-both",
-      "withdrawal-pending",
       "withdrawal-failed",
       "withdrawal-active-bonus",
     ],
@@ -1008,24 +975,6 @@ const PRESENTATION_SECTIONS: Array<{ id: string; title: string; intent: string; 
     scenarioIds: ["kyc-required", "kyc-checklist", "kyc-pending", "kyc-verified"],
   },
 ]
-
-// Scenarios intentionally not listed in the panel (still deep-linkable).
-const PANEL_HIDDEN_IDS = new Set([
-  "withdrawal-in-progress-locked",
-  "history-pending-locked",
-  "home-all-elements",
-  "deposit-card-saved-many",
-  "deposit-bonus",
-  "deposit-bonus-active",
-  "history-pending-cancelable",
-  "history-populated",
-  "history-long",
-  "history-detail-failed",
-  "history-detail-withdrawal",
-  "history-empty",
-  "history-error",
-  "history-filter-empty",
-])
 
 const FEATURED_SCENARIOS: Array<{ id: string; shortLabel: string }> = [
   { id: "deposit-hub", shortLabel: "Home Hub" },
@@ -1688,7 +1637,7 @@ export function ScenarioExplorer() {
             <div>
               <h1 className="text-[20px] leading-7 font-bold tracking-[-0.01em]">Cashier Scenarios</h1>
               <p className={cn("type-caption-1", isDark ? "text-white/40" : "text-black/45")}>
-                {SCENARIOS.filter((s) => GROUP_ORDER.includes(s.group) && !PANEL_HIDDEN_IDS.has(s.id)).length} in menu · {SCENARIOS.length} total flows
+                {PRESENTATION_SECTIONS.reduce((sum, s) => sum + s.scenarioIds.length, 0)} in menu · {SCENARIOS.length} total flows
               </p>
             </div>
             <button
